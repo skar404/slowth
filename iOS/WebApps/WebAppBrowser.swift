@@ -31,6 +31,17 @@ final class WebAppTab: NSObject, WKWebExtensionTab {
 }
 
 /// Only the bundled Slowth extension receives native messaging and site permissions.
+/// Resumes a media-probe continuation once: first answer or timeout wins.
+/// Only touched from main-actor tasks.
+private final class MediaProbeGate: @unchecked Sendable {
+    private var continuation: CheckedContinuation<Bool, Never>?
+    init(_ continuation: CheckedContinuation<Bool, Never>) { self.continuation = continuation }
+    func finish(_ value: Bool) {
+        continuation?.resume(returning: value)
+        continuation = nil
+    }
+}
+
 @available(iOS 18.4, *)
 @MainActor
 final class WebAppBrowser: NSObject, ObservableObject, WKWebExtensionWindow, WKNavigationDelegate, WKUIDelegate {
@@ -137,9 +148,24 @@ final class WebAppBrowser: NSObject, ObservableObject, WKWebExtensionWindow, WKN
         return presented as? Bool == true
     }
 
+    /// The probes are WebKit completion handlers that can stall (seen on slow
+    /// simulators). Dismissal must still tear the pages down, so a probe that
+    /// does not answer in time counts as no media.
+    static let mediaProbeTimeout: Duration = .seconds(1)
+
     private func isAnyMediaActive() async -> Bool {
-        for view in browserTabs.map(\.view) where await Self.isMediaActive(in: view) { return true }
-        return false
+        let views = browserTabs.map(\.view)
+        return await withCheckedContinuation { continuation in
+            let gate = MediaProbeGate(continuation)
+            Task { @MainActor in
+                for view in views where await Self.isMediaActive(in: view) { gate.finish(true); return }
+                gate.finish(false)
+            }
+            Task { @MainActor in
+                try? await Task.sleep(for: Self.mediaProbeTimeout)
+                gate.finish(false)
+            }
+        }
     }
 
     /// Called when the browser cover is dismissed. Keeps the pages alive off
