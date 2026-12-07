@@ -101,11 +101,12 @@ struct PauseDurationSettings: View {
                 }.value
                 self.error = await PauseActivityHost.start(id: id)
                 if safari {
-                    let hosts = ["youtube": "youtube.com", "instagram": "instagram.com", "facebook": "facebook.com", "x": "x.com", "tiktok": "tiktok.com"]
-                    if let host = hosts[target], let url = URL(string: "https://" + host + "/") {
-                        let opened = await UIApplication.shared.open(url)
-                        if !opened { try IOSPauseCoordinator.cancelSafariPreparation(id) }
+                    guard let site = WebAppService(rawValue: target) else {
+                        try IOSPauseCoordinator.cancelSafariPreparation(id)
+                        throw IOSPauseError.invalidTarget
                     }
+                    let opened = await UIApplication.shared.open(site.url)
+                    if !opened { try IOSPauseCoordinator.cancelSafariPreparation(id) }
                 }
             } catch {
                 self.error = String(localized: "Could not start pause. Check permissions and try again.", table: "Interface")
@@ -525,7 +526,7 @@ struct PausePanel: View {
                     : String(localized: "Allow content", table: "Interface"))
                 .accessibilityHint(safari ? pauseButtonTitle(model.ledger.pauseSeconds)
                     : String(localized: "Temporarily allow Reels, Shorts and Stories in selected apps.", table: "Interface"))
-                .accessibilityIdentifier("pause.start")
+                .accessibilityIdentifier(safari ? "pause.safari.start" : "pause.start")
                 .accessibilityValue(restContext ? pauseButtonTitle(model.ledger.pauseSeconds) : "")
                 .confirmationDialog(
                     String(localized: safari ? "Choose a website to pause" : "Choose an app to pause", table: "Interface"),

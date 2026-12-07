@@ -9,7 +9,7 @@ import DeviceActivity
 /// Coordinates durable, quota-bound pauses across the host and its extensions.
 enum IOSPauseCoordinator {
     static let activityPrefix = "slowth.pause."
-    static let sites = ["youtube", "instagram", "facebook", "x", "tiktok"]
+    static let sites = SharedState.supportedSites
     static var apps: [String] { GroupedApps.isEnabled ? ["apps"] : ["youtube", "instagram", "facebook", "x"] + PauseOnlyApps.targets }
 
     #if DEBUG

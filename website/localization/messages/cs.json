@@ -199,7 +199,6 @@
   "sb5ec33176030": "<bdi> Français </bdi>",
   "s43e6207d69e5": "<bdi> Deutsch </bdi>",
   "sf477f666d04b": "Zásady ochrany osobních údajů",
-  "sc79b2a73e2ba": "Poslední aktualizace: 20. září 2026",
   "s7c1078cfad69": "Slowth neshromažďuje vaši historii procházení ani obsah obrazovky. Aplikace App Store nemá žádný účet, analýzu, sledování, reklamní sadu SDK ani vývojářský backend. Na vašem zařízení běží blokování a analýza obrazovky.",
   "sd7acf09242b5": "Blokování Safari",
   "s0f31c55e9782": "Slowth je rozšíření Safari s doprovodnou aplikací pro iPhone, iPad a Mac. Lokálně čte podporované stránky, aby skryl nebo přesměroval obsah, který se rozhodnete blokovat. Historie procházení, obsah stránky a možnosti blokování se vývojáři neodesílají.",
@@ -249,5 +248,10 @@
   "sb3ef95f1625c": "{service} · Zkratka Slowth",
   "s2367b2f71336": "Přidejte zkratku pro otevření {service} uvnitř Slowth.",
   "s75d3fd457277": "Povolte JavaScript, aby váš uložený zástupce na domovské obrazovce mohl otevřít Slowth.",
-  "sdc5e218f7566": "Beta"
+  "sdc5e218f7566": "Beta",
+  "s3fc5131562b0": "Poslední aktualizace: 5. prosince 2026",
+  "s7e1c8ee8b985": "Webové aplikace",
+  "s4f63be612560": "Na iPhonu a iPadu dostávají weby otevřené ve Slowth vaše požadavky a zadané údaje. Slowth pro každý web ukládá do zařízení poslední stránku, kterou lze znovu otevřít. Chcete-li ji odstranit spolu s dalšími daty webů, vyberte:",
+  "s812c66c10cf5": "Nastavení › Webové aplikace › Vymazat data pro všechny webové stránky",
+  "sc609c3768d6d": "Tím se odhlásíte ze všech webových stránek ve službě Slowth a smažete jejich soubory cookie, mezipaměť a dočasná stahování. Nastavení blokování, data Safari a soubory uložené do složky Soubory zůstanou nezměněny."
 }

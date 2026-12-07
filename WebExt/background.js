@@ -10,14 +10,14 @@
     return ns.siteForURL("https://" + hostname + "/");
   }
 
-  function applyRedirect(pathname, search, redirects) {
-    const target = pathname + (search || "");
+  function applyRedirect(site, url, redirects) {
+    const target = url.pathname + url.search;
     for (const rule of redirects || []) {
       let re;
       try { re = new RegExp(rule.from); } catch (_) { continue; }
       if (re.test(target)) {
         if (rule.to === BLOCK_TOKEN) return BLOCK_TOKEN;
-        return target.replace(re, rule.to);
+        return ns.redirectPath(site, url, re, rule.to);
       }
     }
     return null;
@@ -65,7 +65,7 @@
     if (settings.shorts) {
       const siteRules = state.rules && state.rules[site];
       if (!siteRules) return;
-      const newPath = applyRedirect(url.pathname, url.search, siteRules.redirects);
+      const newPath = applyRedirect(site, url, siteRules.redirects);
       if (newPath === BLOCK_TOKEN) {
         const blockedUrl = api.runtime.getURL("blocked.html") + "?host=" + site;
         if (details.url === blockedUrl) return;

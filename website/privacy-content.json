@@ -3,7 +3,7 @@
     "name": "English",
     "title": "Privacy Policy",
     "description": "How Slowth handles settings, Safari blocking, and on-device screen analysis.",
-    "updated": "Last updated: 20 September 2026",
+    "updated": "Last updated: 5 December 2026",
     "languageLabel": "Policy language",
     "home": "Home",
     "support": "Support",
@@ -29,6 +29,14 @@
         "heading": "What stays on your device",
         "paragraphs": [
           "Settings, per-site modes, the Strict Mode timer, app-selection tokens, and local operating status are stored on your device. Downloaded blocking rules are cached locally. These settings and rules are not sent to the developer."
+        ]
+      },
+      {
+        "heading": "Web apps",
+        "paragraphs": [
+          "On iPhone and iPad, websites you open in Slowth receive your requests and the information you enter. Slowth saves the last page it can reopen for each site on your device. To remove it and other website data, use:",
+          "Settings › Web apps › Clear all website data",
+          "This signs you out of all websites in Slowth and deletes their cookies, cache and temporary downloads. Blocking settings, Safari data and files saved to Files stay unchanged."
         ]
       },
       {
@@ -73,7 +81,7 @@
     "name": "Español (México)",
     "title": "Política de privacidad",
     "description": "Cómo maneja Slowth la configuración, el bloqueo en Safari y el análisis de pantalla en el dispositivo.",
-    "updated": "Última actualización: 20 de septiembre de 2026",
+    "updated": "Última actualización: 5 de diciembre de 2026",
     "languageLabel": "Idioma de la política",
     "home": "Inicio",
     "support": "Soporte",
@@ -99,6 +107,14 @@
         "heading": "Qué permanece en tu dispositivo",
         "paragraphs": [
           "La configuración, los modos por sitio, el temporizador del modo estricto, los identificadores protegidos de selección de apps y el estado de funcionamiento local se guardan en tu dispositivo. Las reglas de bloqueo descargadas se almacenan en caché localmente. Esta configuración y estas reglas no se envían al desarrollador."
+        ]
+      },
+      {
+        "heading": "Aplicaciones web",
+        "paragraphs": [
+          "En el iPhone y el iPad, los sitios que abres en Slowth reciben tus solicitudes y los datos que introduces. Slowth guarda en tu dispositivo la última página de cada sitio que puede volver a abrir. Para eliminarla junto con los demás datos de los sitios, selecciona:",
+          "Configuración › Aplicaciones web › Borrar datos de todos los sitios web",
+          "Esto cierra tu sesión en todos los sitios web en Slowth y elimina sus cookies, caché y descargas temporales. La configuración de bloqueo, los datos Safari y los archivos guardados en Archivos permanecen sin cambios."
         ]
       },
       {
@@ -143,7 +159,7 @@
     "name": "Français",
     "title": "Politique de confidentialité",
     "description": "Comment Slowth gère les réglages, le blocage dans Safari et l’analyse de l’écran sur votre appareil.",
-    "updated": "Dernière mise à jour : 20 septembre 2026",
+    "updated": "Dernière mise à jour : 5 décembre 2026",
     "languageLabel": "Langue de la politique",
     "home": "Accueil",
     "support": "Assistance",
@@ -169,6 +185,14 @@
         "heading": "Ce qui reste sur votre appareil",
         "paragraphs": [
           "Les réglages, les modes par site, le minuteur du mode strict, les jetons de sélection des apps et l’état de fonctionnement local sont stockés sur votre appareil. Les règles de blocage téléchargées sont mises en cache localement. Ces réglages et ces règles ne sont pas envoyés au développeur."
+        ]
+      },
+      {
+        "heading": "Apps web",
+        "paragraphs": [
+          "Sur iPhone et iPad, les sites ouverts dans Slowth reçoivent vos requêtes et les informations que vous saisissez. Pour chaque site, Slowth enregistre sur votre appareil la dernière page qu’il peut rouvrir. Pour l’effacer avec les autres données des sites, choisissez :",
+          "Paramètres › Apps web › Effacer les données de tous les sites Web",
+          "Cela vous déconnecte de tous les sites Web de Slowth et supprime leurs cookies, leur cache et leurs téléchargements temporaires. Les paramètres de blocage, les données Safari et les fichiers enregistrés dans Fichiers restent inchangés."
         ]
       },
       {
@@ -213,7 +237,7 @@
     "name": "Deutsch",
     "title": "Datenschutzerklärung",
     "description": "Wie Slowth Einstellungen, Safari-Blockierung und die lokale Bildschirmanalyse verarbeitet.",
-    "updated": "Zuletzt aktualisiert: 20. September 2026",
+    "updated": "Zuletzt aktualisiert: 5. Dezember 2026",
     "languageLabel": "Sprache der Datenschutzerklärung",
     "home": "Startseite",
     "support": "Support",
@@ -239,6 +263,14 @@
         "heading": "Was auf deinem Gerät bleibt",
         "paragraphs": [
           "Einstellungen, Website-Modi, der Timer des strengen Modus, Tokens für die App-Auswahl und der lokale Betriebsstatus werden auf deinem Gerät gespeichert. Heruntergeladene Blockierregeln werden lokal zwischengespeichert. Diese Einstellungen und Regeln werden nicht an den Entwickler gesendet."
+        ]
+      },
+      {
+        "heading": "Web-Apps",
+        "paragraphs": [
+          "Auf iPhone und iPad erhalten Websites, die du in Slowth öffnest, deine Anfragen und Eingaben. Slowth speichert für jede Website die letzte erneut aufrufbare Seite auf deinem Gerät. Du kannst sie und weitere Websitedaten hier löschen:",
+          "Einstellungen › Web-Apps › Daten für alle Websites löschen",
+          "Dadurch werden Sie von allen Websites in Slowth abgemeldet und deren Cookies, Cache und temporäre Downloads gelöscht. Blockierungseinstellungen, Safari-Daten und in Dateien gespeicherte Dateien bleiben unverändert."
         ]
       },
       {
@@ -283,7 +315,7 @@
     "name": "हिन्दी",
     "title": "निजता नीति",
     "description": "Slowth की सेटिंग्स, Safari ब्लॉकिंग और डिवाइस पर स्क्रीन विश्लेषण में डेटा का इस्तेमाल।",
-    "updated": "आखिरी अपडेट: 20 सितंबर 2026",
+    "updated": "आखिरी अपडेट: 5 दिसंबर 2026",
     "languageLabel": "नीति की भाषा",
     "home": "होम",
     "support": "सहायता",
@@ -309,6 +341,14 @@
         "heading": "आपके डिवाइस पर क्या रहता है",
         "paragraphs": [
           "सेटिंग्स, हर वेबसाइट का मोड, सख्त मोड का टाइमर, ऐप चयन के टोकन और कामकाज की स्थानीय स्थिति आपके डिवाइस पर सेव होते हैं। डाउनलोड किए गए ब्लॉकिंग नियम डिवाइस पर कैश किए जाते हैं। ये सेटिंग्स और नियम डेवलपर को नहीं भेजे जाते।"
+        ]
+      },
+      {
+        "heading": "वेब ऐप्स",
+        "paragraphs": [
+          "iPhone और iPad पर Slowth में खोली गई वेबसाइटों को आपके अनुरोध और आपके द्वारा दर्ज की गई जानकारी मिलती है। Slowth हर साइट के लिए दोबारा खोले जा सकने वाले आखिरी पेज का पता आपके डिवाइस पर सहेजता है। इसे और वेबसाइटों का अन्य डेटा मिटाने के लिए चुनें:",
+          "सेटिंग्स › वेब ऐप्स › सभी वेबसाइटों के लिए स्पष्ट डेटा",
+          "यह आपको Slowth की सभी वेबसाइटों से साइन आउट कर देता है और उनकी कुकीज़, कैशे और अस्थायी डाउनलोड हटा देता है। ब्लॉकिंग सेटिंग्स, Safari डेटा और फ़ाइलों में सहेजी गई फ़ाइलें अपरिवर्तित रहती हैं।"
         ]
       },
       {
@@ -353,7 +393,7 @@
     "name": "日本語",
     "title": "プライバシーポリシー",
     "description": "Slowthの設定、Safariでのブロック、端末内での画面解析におけるデータの取り扱いについて。",
-    "updated": "最終更新日：2026年9月20日",
+    "updated": "最終更新日：2026年12月5日",
     "languageLabel": "ポリシーの言語",
     "home": "ホーム",
     "support": "サポート",
@@ -379,6 +419,14 @@
         "heading": "端末内に保存するもの",
         "paragraphs": [
           "設定、サイトごとのモード、厳格モードのタイマー、アプリ選択のトークン、動作状況は端末内に保存されます。ダウンロードしたブロックルールも端末内にキャッシュされます。これらの設定やルールが開発者に送信されることはありません。"
+        ]
+      },
+      {
+        "heading": "ウェブアプリ",
+        "paragraphs": [
+          "iPhoneとiPadでは、Slowthで開いたサイトにリクエストと入力した情報が送信されます。Slowthは、サイトごとに再度開ける最後のページのアドレスを端末に保存します。このアドレスとその他のサイトデータは、次の項目から削除できます。",
+          "設定 › ウェブアプリ › すべての Web サイトのデータをクリア",
+          "これにより、Slowth のすべての Web サイトからサインアウトされ、Cookie、キャッシュ、一時ダウンロードが削除されます。ブロック設定、Safari データ、ファイルに保存されたファイルは変更されません。"
         ]
       },
       {
@@ -423,7 +471,7 @@
     "name": "العربية",
     "title": "سياسة الخصوصية",
     "description": "كيفية تعامل Slowth مع الإعدادات والحظر في Safari وتحليل الشاشة على جهازك.",
-    "updated": "آخر تحديث: 20 سبتمبر 2026",
+    "updated": "آخر تحديث: 5 ديسمبر، 2026",
     "languageLabel": "لغة السياسة",
     "home": "الرئيسية",
     "support": "الدعم",
@@ -449,6 +497,14 @@
         "heading": "ما يبقى على جهازك",
         "paragraphs": [
           "تُخزّن الإعدادات وأوضاع الحظر لكل موقع ومؤقّت الوضع الصارم ورموز اختيار التطبيقات وحالة التشغيل المحلية على جهازك. وتُخزّن قواعد الحظر التي يتم تنزيلها مؤقتاً على الجهاز. لا تُرسل هذه الإعدادات والقواعد إلى المطوّر."
+        ]
+      },
+      {
+        "heading": "تطبيقات الويب",
+        "paragraphs": [
+          "على iPhone وiPad، تتلقى المواقع التي تفتحها في Slowth طلباتك والمعلومات التي تدخلها. يحفظ Slowth على جهازك آخر صفحة يمكنه إعادة فتحها لكل موقع. لحذفها مع بيانات المواقع الأخرى، اختر:",
+          "إعدادات › تطبيقات الويب › مسح البيانات لجميع مواقع الويب",
+          "يؤدي هذا إلى تسجيل خروجك من جميع مواقع الويب في Slowth وحذف ملفات تعريف الارتباط وذاكرة التخزين المؤقت والتنزيلات المؤقتة. تظل إعدادات الحظر وبيانات Safari والملفات المحفوظة في الملفات دون تغيير."
         ]
       },
       {

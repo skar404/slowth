@@ -43,19 +43,43 @@ class EvidenceTests(unittest.TestCase):
             self.assertIsNone(evidence['commit'])
             self.assertIsNone(evidence['run_url'])
 
+    def test_widget_privacy_manifest_matches_release_expectation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            resources = Path(temp)
+            manifest = release.ROOT / 'Configs/Privacy/PauseActivity/PrivacyInfo.xcprivacy'
+            (resources / manifest.name).write_bytes(manifest.read_bytes())
+            widget = {'NSExtension': {'NSExtensionPointIdentifier': 'com.apple.widgetkit-extension'}}
+            ci_release.validate_privacy_manifest(resources, widget, macos=False)
+            with self.assertRaisesRegex(RuntimeError, 'Required-reason API declarations differ'):
+                ci_release.validate_privacy_manifest(resources, {}, macos=False)
+
     def test_extension_version_and_identity_are_checked(self):
         with tempfile.TemporaryDirectory() as temp:
             app = Path(temp) / 'Slowth.app'
             ext = app / 'PlugIns/Shield.appex'
             expected = {'commit': 'a' * 40}
-            for bundle in (app, ext):
+            for bundle, profile in ((app, 'DefaultsAndTiming'), (ext, 'Defaults')):
                 bundle.mkdir(parents=True, exist_ok=True)
-                (bundle / 'Info.plist').write_bytes(plistlib.dumps({
+                info = {
                     'CFBundleShortVersionString': '2026.8.2', 'CFBundleVersion': '13',
-                    'CFBundleIdentifier': 'example.' + bundle.stem, 'CFBundleExecutable': 'binary'}))
+                    'CFBundleIdentifier': 'example.' + bundle.stem, 'CFBundleExecutable': 'binary'}
+                if bundle == ext:
+                    info['NSExtension'] = {'NSExtensionPointIdentifier': 'com.apple.ManagedSettings.shield-action-service'}
+                (bundle / 'Info.plist').write_bytes(plistlib.dumps(info))
+                manifest = release.ROOT / 'Configs/Privacy' / profile / 'PrivacyInfo.xcprivacy'
+                (bundle / manifest.name).write_bytes(manifest.read_bytes())
                 (bundle / 'binary').write_bytes(b'code')
                 (bundle / 'BuildIdentity.json').write_text(json.dumps(expected))
             self.assertEqual(len(ci_release.validate_bundles(app, '2026.8.2', '13', expected)), 2)
+            manifest_path = ext / 'PrivacyInfo.xcprivacy'
+            original = manifest_path.read_bytes()
+            manifest_path.unlink()
+            with self.assertRaisesRegex(RuntimeError, 'Missing privacy manifest'):
+                ci_release.validate_bundles(app, '2026.8.2', '13', expected)
+            manifest_path.write_bytes((app / manifest_path.name).read_bytes())
+            with self.assertRaisesRegex(RuntimeError, 'Required-reason API declarations differ'):
+                ci_release.validate_bundles(app, '2026.8.2', '13', expected)
+            manifest_path.write_bytes(original)
             info = plistlib.loads((ext / 'Info.plist').read_bytes())
             info['CFBundleVersion'] = '12'
             (ext / 'Info.plist').write_bytes(plistlib.dumps(info))

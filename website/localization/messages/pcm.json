@@ -199,7 +199,6 @@
   "sb5ec33176030": "<bdi>Français</bdi>",
   "s43e6207d69e5": "<bdi>Deutsch</bdi>",
   "sf477f666d04b": "Privacy Policy",
-  "sc79b2a73e2ba": "Last update: 20 September 2026",
   "s7c1078cfad69": "Slowth no dey collect your browsing history or wetin dey your screen. The App Store app no get account, analytics, tracking, advertising SDK or backend wey the developer dey operate. Blocking and screen analysis dey happen for your device.",
   "sd7acf09242b5": "Safari blocking",
   "s0f31c55e9782": "Slowth na Safari extension with companion app for iPhone, iPad and Mac. E dey read supported pages locally to hide or redirect content wey you choose to block. Browsing history, page content and your blocking choices no dey go to the developer.",
@@ -249,5 +248,10 @@
   "sb3ef95f1625c": "{service} · Slowth shortcut",
   "s2367b2f71336": "Add shortcut to open {service} inside Slowth.",
   "s75d3fd457277": "Turn JavaScript on so the shortcut wey you save for Home Screen fit open Slowth.",
-  "sdc5e218f7566": "Beta"
+  "sdc5e218f7566": "Beta",
+  "s3fc5131562b0": "Last update: 5 Disẹ́mba 2026",
+  "s7e1c8ee8b985": "Web apps",
+  "s4f63be612560": "For iPhone and iPad, di websites wey you open inside Slowth dey receive your requests and di information wey you enter. For each site, Slowth dey keep di address of di last page wey e fit open again for your device. To wipe am and oda website data, choose:",
+  "s812c66c10cf5": "Settings › Web apps › Clear data for all websites",
+  "sc609c3768d6d": "This go sign you out of all websites for Slowth and delete their cookies, cache and temporary downloads. Blocking settings, Safari data and files wey you save for Files go remain."
 }

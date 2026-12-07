@@ -199,7 +199,6 @@
   "sb5ec33176030": "<bdi> Kifaransa </bdi>",
   "s43e6207d69e5": "<bdi> Deutsch </bdi>",
   "sf477f666d04b": "Sera ya Faragha",
-  "sc79b2a73e2ba": "Ilisasishwa mwisho: 20 Septemba 2026",
   "s7c1078cfad69": "Slowth haikusanyi historia yako ya kuvinjari au maudhui ya skrini. Programu ya App Store haina akaunti, takwimu, ufuatiliaji, SDK ya utangazaji, au mandharinyuma inayoendeshwa na wasanidi programu. Uzuiaji na uchanganuzi wa skrini huendeshwa kwenye kifaa chako.",
   "sd7acf09242b5": "Safari kuzuia",
   "s0f31c55e9782": "Slowth ni kiendelezi cha Safari chenye programu inayotumika kwa iPhone, iPad, na Mac. Husoma kurasa zinazotumika ndani ili kuficha au kuelekeza upya maudhui unayochagua kuzuia. Historia ya kuvinjari, maudhui ya ukurasa, na chaguo za kuzuia hazitumwi kwa msanidi.",
@@ -249,5 +248,10 @@
   "sb3ef95f1625c": "{service} · Slowth njia ya mkato",
   "s2367b2f71336": "Ongeza njia ya mkato ili kufungua {service} ndani ya Slowth.",
   "s75d3fd457277": "Washa JavaScript ili njia yako ya mkato ya Skrini ya Nyumbani iliyohifadhiwa iweze kufungua Slowth.",
-  "sdc5e218f7566": "Beta"
+  "sdc5e218f7566": "Beta",
+  "s3fc5131562b0": "Ilisasishwa mwisho: 5 Desemba 2026",
+  "s7e1c8ee8b985": "Programu za wavuti",
+  "s4f63be612560": "Kwenye iPhone na iPad, tovuti unazofungua katika Slowth hupokea maombi yako na taarifa unazoingiza. Kwa kila tovuti, Slowth huhifadhi kwenye kifaa chako anwani ya ukurasa wa mwisho inayoweza kuufungua tena. Ili kuifuta pamoja na data nyingine za tovuti, chagua:",
+  "s812c66c10cf5": "Mipangilio › Programu za wavuti › Futa data kwa tovuti zote",
+  "sc609c3768d6d": "Hii inakuondoa kwenye tovuti zote katika Slowth na kufuta vidakuzi vyake, akiba na vipakuliwa vyao vya muda. Mipangilio ya kuzuia, Safari data na faili zilizohifadhiwa kwenye Faili hazibadiliki."
 }

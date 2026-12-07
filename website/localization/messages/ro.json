@@ -199,7 +199,6 @@
   "sb5ec33176030": "<bdi> Français </bdi>",
   "s43e6207d69e5": "<bdi> Deutsch </bdi>",
   "sf477f666d04b": "Politica de confidențialitate",
-  "sc79b2a73e2ba": "Ultima actualizare: 20 septembrie 2026",
   "s7c1078cfad69": "Slowth nu colectează istoricul dvs. de navigare sau conținutul de pe ecran. Aplicația App Store nu are cont, analiză, urmărire, SDK de publicitate sau backend operat de dezvoltator. Blocarea și analiza ecranului rulează pe dispozitivul dvs.",
   "sd7acf09242b5": "Safari blocare",
   "s0f31c55e9782": "Slowth este o extensie Safari cu o aplicație însoțitoare pentru iPhone, iPad și Mac. Citește paginile acceptate local pentru a ascunde sau redirecționa conținutul pe care alegeți să îl blocați. Istoricul de navigare, conținutul paginii și opțiunile de blocare nu sunt trimise dezvoltatorului.",
@@ -249,5 +248,10 @@
   "sb3ef95f1625c": "{service} · Slowth comandă rapidă",
   "s2367b2f71336": "Adăugați o comandă rapidă pentru a deschide {service} în interiorul Slowth.",
   "s75d3fd457277": "Activați JavaScript, astfel încât comanda rapidă salvată pe ecranul de pornire să poată deschide Slowth.",
-  "sdc5e218f7566": "Beta"
+  "sdc5e218f7566": "Beta",
+  "s3fc5131562b0": "Ultima actualizare: 5 decembrie 2026",
+  "s7e1c8ee8b985": "aplicații web",
+  "s4f63be612560": "Pe iPhone și iPad, site-urile deschise în Slowth primesc solicitările tale și informațiile pe care le introduci. Pentru fiecare site, Slowth salvează pe dispozitiv ultima pagină pe care o poate redeschide. Pentru a o șterge împreună cu celelalte date ale site-urilor, alege:",
+  "s812c66c10cf5": "Setări › aplicații web › Ștergeți datele pentru toate site-urile web",
+  "sc609c3768d6d": "Acest lucru vă deconectează de la toate site-urile web din Slowth și le șterge cookie-urile, memoria cache și descărcările temporare. Setările de blocare, datele Safari și fișierele salvate în Fișiere rămân neschimbate."
 }

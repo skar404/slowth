@@ -29,6 +29,9 @@ PUBLIC_FILES = {
     'Package.swift', 'project.yml', 'README.md', 'BUDGET.md', 'funding.json', 'LICENSE', 'APP_STORE_DESCRIPTION.txt',
     'AGENTS.md', 'APP_STORE_LOCALIZATION.md',
     'APP_REVIEW_NOTES.md', '.gitignore', 'Configs/Local.xcconfig.example',
+    'Configs/Privacy/Defaults/PrivacyInfo.xcprivacy',
+    'Configs/Privacy/DefaultsAndTiming/PrivacyInfo.xcprivacy',
+    'Configs/Privacy/PauseActivity/PrivacyInfo.xcprivacy',
     'Configs/Slowth.storekit', 'docs/icon.png', 'docs/showcase-00.jpg',
     'docs/showcase-01.jpg', 'docs/showcase-02.jpg',
 }

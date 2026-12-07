@@ -1,4 +1,5 @@
 import UIKit
+import WidgetKit
 
 @MainActor
 enum RecordingHealthMonitor {
@@ -30,6 +31,7 @@ enum RecordingHealthMonitor {
                     SharedStore.setRealtimeShieldDiagnostics(diagnostics)
                     onRecovery()
                 })
+                if result == .recovered { WidgetCenter.shared.reloadTimelines(ofKind: BroadcastShortcut.widgetKind) }
                 if result != .waiting {
                     RTLog.appState.notice("Recording health: \(result.rawValue, privacy: .public)")
                     probe = nil

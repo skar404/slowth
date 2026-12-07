@@ -1,3 +1,4 @@
+import WidgetKit
 import Foundation
 import ReplayKit
 #if canImport(FamilyControls)
@@ -78,6 +79,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
                 userInfo: [NSLocalizedDescriptionKey: String(localized: "Could not start recording. Please try again.", table: "ApplicationNavigation", bundle: ShieldLocalization.bundle(in: .main))]))
             return
         }
+        WidgetCenter.shared.reloadTimelines(ofKind: BroadcastShortcut.widgetKind)
         resetSessionState()
         recordingGroupRules = GroupedApps.contentRules
         // Freeze the choice before a delayed load or a retry after pause/failure.
@@ -113,6 +115,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
         stopRestWatchdog()
         guard let session = recordingHealthSession,
               (try? RecordingHealthStore.shared().stop(session: session)) == true else { return }
+        WidgetCenter.shared.reloadTimelines(ofKind: BroadcastShortcut.widgetKind)
         resetStreaks()
         prepareEnabledSurfacesAfterBroadcastStops()
         _ = try? IOSPauseCoordinator.snapshot()
@@ -133,6 +136,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
                 userInfo: [NSLocalizedDescriptionKey: String(localized: "Could not start recording. Please try again.", table: "ApplicationNavigation", bundle: ShieldLocalization.bundle(in: .main))]))
             return
         }
+        WidgetCenter.shared.reloadTimelines(ofKind: BroadcastShortcut.widgetKind)
         recordingGroupRules = GroupedApps.contentRules
         resetStreaks()
         resetLatchesForActiveBroadcast()
@@ -160,6 +164,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
         stopRestWatchdog()
         guard let session = recordingHealthSession,
               (try? RecordingHealthStore.shared().stop(session: session)) == true else { return }
+        WidgetCenter.shared.reloadTimelines(ofKind: BroadcastShortcut.widgetKind)
         recordingHealthSession = nil
         resetStreaks()
         prepareEnabledSurfacesAfterBroadcastStops()

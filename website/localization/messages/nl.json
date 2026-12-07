@@ -199,7 +199,6 @@
   "sb5ec33176030": "<bdi> Frans </bdi>",
   "s43e6207d69e5": "<bdi> Duits </bdi>",
   "sf477f666d04b": "Privacybeleid",
-  "sc79b2a73e2ba": "Laatst bijgewerkt: 20 september 2026",
   "s7c1078cfad69": "Slowth verzamelt uw browsegeschiedenis of scherminhoud niet. De App Store-app heeft geen account-, analyse-, tracking-, advertentie-SDK of door ontwikkelaars beheerde backend. Blokkering en schermanalyse worden op uw apparaat uitgevoerd.",
   "sd7acf09242b5": "Safari-blokkering",
   "s0f31c55e9782": "Slowth is een Safari-extensie met een bijbehorende app voor iPhone, iPad en Mac. Het leest ondersteunde pagina's lokaal om de inhoud die u wilt blokkeren te verbergen of om te leiden. Browsegeschiedenis, pagina-inhoud en blokkeerkeuzes worden niet naar de ontwikkelaar verzonden.",
@@ -249,5 +248,10 @@
   "sb3ef95f1625c": "{service} · Slowth-snelkoppeling",
   "s2367b2f71336": "Voeg een snelkoppeling toe om {service} binnen Slowth te openen.",
   "s75d3fd457277": "Schakel JavaScript in zodat uw opgeslagen snelkoppeling op het startscherm Slowth kan openen.",
-  "sdc5e218f7566": "Bèta"
+  "sdc5e218f7566": "Bèta",
+  "s3fc5131562b0": "Laatst bijgewerkt: 5 december 2026",
+  "s7e1c8ee8b985": "Webapps",
+  "s4f63be612560": "Op iPhone en iPad ontvangen websites die je in Slowth opent je verzoeken en de gegevens die je invoert. Slowth bewaart per website het adres van de laatste pagina die opnieuw kan worden geopend op je apparaat. Je kunt dit adres en andere websitegegevens hier wissen:",
+  "s812c66c10cf5": "Instellingen › Webapps › Duidelijke gegevens voor alle websites",
+  "sc609c3768d6d": "Hiermee wordt u afgemeld bij alle websites in Slowth en worden hun cookies, cache en tijdelijke downloads verwijderd. Blokkeerinstellingen, Safari-gegevens en bestanden die zijn opgeslagen in Bestanden blijven ongewijzigd."
 }

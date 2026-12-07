@@ -1,6 +1,396 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Unlocks at %lld saved leaves": {
+      "comment": "VoiceOver description for a locked app icon. The number is a milestone of 20, 60 or 120 leaves.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُفتح عند جمع %lld ورقة"
+          }
+        },
+        "ar-EG": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُفتح عند جمع %lld ورقة"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Адкрыецца, калі назбіраеце %lld лісточкаў"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lldটি পাতা জমালে খুলবে"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es desbloqueja en acumular %lld fulles"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odemkne se po nasbírání %lld lístků"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Låses op ved %lld opsparede blade"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird bei %lld gesammelten Blättern freigeschaltet"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ξεκλειδώνει όταν συγκεντρώσεις %lld φύλλα"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlocks at %lld saved leaves"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlocks at %lld saved leaves"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlocks at %lld saved leaves"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlocks at %lld saved leaves"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se desbloquea al acumular %lld hojas"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se desbloquea al acumular %lld hojas"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avautuu, kun olet kerännyt %lld lehteä"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magbubukas kapag nakaipon ng %lld dahon"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se débloque à partir de %lld feuilles accumulées"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se débloque à partir de %lld feuilles accumulées"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld પાંદડાં ભેગાં થતાં ખૂલશે"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Za a buɗe idan an tara ganye %lld"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נפתח כשצוברים %lld עלים"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld पत्ते जमा करने पर खुलेगा"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otključava se kad prikupiš %lld listića"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld összegyűjtött levélnél válik elérhetővé"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Բացվում է %lld տերև հավաքելուց հետո"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terbuka setelah mengumpulkan %lld daun"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si sblocca accumulando %lld foglie"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "葉っぱを%lld枚ためると使えます"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გაიხსნება %lld ფოთლის დაგროვებისას"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld жапырақ жиналғанда ашылады"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ಎಲೆಗಳನ್ನು ಸಂಗ್ರಹಿಸಿದಾಗ ತೆರೆಯುತ್ತದೆ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잎을 %lld개 모으면 열립니다"
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld жалбырак топтолгондо ачылат"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atsirakina sukaupus %lld lapelių"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ഇലകൾ ശേഖരിക്കുമ്പോൾ തുറക്കും"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld पाने साठवल्यावर उघडेल"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dibuka selepas %lld helai daun dikumpulkan"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Låses opp når du har spart %lld blader"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld वटा पात जम्मा गरेपछि खुल्छ"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komt vrij bij %lld gespaarde blaadjes"
+          }
+        },
+        "or": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lldଟି ପତ୍ର ସଞ୍ଚୟ କଲେ ଖୋଲିବ"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ਪੱਤੇ ਇਕੱਠੇ ਕਰਨ ’ਤੇ ਖੁੱਲ੍ਹੇਗਾ"
+          }
+        },
+        "pa-Arab": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld پتے جمع کرن تے کھل جائے گا"
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E go open when you don save %lld leaves"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odblokuje się po zebraniu %lld listków"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloqueia ao acumular %lld folhas"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloqueia ao juntar %lld folhas"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se deblochează după ce strângi %lld de frunze"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откроется, когда накопите %lld листочков"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odomkne sa po nazbieraní %lld lístkov"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odklene se, ko zbereš %lld listov"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Låses upp när du har sparat %lld löv"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Itafunguka ukikusanya majani %lld"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld இலைகளைச் சேமித்தால் திறக்கும்"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ఆకులు దాచుకున్నప్పుడు తెరుచుకుంటుంది"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปลดล็อกเมื่อสะสมใบไม้ครบ %lld ใบ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld yaprak biriktirince açılır"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкриється, коли назбираєте %lld листочків"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld پتے جمع ہونے پر کھلے گا"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở khóa khi tích lũy được %lld lá"
+          }
+        },
+        "yue": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "儲夠 %lld 塊葉就會解鎖"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "攒够 %lld 片叶子即可解锁"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "累積 %lld 片葉子即可解鎖"
+          }
+        }
+      }
+    },
     "App icon": {
       "extractionState": "manual",
       "localizations": {
@@ -33196,7 +33586,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "実験的: アプリと Safari は 3 つの一時停止を共有します。録音は必要ありません。 iOS は制限の復元が遅れる可能性があります。"
+            "value" : "実験的: アプリと Safari は 3 つの一時停止を共有します。録画は必要ありません。 iOS は制限の復元が遅れる可能性があります。"
           }
         },
         "ka" : {
@@ -33214,7 +33604,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "실험적: 앱과 Safari는 3개의 일시정지를 공유합니다. 녹음은 필요하지 않습니다. iOS는 복원 제한을 지연시킬 수 있습니다."
+            "value" : "실험적: 앱과 Safari는 3개의 일시정지를 공유합니다. 녹화는 필요하지 않습니다. iOS는 복원 제한을 지연시킬 수 있습니다."
           }
         },
         "ky" : {
@@ -33586,7 +33976,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "実験的: アプリと Safari は 3 つの一時停止を共有します。 iOS は制限の復元が遅れる可能性があります。記録を停止すると、アプリの一時停止が終了します。"
+            "value" : "実験的: アプリと Safari は 3 つの一時停止を共有します。 iOS は制限の復元が遅れる可能性があります。録画を停止すると、アプリの一時停止が終了します。"
           }
         },
         "ka" : {
@@ -33604,7 +33994,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "실험적: 앱과 Safari는 3개의 일시정지를 공유합니다. iOS는 복원 제한을 지연시킬 수 있습니다. 녹음을 중지하면 앱 일시중지가 종료됩니다."
+            "value" : "실험적: 앱과 Safari는 3개의 일시정지를 공유합니다. iOS는 복원 제한을 지연시킬 수 있습니다. 녹화를 중지하면 앱 일시중지가 종료됩니다."
           }
         },
         "ky" : {
@@ -40985,7 +41375,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "録音中"
+            "value" : "収録中"
           }
         },
         "ka" : {
@@ -41003,7 +41393,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "녹음 중"
+            "value" : "녹화 중"
           }
         },
         "ky" : {
@@ -41129,25 +41519,25 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đang ghi âm"
+            "value" : "Đang ghi"
           }
         },
         "yue" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "錄音緊"
+            "value" : "錄緊影"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在录音"
+            "value" : "正在录制"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在錄音"
+            "value" : "正在錄製"
           }
         },
         "en-AU" : {
@@ -41267,13 +41657,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "إيقاف التسجيل"
+            "value" : "التسجيل متوقف"
           }
         },
         "ar-EG" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "إيقاف التسجيل"
+            "value" : "التسجيل متوقف"
           }
         },
         "be" : {
@@ -41333,7 +41723,7 @@
         "ha" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ana kashe rikodi"
+            "value" : "Rikodi a kashe"
           }
         },
         "he" : {
@@ -41375,7 +41765,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "録音オフ"
+            "value" : "収録オフ"
           }
         },
         "ka" : {
@@ -41393,7 +41783,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "녹음 꺼짐"
+            "value" : "녹화 꺼짐"
           }
         },
         "ky" : {
@@ -41447,13 +41837,13 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gravando desligado"
+            "value" : "Gravação desligada"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gravando desligado"
+            "value" : "Gravação desligada"
           }
         },
         "ro" : {
@@ -41519,25 +41909,25 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đang tắt ghi âm"
+            "value" : "Đã tắt ghi"
           }
         },
         "yue" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "閂緊錄音"
+            "value" : "冇錄影"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "录音关闭"
+            "value" : "录制已关闭"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "錄音關閉"
+            "value" : "錄製已關閉"
           }
         },
         "en-AU" : {
@@ -41579,7 +41969,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Απενεργοποίηση εγγραφής"
+            "value" : "Η εγγραφή είναι ανενεργή"
           }
         },
         "fi" : {

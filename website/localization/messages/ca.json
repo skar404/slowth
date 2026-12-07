@@ -199,7 +199,6 @@
   "sb5ec33176030": "<bdi> Francès </bdi>",
   "s43e6207d69e5": "<bdi> Deutsch </bdi>",
   "sf477f666d04b": "Política de privadesa",
-  "sc79b2a73e2ba": "Última actualització: 20 de setembre de 2026",
   "s7c1078cfad69": "Slowth no recull l'historial de navegació ni el contingut de la pantalla. L'aplicació App Store no té cap compte, anàlisi, seguiment, SDK publicitari ni backend operat pel desenvolupador. El bloqueig i l'anàlisi de la pantalla s'executen al vostre dispositiu.",
   "sd7acf09242b5": "Bloqueig de Safari",
   "s0f31c55e9782": "Slowth és una extensió Safari amb una aplicació complementària per a iPhone, iPad i Mac. Llegeix les pàgines admeses localment per ocultar o redirigir el contingut que trieu bloquejar. L'historial de navegació, el contingut de la pàgina i les opcions de bloqueig no s'envien al desenvolupador.",
@@ -249,5 +248,10 @@
   "sb3ef95f1625c": "{service} · Drecera Slowth",
   "s2367b2f71336": "Afegiu una drecera per obrir {service} dins de Slowth.",
   "s75d3fd457277": "Activeu JavaScript perquè la drecera desada de la pantalla d'inici pugui obrir Slowth.",
-  "sdc5e218f7566": "Beta"
+  "sdc5e218f7566": "Beta",
+  "s3fc5131562b0": "Última actualització: 5 de desembre del 2026",
+  "s7e1c8ee8b985": "Aplicacions web",
+  "s4f63be612560": "A l’iPhone i a l’iPad, els webs que obres amb Slowth reben les teves sol·licituds i la informació que hi introdueixes. Slowth desa al dispositiu l’última pàgina de cada web que pot tornar a obrir. Per eliminar-la juntament amb la resta de dades dels webs, tria:",
+  "s812c66c10cf5": "Configuració › Aplicacions web › Esborra les dades de tots els llocs web",
+  "sc609c3768d6d": "Això us tanca la sessió de tots els llocs web de Slowth i se n'elimina les galetes, la memòria cau i les baixades temporals. La configuració de bloqueig, les dades Safari i els fitxers desats a Files es mantenen sense canvis."
 }

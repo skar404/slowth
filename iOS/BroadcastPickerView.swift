@@ -3,6 +3,38 @@ import SwiftUI
 import ReplayKit
 import ManagedSettings
 
+/// One-shot request from the Home Screen widget: open ReplayKit's system
+/// start sheet as soon as a ready picker is on screen, so the user only has
+/// to confirm. Start only — a running recording is never stopped this way.
+/// ReplayKit has no API for this; it relies on tapping the picker's own
+/// button, and degrades to the regular card if that stops working.
+@MainActor
+enum BroadcastAutoLaunch {
+    private static var requestedAt: Date?
+    /// Let the route dismiss sheets and scroll before presenting.
+    private static let settleDelay: TimeInterval = 0.6
+    /// A late picker (slow launch, user navigated away) must not surprise them.
+    private static let expiry: TimeInterval = 6
+
+    static func request() {
+        guard !AppGroup.defaults.bool(forKey: SharedStoreKey.broadcastActive),
+              SharedStore.hasRecordingSelection() else { requestedAt = nil; return }
+        requestedAt = Date()
+    }
+
+    fileprivate static func take() -> Bool {
+        guard let requestedAt else { return false }
+        let age = Date().timeIntervalSince(requestedAt)
+        if age > expiry || AppGroup.defaults.bool(forKey: SharedStoreKey.broadcastActive) {
+            self.requestedAt = nil
+            return false
+        }
+        guard age >= settleDelay, UIApplication.shared.applicationState == .active else { return false }
+        self.requestedAt = nil
+        return true
+    }
+}
+
 private final class ChromeHidingBroadcastPickerView: RPSystemBroadcastPickerView {
     var hostEnabled = true { didSet { refreshReadiness() } }
     private var readinessTimer: Timer?
@@ -12,7 +44,12 @@ private final class ChromeHidingBroadcastPickerView: RPSystemBroadcastPickerView
         let enabled = active || (hostEnabled && SharedStore.hasRecordingSelection())
         isUserInteractionEnabled = enabled
         alpha = enabled ? 1 : 0.4
-        for button in subviews.compactMap({ $0 as? UIButton }) { button.isEnabled = enabled }
+        let buttons = subviews.compactMap({ $0 as? UIButton })
+        for button in buttons { button.isEnabled = enabled }
+        if enabled, !active, window != nil, !isHidden, let button = buttons.first,
+           BroadcastAutoLaunch.take() {
+            button.sendActions(for: .touchUpInside)
+        }
     }
 
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
@@ -343,13 +380,8 @@ struct RealtimeRecordingCard: View {
 
     private var ring: some View {
         let size: CGFloat = compact ? 76 : 96
-        return ZStack {
-            Circle().strokeBorder(accent.opacity(0.09), lineWidth: size * 0.12)
-            Circle().strokeBorder(accent.opacity(displayedRecording ? 0.65 : 0.22), lineWidth: 1.5)
-                .padding(size * 0.045)
-            Circle().fill(detectionRestSeconds > 0 ? accent.opacity(0.10)
-                          : displayedRecording ? accent : accent.opacity(0.1))
-                .padding(size * 0.18)
+        return MonitoringRing(size: size, accent: accent, active: displayedRecording,
+                              filled: displayedRecording && detectionRestSeconds == 0) {
             if detectionRestSeconds > 0 {
                 Text(Duration.seconds(detectionRestSeconds).formatted(.time(pattern: .minuteSecond)))
                     .font(.system(size: size * 0.26, weight: .medium, design: .rounded).monospacedDigit())
@@ -364,7 +396,6 @@ struct RealtimeRecordingCard: View {
                                  ? (colorScheme == .dark ? Color.black : .white) : accent)
             }
         }
-        .frame(width: size, height: size)
     }
 
     private var displayedRecording: Bool {

@@ -2,9 +2,31 @@ import ActivityKit
 import SwiftUI
 import WidgetKit
 
-@main struct PauseActivityBundle: WidgetBundle {
+@main
+struct PauseActivityBundle {
+    static func main() {
+        if #available(iOS 17, *) { ConfigurableWidgets.main() }
+        else { LegacyWidgets.main() }
+    }
+
+}
+
+private struct LegacyWidgets: WidgetBundle {
     var body: some Widget {
         PauseActivityWidget()
+        LegacyBroadcastWidget()
+    }
+}
+
+@available(iOS 17, *)
+private struct ConfigurableWidgets: WidgetBundle {
+    var body: some Widget {
+        PauseActivityWidget()
+        BroadcastWidget()
+        if #available(iOS 18.4, *) {
+            SingleWebAppWidget()
+            WebAppsWidget()
+        }
     }
 }
 

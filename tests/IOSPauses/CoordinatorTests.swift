@@ -54,6 +54,7 @@ struct DeviceActivityCenter {
 }
 struct SiteFlags { var dictionary = ["shorts": true] }
 struct SharedState {
+    static let supportedSites = WebAppService.allCases.map(\.id)
     var isStrictModeActive = false
     var broadcastActive = true
     var realtimeShieldEnabled = true
@@ -194,6 +195,14 @@ enum DebugMode { static var isEnabled = true }
         func check(_ condition: @autoclosure () throws -> Bool) throws { let result = try condition(); assert(result) }
         func expectFailure(_ action: () throws -> Void) {
             do { try action(); fatalError("Expected rejection") } catch {}
+        }
+        for service in WebAppService.allCases {
+            reset()
+            SharedStore.state.toggles[service.id] = SiteFlags()
+            try IOSPauseCoordinator.prepareSafari(target: service.id, id: "safari")
+            try IOSPauseCoordinator.acknowledgeSafari("safari")
+            try check(IOSPauseCoordinator.presentationSnapshot().lease?.target == service.id)
+            try check(IOSPauseCoordinator.presentationSnapshot().lease?.phase == "active")
         }
         #if DEBUG
         reset()

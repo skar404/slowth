@@ -1,7 +1,7 @@
 import Foundation
 
 /// Closed catalog: shortcuts can select a service, never supply an arbitrary URL.
-enum WebAppService: String, CaseIterable, Identifiable {
+enum WebAppService: String, CaseIterable, Identifiable, Sendable {
     case youtube, instagram, tiktok, facebook, x, threads, reddit, linkedin
 
     var id: String { rawValue }
@@ -22,6 +22,7 @@ enum WebAppService: String, CaseIterable, Identifiable {
         // canonical host so a fresh embedded session can load X directly.
         URL(string: self == .x ? "https://x.com/" : "https://www.\(rawValue).com/")!
     }
+    var deepLink: URL { URL(string: "slowth://web/\(rawValue)")! }
     var shortcutURL: URL { URL(string: "https://slowth.app/shortcuts/\(rawValue)/")! }
     var icon: String { "Service-" + rawValue }
 
@@ -34,4 +35,10 @@ enum WebAppService: String, CaseIterable, Identifiable {
               components.percentEncodedPath == "/" + service.rawValue else { return nil }
         self = service
     }
+}
+
+enum BroadcastShortcut {
+    static let widgetKind = "SlowthBroadcast"
+    static let activeKey = "broadcastActive"
+    static let url = URL(string: "slowth://broadcast")!
 }

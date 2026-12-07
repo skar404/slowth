@@ -113,7 +113,7 @@ struct WebAppDownloadsScreen: View {
                 }
             }
             .navigationTitle(String(localized: "Downloads", table: "WebApps"))
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(String(localized: "Close")) { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(String(localized: "Close", table: "Interface")) { dismiss() } } }
             .sheet(isPresented: Binding(get: { exportURL != nil }, set: { if !$0 { exportURL = nil } })) {
                 if let exportURL { WebAppFileExporter(url: exportURL) }
             }

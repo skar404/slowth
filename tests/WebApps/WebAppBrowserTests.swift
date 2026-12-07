@@ -259,7 +259,10 @@ final class WebAppBrowserTests: WebAppHostedTestCase {
         try await waitForBrowserPage(popup.view, url: url)
         browser.copyCurrentLink(to: pasteboard)
         XCTAssertEqual(pasteboard.url, url)
-        browser.select(main)
+        XCTAssertTrue(browser.canCloseWindow)
+        browser.closeWindow()
+        XCTAssertFalse(browser.canCloseWindow)
+        XCTAssertTrue(browser.activeView === main.view)
         browser.copyCurrentLink(to: pasteboard)
         XCTAssertEqual(pasteboard.url, post)
     }
@@ -438,9 +441,8 @@ final class WebAppBrowserTests: WebAppHostedTestCase {
         try await expect("!document.getElementById('unscroll-block-overlay') && getComputedStyle(document.getElementById('feed')).overflowY === 'scroll'")
     }
 
-    func testYouTubeTemporaryDisappearancePreservesPresentedVideoAndSuspendsInlineMedia() async throws {
-        let browser = WebAppProfileRuntime.shared(.youtube).session(.youtube)
-        browser.stop()
+    /// Opens a hosted tab playing a locally generated silent looping WAV.
+    private func playingMediaTab(_ browser: WebAppBrowser) async throws -> WebAppTab {
         let configuration = browser.websiteConfiguration()
         configuration.mediaTypesRequiringUserActionForPlayback = []
         let tab = browser.addTab(configuration: configuration)
@@ -448,10 +450,9 @@ final class WebAppBrowserTests: WebAppHostedTestCase {
             .flatMap(\.windows).first { $0.isKeyWindow })
         tab.view.frame = CGRect(x: 0, y: 0, width: 200, height: 200)
         window.addSubview(tab.view)
-        defer { tab.view.removeFromSuperview(); browser.stop() }
 
-        // A locally generated silent WAV exercises real WebKit playback/suspension.
-        // Only the system presentation mode is simulated; this is not a PiP UI test.
+        // Real WebKit playback/suspension. Only the system presentation mode is
+        // simulated in callers; this is not a PiP UI test.
         var wave = Data("RIFF".utf8)
         func integer(_ value: UInt32, bytes: Int) {
             for shift in 0..<bytes { wave.append(UInt8(truncatingIfNeeded: value >> (shift * 8))) }
@@ -468,31 +469,110 @@ final class WebAppBrowserTests: WebAppHostedTestCase {
                (try? await tab.view.evaluateJavaScript("Boolean(document.querySelector('audio'))")) as? Bool == true { break }
             try await Task.sleep(for: .milliseconds(100))
         }
-        func expectState(_ expected: WKMediaPlaybackState) async throws {
-            for _ in 0..<50 {
-                if await tab.view.requestMediaPlaybackState() == expected { return }
-                try await Task.sleep(for: .milliseconds(100))
+        _ = try await tab.view.evaluateJavaScript("document.querySelector('audio').play(); true")
+        try await expectMediaState(.playing, in: tab.view)
+        return tab
+    }
+
+    private func expectMediaState(_ expected: WKMediaPlaybackState, in view: WKWebView) async throws {
+        for _ in 0..<50 {
+            if await view.requestMediaPlaybackState() == expected { return }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        let actual = await view.requestMediaPlaybackState()
+        XCTAssertEqual(actual, expected)
+    }
+
+    private func setPresentationMode(_ mode: String, in view: WKWebView) async throws {
+        _ = try await view.evaluateJavaScript("Object.defineProperty(document.querySelector('video'), 'webkitPresentationMode', { configurable: true, value: '\(mode)' }); true", in: nil, in: .defaultClient)
+    }
+
+    func testTemporaryDisappearanceKeepsActiveMediaAndSuspendsIdleMedia() async throws {
+        for service in [WebAppService.youtube, .instagram] {
+            let browser = WebAppProfileRuntime.shared(service.profile).session(service)
+            browser.stop()
+            let tab = try await playingMediaTab(browser)
+            defer { tab.view.removeFromSuperview(); browser.stop() }
+
+            // Playing media (inline audio, PiP or full screen) survives the cover
+            // disappearing in every service: dismissal may keep it in background.
+            for mode in ["picture-in-picture", "fullscreen", "inline"] {
+                try await setPresentationMode(mode, in: tab.view)
+                browser.suspend()
+                _ = try await tab.view.evaluateJavaScript("true")
+                try await Task.sleep(for: .milliseconds(300))
+                try await expectMediaState(.playing, in: tab.view)
             }
-            let actual = await tab.view.requestMediaPlaybackState()
-            XCTAssertEqual(actual, expected)
-        }
-        _ = try await tab.view.evaluateJavaScript("document.querySelector('audio').play(); true")
-        try await expectState(.playing)
-        for mode in ["picture-in-picture", "fullscreen", "inline"] {
-            _ = try await tab.view.evaluateJavaScript("Object.defineProperty(document.querySelector('video'), 'webkitPresentationMode', { configurable: true, value: '\(mode)' }); true", in: nil, in: .defaultClient)
+            // Paused inline media is suspended so the page cannot resume it unseen.
+            _ = try await tab.view.evaluateJavaScript("document.querySelector('audio').pause(); true")
+            try await expectMediaState(.paused, in: tab.view)
             browser.suspend()
-            // Round-trip the WebContent process after the asynchronous mode query.
-            _ = try await tab.view.evaluateJavaScript("true")
-            try await expectState(mode == "inline" ? .suspended : .playing)
+            try await Task.sleep(for: .milliseconds(500))
+            _ = try await tab.view.evaluateJavaScript("document.querySelector('audio').play().catch(() => {}); true")
+            try await expectMediaState(.suspended, in: tab.view)
+
+            // Reopening resumes it; a stale check must not suspend the new screen.
+            browser.select(tab)
+            _ = try await tab.view.evaluateJavaScript("document.querySelector('audio').play(); true")
+            try await expectMediaState(.playing, in: tab.view)
+            _ = try await tab.view.evaluateJavaScript("document.querySelector('audio').pause(); true")
+            browser.suspend()
+            browser.select(tab)
+            _ = try await tab.view.evaluateJavaScript("document.querySelector('audio').play(); true")
+            try await Task.sleep(for: .milliseconds(500))
+            try await expectMediaState(.playing, in: tab.view)
         }
-        browser.select(tab)
-        _ = try await tab.view.evaluateJavaScript("document.querySelector('audio').play(); true")
-        try await expectState(.playing)
-        // A stale mode-query callback must not suspend a newly reopened screen.
-        browser.suspend()
-        browser.select(tab)
-        _ = try await tab.view.evaluateJavaScript("true")
-        try await expectState(.playing)
+    }
+
+    func testDismissalKeepsPlayingSessionInBackgroundUntilClosed() async throws {
+        let router = WebAppsRouter.shared
+        for service in [WebAppService.youtube, .instagram] {
+            let browser = WebAppProfileRuntime.shared(service.profile).session(service)
+            browser.stop()
+            let tab = try await playingMediaTab(browser)
+            defer { tab.view.removeFromSuperview(); browser.stop() }
+            let view = tab.view
+
+            let kept = await browser.finishPresentation()
+            XCTAssertTrue(kept, "\(service.id) keeps playing media alive")
+            if kept { router.markBackground(service) }
+            XCTAssertTrue(browser.isRetainedInBackground)
+            XCTAssertTrue(router.backgroundServices.contains(service))
+            XCTAssertTrue(browser.activeView === view)
+            try await expectMediaState(.playing, in: view)
+
+            // Reopening reuses the same page and clears the running badge.
+            // (The shared router's open() would present the host app's cover.)
+            await browser.start()
+            XCTAssertTrue(browser.activeView === view)
+            XCTAssertFalse(browser.isRetainedInBackground)
+            XCTAssertFalse(router.backgroundServices.contains(service))
+
+            // Close tab from the launcher tears the page down.
+            browser.suspend()
+            let keptAgain = await browser.finishPresentation()
+            XCTAssertTrue(keptAgain)
+            router.markBackground(service)
+            browser.stop()
+            XCTAssertNil(browser.activeView)
+            XCTAssertFalse(browser.isRetainedInBackground)
+            XCTAssertFalse(router.backgroundServices.contains(service))
+            try await waitForBrowserPage(view, url: try XCTUnwrap(URL(string: "about:blank")))
+        }
+    }
+
+    func testDismissalWithoutPlayingMediaDiscardsSession() async throws {
+        let browser = WebAppProfileRuntime.shared(.youtube).session(.youtube)
+        browser.stop()
+        let tab = try await playingMediaTab(browser)
+        defer { tab.view.removeFromSuperview(); browser.stop() }
+        _ = try await tab.view.evaluateJavaScript("document.querySelector('audio').pause(); true")
+        try await expectMediaState(.paused, in: tab.view)
+        try await setPresentationMode("inline", in: tab.view)
+        let kept = await browser.finishPresentation()
+        XCTAssertFalse(kept)
+        XCTAssertNil(browser.activeView)
+        XCTAssertFalse(WebAppsRouter.shared.backgroundServices.contains(.youtube))
     }
 
     func testXUserAgentKeepsWebKitIdentityAndAdvertisesSafariCompatibility() async throws {

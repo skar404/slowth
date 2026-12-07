@@ -199,7 +199,6 @@
   "sb5ec33176030": "<bdi> Français </bdi>",
   "s43e6207d69e5": "<bdi> Deutsch </bdi>",
   "sf477f666d04b": "Patakaran sa Privacy",
-  "sc79b2a73e2ba": "Huling na-update: 20 Setyembre 2026",
   "s7c1078cfad69": "Hindi kinokolekta ng Slowth ang iyong history ng pagba-browse o nilalaman ng screen. Ang App Store app ay walang account, analytics, tracking, advertising SDK, o backend na pinapatakbo ng developer. Ang pag-block at pagsusuri sa screen ay tumatakbo sa iyong device.",
   "sd7acf09242b5": "Pag-block ng Safari",
   "s0f31c55e9782": "Ang Slowth ay isang Safari extension na may kasamang app para sa iPhone, iPad, at Mac. Nagbabasa ito ng mga sinusuportahang pahina nang lokal upang itago o i-redirect ang nilalaman na pinili mong i-block. Ang kasaysayan ng pagba-browse, nilalaman ng pahina, at mga pagpipilian sa pag-block ay hindi ipinadala sa developer.",
@@ -249,5 +248,10 @@
   "sb3ef95f1625c": "{service} · Slowth shortcut",
   "s2367b2f71336": "Magdagdag ng shortcut para buksan ang {service} sa loob ng Slowth.",
   "s75d3fd457277": "Paganahin ang JavaScript upang mabuksan ng iyong naka-save na shortcut sa Home Screen ang Slowth.",
-  "sdc5e218f7566": "Beta"
+  "sdc5e218f7566": "Beta",
+  "s3fc5131562b0": "Huling na-update: Disyembre 5, 2026",
+  "s7e1c8ee8b985": "Mga web app",
+  "s4f63be612560": "Sa iPhone at iPad, natatanggap ng mga website na binubuksan mo sa Slowth ang iyong mga kahilingan at impormasyong inilalagay mo. Para sa bawat site, sine-save ng Slowth sa device mo ang huling pahinang maaari nitong buksang muli. Para burahin ito at iba pang data ng mga website, piliin ang:",
+  "s812c66c10cf5": "Mga setting › Mga web app › I-clear ang data para sa lahat ng website",
+  "sc609c3768d6d": "Sina-sign out ka nito sa lahat ng website sa Slowth at tinatanggal ang kanilang cookies, cache at pansamantalang pag-download. Ang mga setting ng pag-block, Safari data at mga file na naka-save sa Files ay mananatiling hindi nagbabago."
 }

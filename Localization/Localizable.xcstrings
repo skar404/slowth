@@ -2728,395 +2728,6 @@
         }
       }
     },
-    "Allow on every website" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "السماح على جميع المواقع"
-          }
-        },
-        "ar-EG" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اسمح على كل المواقع"
-          }
-        },
-        "be" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Дазвольце на ўсіх сайтах"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "সব ওয়েবসাইটে অনুমতি দিন"
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permet a cada lloc web"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Povolte na všech webech"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tillad på alle websteder"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auf allen Websites erlauben"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Να επιτρέπεται σε κάθε ιστότοπο"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allow on every website"
-          }
-        },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allow on every website"
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allow on every website"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allow on every website"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permitir en todos los sitios web"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permitir en todos los sitios web"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Salli kaikilla verkkosivustoilla"
-          }
-        },
-        "fil" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Payagan sa lahat ng website"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autoriser sur tous les sites"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autoriser sur tous les sites"
-          }
-        },
-        "gu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "દરેક વેબસાઇટ પર મંજૂરી આપો"
-          }
-        },
-        "ha" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ba da izini a duk shafukan yanar gizo"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "לאפשר בכל האתרים"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "सभी वेबसाइटों पर अनुमति दें"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dopusti na svim web-stranicama"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Engedélyezés minden webhelyen"
-          }
-        },
-        "hy" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Թույլատրել բոլոր կայքերում"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Izinkan di semua situs web"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Consenti su tutti i siti web"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すべてのWebサイトで許可"
-          }
-        },
-        "ka" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "დაშვება ყველა ვებსაიტზე"
-          }
-        },
-        "kk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Барлық веб-сайтта рұқсат беру"
-          }
-        },
-        "kn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ಎಲ್ಲ ವೆಬ್‌ಸೈಟ್‌ಗಳಲ್ಲಿ ಅನುಮತಿಸಿ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "모든 웹사이트에서 허용"
-          }
-        },
-        "ky" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Бардык веб-сайттарда уруксат берүү"
-          }
-        },
-        "lt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leisti visose svetainėse"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "എല്ലാ വെബ്സൈറ്റിലും അനുവദിക്കുക"
-          }
-        },
-        "mr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "सर्व वेबसाइटवर परवानगी द्या"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Benarkan pada setiap tapak web"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tillat på alle nettsteder"
-          }
-        },
-        "ne" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "सबै वेबसाइटमा अनुमति दिनुहोस्"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sta toe op elke website"
-          }
-        },
-        "or" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ସବୁ ୱେବ୍‌ସାଇଟ୍‌ରେ ଅନୁମତି ଦିଅନ୍ତୁ"
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ਹਰ ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਇਜਾਜ਼ਤ ਦਿਓ"
-          }
-        },
-        "pa-Arab" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ساریاں ویب سائٹاں تے اجازت دیو"
-          }
-        },
-        "pcm" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allow am for every website"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zezwól na wszystkich witrynach"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permitir em todos os sites"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permitir em todos os sites"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permite pe toate site-urile"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Разрешите на всех сайтах"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Povoliť na všetkých webových stránkach"
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dovoli na vseh spletnih mestih"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tillåt på alla webbplatser"
-          }
-        },
-        "sw" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ruhusu kwenye tovuti zote"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "எல்லா இணையதளங்களிலும் அனுமதி"
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "అన్ని వెబ్‌సైట్‌లలో అనుమతించు"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "อนุญาตในทุกเว็บไซต์"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tüm web sitelerinde izin verin"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Дозвольте на всіх вебсайтах"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تمام ویب سائٹس پر اجازت دیں"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cho phép trên mọi trang web"
-          }
-        },
-        "yue" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "允許喺所有網站使用"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "允许访问所有网站"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "允許所有網站"
-          }
-        }
-      }
-    },
     "Allow Screen Time access" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4280,6 +3891,784 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "允許取用「螢幕使用時間」，選擇 App，然後開始螢幕錄影。偵測到所選內容時，整個 App 都會被封鎖。"
+          }
+        }
+      }
+    },
+    "Allow access to the supported websites you want Slowth to filter. Use All Websites → Allow if you want to cover all supported sites." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السماح بالوصول إلى مواقع الويب المدعومة التي تريد أن يقوم Slowth بتصفيتها. استخدم جميع مواقع الويب → السماح إذا كنت تريد تغطية جميع المواقع المدعومة."
+          }
+        },
+        "ar-EG" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السماح بالوصول إلى مواقع الويب المدعومة التي تريد أن يقوم Slowth بتصفيتها. استخدم جميع مواقع الويب → السماح إذا كنت تريد تغطية جميع المواقع المدعومة."
+          }
+        },
+        "be" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дазволіць доступ да падтрымоўваных вэб-сайтаў, якія Slowth фільтруе. Выкарыстоўваць усе вэб-сайты → Дазволіць, калі вы хочаце ахапіць усе падтрымоўваныя сайты."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আপনি Slowth ফিল্টার করতে চান এমন সমর্থিত ওয়েবসাইটগুলিতে অ্যাক্সেসের অনুমতি দিন। সমস্ত ওয়েবসাইট ব্যবহার করুন → আপনি যদি সমস্ত সমর্থিত সাইটগুলি কভার করতে চান তবে অনুমতি দিন৷"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permet l'accés als llocs web compatibles que vols que Slowth filtri. Utilitzeu Tots els llocs web → Permetre si voleu cobrir tots els llocs admesos."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povolte přístup k podporovaným webům, které má Slowth filtrovat. Pokud chcete pokrýt všechny podporované weby, použijte všechny weby → Povolit."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillad adgang til de understøttede websteder, som du ønsker, at Slowth skal filtrere. Brug alle websteder → Tillad, hvis du vil dække alle understøttede websteder."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlauben Sie den Zugriff auf die unterstützten Websites, die Slowth filtern soll. Alle Websites verwenden → Zulassen, wenn Sie alle unterstützten Websites abdecken möchten."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Επιτρέψτε την πρόσβαση στους υποστηριζόμενους ιστότοπους που θέλετε να φιλτράρει το Slowth. Χρησιμοποιήστε Όλοι οι ιστότοποι → Να επιτρέπεται εάν θέλετε να καλύψετε όλους τους υποστηριζόμενους ιστότοπους."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow access to the supported websites you want Slowth to filter. Use All Websites → Allow if you want to cover all supported sites."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow access to the supported websites you want Slowth to filter. Use All Websites → Allow if you want to cover all supported sites."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow access to the supported websites you want Slowth to filter. Use All Websites → Allow if you want to cover all supported sites."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow access to the supported websites you want Slowth to filter. Use All Websites → Allow if you want to cover all supported sites."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permita el acceso a los sitios web compatibles que desea que Slowth filtre. Utilice Todos los sitios web → Permitir si desea cubrir todos los sitios admitidos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permita el acceso a los sitios web compatibles que desea que Slowth filtre. Utilice Todos los sitios web → Permitir si desea cubrir todos los sitios admitidos."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salli pääsy tuetuille verkkosivustoille, jotka haluat Slowth:n suodattavan. Käytä Kaikki verkkosivustot → Salli, jos haluat kattaa kaikki tuetut sivustot."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payagan ang access sa mga sinusuportahang website na gusto mong i-filter ng Slowth. Gamitin ang Lahat ng Website → Payagan kung gusto mong saklawin ang lahat ng sinusuportahang site."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisez l'accès aux sites Web pris en charge que vous souhaitez que Slowth filtre. Utilisez Tous les sites Web → Autoriser si vous souhaitez couvrir tous les sites pris en charge."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permettre l'accès aux sites Web pris en charge que vous voulez que Slowth filtre. Utilisez tous les sites Web → Autoriser si vous souhaitez couvrir tous les sites pris en charge."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "તમે Slowth ફિલ્ટર કરવા ઇચ્છો છો તે સપોર્ટેડ વેબસાઇટ્સને ઍક્સેસ કરવાની મંજૂરી આપો. બધી વેબસાઇટ્સનો ઉપયોગ કરો → જો તમે બધી સપોર્ટેડ સાઇટ્સને આવરી લેવા માંગતા હોવ તો મંજૂરી આપો."
+          }
+        },
+        "ha" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bada damar shiga gidajen yanar gizo masu goyan bayan da kuke son tacewa Slowth. Yi amfani da Duk Shafukan Yanar Gizo → Ba da izini idan kuna son rufe duk rukunin yanar gizo masu tallafi."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אפשר גישה לאתרים הנתמכים שאתה רוצה ש-Slowth יסנן. השתמש בכל האתרים ← אפשר אם ברצונך לכסות את כל האתרים הנתמכים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उन समर्थित वेबसाइटों तक पहुंच की अनुमति दें जिन्हें आप Slowth फ़िल्टर करना चाहते हैं। सभी वेबसाइटों का उपयोग करें → यदि आप सभी समर्थित साइटों को कवर करना चाहते हैं तो अनुमति दें।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopustite pristup podržanim web stranicama koje želite da Slowth filtrira. Koristite sve web stranice → Dopusti ako želite pokriti sve podržane stranice."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engedélyezze a hozzáférést azokhoz a támogatott webhelyekhez, amelyeket a Slowth szűrni szeretne. Használja az Összes webhely → Engedélyezés lehetőséget, ha az összes támogatott webhelyet le szeretné fedni."
+          }
+        },
+        "hy" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Թույլ տվեք մուտք գործել աջակցվող կայքեր, որոնք ցանկանում եք զտել Slowth-ին: Օգտագործեք Բոլոր կայքերը → Թույլատրել, եթե ցանկանում եք ծածկել բոլոր աջակցվող կայքերը:"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izinkan akses ke situs web yang didukung yang ingin Anda filter Slowth. Gunakan Semua Situs Web → Izinkan jika Anda ingin mencakup semua situs yang didukung."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti l'accesso ai siti Web supportati che desideri che Slowth filtri. Utilizza tutti i siti Web → Consenti se desideri coprire tutti i siti supportati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slowth でフィルタリングするサポート対象の Web サイトへのアクセスを許可します。サポートされているすべてのサイトをカバーしたい場合は、「すべての Web サイトを使用」→「許可」を選択します。"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დაუშვით წვდომა მხარდაჭერილ ვებსაიტებზე, რომელთა გაფილტვრაც გსურთ Slowth. გამოიყენეთ ყველა ვებსაიტი → ნება, თუ გსურთ დაფაროთ ყველა მხარდაჭერილი საიტი."
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slowth сүзгісі келетін қолдау көрсетілетін веб-сайттарға кіруге рұқсат беріңіз. Қолдау көрсетілетін сайттардың барлығын қамтығыңыз келсе, Барлық веб-сайттарды пайдаланыңыз → Рұқсат етіңіз."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ನೀವು Slowth ಫಿಲ್ಟರ್ ಮಾಡಲು ಬಯಸುವ ಬೆಂಬಲಿತ ವೆಬ್‌ಸೈಟ್‌ಗಳಿಗೆ ಪ್ರವೇಶವನ್ನು ಅನುಮತಿಸಿ. ಎಲ್ಲಾ ವೆಬ್‌ಸೈಟ್‌ಗಳನ್ನು ಬಳಸಿ → ನೀವು ಎಲ್ಲಾ ಬೆಂಬಲಿತ ಸೈಟ್‌ಗಳನ್ನು ಕವರ್ ಮಾಡಲು ಬಯಸಿದರೆ ಅನುಮತಿಸಿ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slowth에서 필터링할 지원되는 웹사이트에 대한 액세스를 허용하세요. 모든 웹사이트 사용 → 지원되는 모든 사이트를 포괄하려면 허용합니다."
+          }
+        },
+        "ky" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slowth чыпкалоосун каалаган колдоого алынган веб-сайттарга кирүүгө уруксат бериңиз. Колдоого алынган бардык сайттарды камтууну кааласаңыз, Бардык веб-сайттарды колдонуңуз → Уруксат бериңиз."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leiskite pasiekti palaikomas svetaines, kurias norite filtruoti Slowth. Naudokite Visos svetainės → Leisti, jei norite aprėpti visas palaikomas svetaines."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slowth ഫിൽട്ടർ ചെയ്യാൻ നിങ്ങൾ ആഗ്രഹിക്കുന്ന പിന്തുണയ്‌ക്കുന്ന വെബ്‌സൈറ്റുകളിലേക്ക് ആക്‌സസ് അനുവദിക്കുക. എല്ലാ വെബ്‌സൈറ്റുകളും ഉപയോഗിക്കുക → പിന്തുണയ്ക്കുന്ന എല്ലാ സൈറ്റുകളും കവർ ചെയ്യണമെങ്കിൽ അനുവദിക്കുക."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तुम्ही Slowth फिल्टर करू इच्छित असलेल्या समर्थित वेबसाइटवर प्रवेश करण्याची परवानगी द्या. सर्व वेबसाइट्स वापरा → तुम्हाला सर्व समर्थित साइट्स कव्हर करायच्या असल्यास परवानगी द्या."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benarkan akses kepada tapak web yang disokong yang anda mahu Slowth tapis. Gunakan Semua Laman Web → Benarkan jika anda ingin meliputi semua tapak yang disokong."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gi tilgang til de støttede nettstedene du vil at Slowth skal filtrere. Bruk alle nettsteder → Tillat hvis du vil dekke alle støttede nettsteder."
+          }
+        },
+        "ne" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तपाईंले Slowth फिल्टर गर्न चाहनुभएको समर्थित वेबसाइटहरूमा पहुँच अनुमति दिनुहोस्। सबै वेबसाइटहरू प्रयोग गर्नुहोस् → यदि तपाइँ सबै समर्थित साइटहरू कभर गर्न चाहनुहुन्छ भने अनुमति दिनुहोस्।"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sta toegang toe tot de ondersteunde websites die u door Slowth wilt laten filteren. Gebruik alle websites → Toestaan ​​als u alle ondersteunde sites wilt bestrijken."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ଆପଣ Slowth ଫିଲ୍ଟର୍ କରିବାକୁ ଚାହୁଁଥିବା ସମର୍ଥିତ ୱେବସାଇଟ୍ ଗୁଡିକୁ ପ୍ରବେଶ ଅନୁମତି ଦିଅନ୍ତୁ | ସମସ୍ତ ୱେବସାଇଟ୍ ବ୍ୟବହାର କରନ୍ତୁ you ଯଦି ଆପଣ ସମସ୍ତ ସମର୍ଥିତ ସାଇଟଗୁଡିକୁ କଭର୍ କରିବାକୁ ଚାହୁଁଛନ୍ତି ତେବେ ଅନୁମତି ଦିଅନ୍ତୁ |"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਉਹਨਾਂ ਸਮਰਥਿਤ ਵੈਬਸਾਈਟਾਂ ਤੱਕ ਪਹੁੰਚ ਦੀ ਆਗਿਆ ਦਿਓ ਜਿਹਨਾਂ ਨੂੰ ਤੁਸੀਂ Slowth ਫਿਲਟਰ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ। ਸਾਰੀਆਂ ਵੈੱਬਸਾਈਟਾਂ ਦੀ ਵਰਤੋਂ ਕਰੋ → ਜੇਕਰ ਤੁਸੀਂ ਸਾਰੀਆਂ ਸਮਰਥਿਤ ਸਾਈਟਾਂ ਨੂੰ ਕਵਰ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ ਤਾਂ ਇਜਾਜ਼ਤ ਦਿਓ।"
+          }
+        },
+        "pa-Arab" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعاون یافتہ ویب سائٹاں تک رسائی دی اجازت دیو جنہاں نو تسی Slowth نو فلٹر کرنا چاہندے او۔ جے تسی ساریاں معاون سائٹاں دا احاطہ کرنا چاہندے او تے ساریاں ویب سائٹاں → اجازت دیو دا استعمال کرو۔"
+          }
+        },
+        "pcm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow access to the supported websites wey you wan make Slowth filter. Use All Websites → Allow if you wan cover all supported sites."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zezwól na dostęp do obsługiwanych stron internetowych, które Slowth ma filtrować. Użyj wszystkich stron internetowych → Zezwól, jeśli chcesz uwzględnić wszystkie obsługiwane witryny."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permita acesso aos sites suportados que você deseja que Slowth filtre. Use Todos os sites → Permitir se quiser cobrir todos os sites suportados."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permita o acesso aos sites suportados que pretende que o Slowth filtre. Utilizar Todos os sites → Permitir se pretender cobrir todos os sites suportados."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permiteți accesul la site-urile web acceptate pe care doriți să le filtreze Slowth. Utilizați Toate site-urile → Permite dacă doriți să acoperiți toate site-urile acceptate."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешите доступ к поддерживаемым сайтам, которые должен фильтровать Slowth. Чтобы разрешить доступ ко всем поддерживаемым сайтам, выберите «Все веб-сайты → Разрешить»."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povoľte prístup k podporovaným webovým stránkam, ktoré má Slowth filtrovať. Použiť všetky webové stránky → Povoliť, ak chcete pokryť všetky podporované stránky."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dovolite dostop do podprtih spletnih mest, za katera želite, da jih Slowth filtrira. Uporabite vsa spletna mesta → Dovoli, če želite pokriti vsa podprta spletna mesta."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillåt åtkomst till de webbplatser som stöds som du vill att Slowth ska filtrera. Använd alla webbplatser → Tillåt om du vill täcka alla webbplatser som stöds."
+          }
+        },
+        "sw" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruhusu ufikiaji wa tovuti zinazotumika unazotaka Slowth kuchuja. Tumia Tovuti Zote → Ruhusu ikiwa unataka kufikia tovuti zote zinazotumika."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "நீங்கள் Slowth வடிகட்ட விரும்பும் ஆதரிக்கப்படும் இணையதளங்களுக்கான அணுகலை அனுமதிக்கவும். அனைத்து இணையதளங்களையும் பயன்படுத்தவும் → ஆதரிக்கப்படும் அனைத்து தளங்களையும் நீங்கள் மறைக்க விரும்பினால் அனுமதிக்கவும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "మీరు Slowth ఫిల్టర్ చేయాలనుకుంటున్న మద్దతు ఉన్న వెబ్‌సైట్‌లకు ప్రాప్యతను అనుమతించండి. అన్ని వెబ్‌సైట్‌లను ఉపయోగించండి → మీరు అన్ని మద్దతు ఉన్న సైట్‌లను కవర్ చేయాలనుకుంటే అనుమతించండి."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อนุญาตให้เข้าถึงเว็บไซต์ที่รองรับที่คุณต้องการให้ Slowth กรอง ใช้เว็บไซต์ทั้งหมด → อนุญาต หากคุณต้องการครอบคลุมไซต์ที่รองรับทั้งหมด"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slowth'nun filtrelemesini istediğiniz desteklenen web sitelerine erişime izin verin. Desteklenen tüm siteleri kapsamak istiyorsanız Tüm Web Sitelerini Kullan → İzin Ver'i seçin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозвольте доступ до підтримуваних веб-сайтів, які Slowth має фільтрувати. Використовуйте всі веб-сайти → Дозволити, якщо ви хочете охопити всі підтримувані сайти."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ان معاون ویب سائٹس تک رسائی کی اجازت دیں جنہیں آپ Slowth کو فلٹر کرنا چاہتے ہیں۔ تمام ویب سائٹس کا استعمال کریں → اگر آپ تمام معاون سائٹس کا احاطہ کرنا چاہتے ہیں تو اجازت دیں۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cho phép truy cập vào các trang web được hỗ trợ mà bạn muốn Slowth lọc. Sử dụng Tất cả các trang web → Cho phép nếu bạn muốn bao gồm tất cả các trang web được hỗ trợ."
+          }
+        },
+        "yue" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許存取你想 Slowth 篩選嘅支援網站。如果你想覆蓋所有支援嘅網站，請使用所有網站 → 允許。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许访问您希望 Slowth 过滤的支持网站。如果您想覆盖所有受支持的网站，请使用“所有网站”→“允许”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許存取您希望 Slowth 過濾的支援網站。如果您想覆蓋所有受支援的網站，請使用「所有網站」→「允許」。"
+          }
+        }
+      }
+    },
+    "Allow website access when Safari asks." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السماح بالوصول إلى موقع الويب عندما يطلب منك Safari ذلك."
+          }
+        },
+        "ar-EG" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السماح بالوصول إلى موقع الويب عندما يطلب منك Safari ذلك."
+          }
+        },
+        "be" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дазволіць доступ да вэб-сайта, калі Safari запытае."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari জিজ্ঞাসা করলে ওয়েবসাইট অ্যাক্সেসের অনুমতি দিন।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permet l'accés al lloc web quan Safari ho demani."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povolit přístup k webu, když se Safari zeptá."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillad webstedsadgang, når Safari spørger."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlauben Sie den Zugriff auf die Website, wenn Safari Sie dazu auffordert."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Να επιτρέπεται η πρόσβαση στον ιστότοπο όταν ζητά το Safari."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow website access when Safari asks."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow website access when Safari asks."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow website access when Safari asks."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow website access when Safari asks."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir el acceso al sitio web cuando Safari lo solicite."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir el acceso al sitio web cuando Safari lo solicite."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salli pääsy verkkosivustolle, kun Safari kysyy."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payagan ang pag-access sa website kapag nagtanong ang Safari."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser l'accès au site Web lorsque Safari le demande."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permettre l'accès au site Web lorsque Safari le demande."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "જ્યારે Safari પૂછે ત્યારે વેબસાઇટ ઍક્સેસ કરવાની મંજૂરી આપો."
+          }
+        },
+        "ha" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bada damar shiga gidan yanar gizo lokacin da Safari ya tambaya."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אפשר גישה לאתר כאשר Safari מבקש."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari के पूछने पर वेबसाइट एक्सेस की अनुमति दें।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopusti pristup web stranici kada Safari zatraži."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engedélyezze a webhely elérését, amikor a Safari kéri."
+          }
+        },
+        "hy" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Թույլատրել կայքի մուտքը, երբ Safari-ն հարցնում է:"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izinkan akses situs web ketika Safari bertanya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti l'accesso al sito Web quando Safari lo richiede."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari が要求した場合は、Web サイトへのアクセスを許可します。"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დაუშვით ვებსაიტზე წვდომა, როდესაც Safari ითხოვს."
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari сұрағанда веб-сайтқа кіруге рұқсат беріңіз."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari ಕೇಳಿದಾಗ ವೆಬ್‌ಸೈಟ್ ಪ್ರವೇಶವನ್ನು ಅನುಮತಿಸಿ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari가 요청할 때 웹사이트 액세스를 허용합니다."
+          }
+        },
+        "ky" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari сураганда вебсайтка кирүүгө уруксат бериңиз."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leiskite pasiekti svetainę, kai to paprašys Safari."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari ആവശ്യപ്പെടുമ്പോൾ വെബ്‌സൈറ്റ് ആക്‌സസ് അനുവദിക്കുക."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari ने विचारल्यावर वेबसाइटवर प्रवेश द्या."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benarkan akses tapak web apabila Safari bertanya."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillat nettstedtilgang når Safari spør."
+          }
+        },
+        "ne" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari सोध्दा वेबसाइट पहुँच अनुमति दिनुहोस्।"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Websitetoegang toestaan ​​wanneer Safari daarom vraagt."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari ପଚାରିବାବେଳେ ୱେବସାଇଟ୍ ପ୍ରବେଶକୁ ଅନୁମତି ଦିଅନ୍ତୁ |"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਜਦੋਂ Safari ਪੁੱਛਦਾ ਹੈ ਤਾਂ ਵੈਬਸਾਈਟ ਐਕਸੈਸ ਦੀ ਆਗਿਆ ਦਿਓ।"
+          }
+        },
+        "pa-Arab" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جدوں Safari پچھدا اے تے ویب سائٹ تک رسائی دی اجازت دیو۔"
+          }
+        },
+        "pcm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow website access when Safari ask."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zezwól na dostęp do strony internetowej, gdy Safari o to poprosi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir acesso ao site quando Safari solicitar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir o acesso ao site quando o Safari o solicitar."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permiteți accesul la site-ul web când Safari vă solicită."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешите доступ к сайтам, когда Safari запросит его."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povoliť prístup na webovú stránku, keď sa opýta Safari."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dovoli dostop do spletnega mesta, ko Safari vpraša."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillåt webbplatsåtkomst när Safari frågar."
+          }
+        },
+        "sw" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruhusu ufikiaji wa tovuti Safari inapouliza."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari கேட்கும் போது இணையதள அணுகலை அனுமதிக்கவும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari అడిగినప్పుడు వెబ్‌సైట్ యాక్సెస్‌ని అనుమతించండి."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อนุญาตให้เข้าถึงเว็บไซต์เมื่อ Safari ถาม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari sorduğunda web sitesi erişimine izin ver."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозволити доступ до веб-сайту, коли запитує Safari."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari کے کہنے پر ویب سائٹ تک رسائی کی اجازت دیں۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cho phép truy cập trang web khi Safari yêu cầu."
+          }
+        },
+        "yue" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "當 Safari 要求時，允許網站存取。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当 Safari 询问时允许网站访问。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "當 Safari 詢問時允許網站存取。"
           }
         }
       }
@@ -38127,6 +38516,395 @@
         }
       }
     },
+    "In iOS Settings, open Apps → Safari → Extensions → Slowth and enable the extension. On older iOS versions, Safari is directly in Settings." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في إعدادات iOS، افتح تطبيقات  → Safari → الامتدادات → Slowth  وقم بتمكين الامتداد. في إصدارات iOS الأقدم، يكون Safari موجودًا مباشرة في الإعدادات."
+          }
+        },
+        "ar-EG" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في إعدادات iOS، افتح تطبيقات  → Safari → الامتدادات → Slowth  وقم بتمكين الامتداد. في إصدارات iOS الأقدم، يكون Safari موجودًا مباشرة في الإعدادات."
+          }
+        },
+        "be" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У наладах iOS адкрыйце Праграмы  → Safari → Пашырэнні → Slowth  і ўключыце пашырэнне. У старых версіях iOS Safari знаходзіцца непасрэдна ў наладах."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS সেটিংসে,  অ্যাপ → Safari → এক্সটেনশন → Slowth  খুলুন এবং এক্সটেনশনটি সক্রিয় করুন। পুরানো iOS সংস্করণগুলিতে, Safari সরাসরি সেটিংসে রয়েছে৷"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A la configuració de iOS, obriu Aplicacions  → Safari → Extensions → Slowth  i activeu l'extensió. A les versions anteriors de iOS, Safari es troba directament a Configuració."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V Nastavení iOS otevřete Aplikace  → Safari → Rozšíření → Slowth  a povolte rozšíření. Na starších verzích iOS je Safari přímo v Nastavení."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I iOS Indstillinger skal du åbne  Apps → Safari → Udvidelser → Slowth  og aktivere udvidelsen. På ældre iOS-versioner er Safari direkte i Indstillinger."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnen Sie in den iOS-Einstellungen  Apps → Safari → Erweiterungen → Slowth  und aktivieren Sie die Erweiterung. Bei älteren iOS-Versionen befindet sich Safari direkt in den Einstellungen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Στις Ρυθμίσεις iOS, ανοίξτε τις εφαρμογές  → Safari → Επεκτάσεις → Slowth  και ενεργοποιήστε την επέκταση. Σε παλαιότερες εκδόσεις iOS, το Safari βρίσκεται απευθείας στις Ρυθμίσεις."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In iOS Settings, open Apps → Safari → Extensions → Slowth and enable the extension. On older iOS versions, Safari is directly in Settings."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In iOS Settings, open Apps → Safari → Extensions → Slowth and enable the extension. On older iOS versions, Safari is directly in Settings."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In iOS Settings, open Apps → Safari → Extensions → Slowth and enable the extension. On older iOS versions, Safari is directly in Settings."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In iOS Settings, open Apps → Safari → Extensions → Slowth and enable the extension. On older iOS versions, Safari is directly in Settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En iOS Configuración, abra  Aplicaciones → Safari → Extensiones → Slowth  y habilite la extensión. En versiones anteriores de iOS, Safari está directamente en Configuración."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En iOS Configuración, abra  Aplicaciones → Safari → Extensiones → Slowth  y habilite la extensión. En versiones anteriores de iOS, Safari está directamente en Configuración."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa iOS-asetuksissa  Apps → Safari → Laajennukset → Slowth  ja ota laajennus käyttöön. Vanhemmissa iOS-versioissa Safari on suoraan asetuksissa."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sa Mga Setting ng iOS, buksan ang  Apps → Safari → Mga Extension → Slowth  at paganahin ang extension. Sa mga mas lumang bersyon ng iOS, direktang nasa Mga Setting ang Safari."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans Paramètres iOS, ouvrez Applications  → Safari → Extensions → Slowth  et activez l'extension. Sur les anciennes versions de iOS, Safari se trouve directement dans les paramètres."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans Paramètres iOS, ouvrez Applications  → Safari → Extensions → Slowth  et activez l'extension. Sur les anciennes versions de iOS, Safari se trouve directement dans les paramètres."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS સેટિંગ્સમાં,  એપ્લિકેશન્સ → Safari → એક્સ્ટેંશન → Slowth  ખોલો અને એક્સ્ટેંશનને સક્ષમ કરો. જૂના iOS વર્ઝન પર, Safari સીધા સેટિંગમાં છે."
+          }
+        },
+        "ha" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cikin Saitunan iOS, buɗe  Apps → Safari → Extensions → Slowth  kuma kunna haɓakawa. A kan tsofaffin nau'ikan iOS, Safari yana cikin Saituna kai tsaye."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בהגדרות iOS, פתח את אפליקציות  → Safari → הרחבות → Slowth  והפעל את התוסף. בגרסאות ישנות יותר של iOS, Safari נמצא ישירות בהגדרות."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS सेटिंग्स में,  ऐप्स → Safari → एक्सटेंशन → Slowth  खोलें और एक्सटेंशन सक्षम करें। पुराने iOS संस्करणों पर, Safari सीधे सेटिंग्स में है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "U postavkama iOS otvorite  aplikacije → Safari → Proširenja → Slowth  i omogućite proširenje. Na starijim verzijama iOS, Safari je izravno u postavkama."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A iOS beállításokban nyissa meg a  Apps → Safari → Bővítmények → Slowth  lehetőséget, és engedélyezze a bővítményt. A régebbi iOS verziókon a Safari közvetlenül a Beállításokban található."
+          }
+        },
+        "hy" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS կարգավորումներում բացեք  հավելվածները → Safari → Ընդլայնումներ → Slowth  և միացրեք ընդլայնումը: iOS-ի հին տարբերակներում Safari-ն ուղղակիորեն գտնվում է Կարգավորումներում:"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di Pengaturan iOS, buka Aplikasi  → Safari → Ekstensi → Slowth  dan aktifkan ekstensi. Pada versi iOS yang lebih lama, Safari langsung ada di Pengaturan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nelle Impostazioni iOS, apri App  → Safari → Estensioni → Slowth  e abilita l'estensione. Nelle versioni iOS precedenti, Safari si trova direttamente in Impostazioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS 設定で、 アプリ → Safari → 拡張機能 → Slowth  を開き、拡張機能を有効にします。古い iOS バージョンでは、Safari は設定に直接あります。"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS პარამეტრებში გახსენით  აპები → Safari → გაფართოებები → Slowth  და ჩართეთ გაფართოება. ძველ iOS ვერსიებზე, Safari პირდაპირ პარამეტრებშია."
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS параметрлерінде  Apps → Safari → Extensions → Slowth  тармағын ашып, кеңейтімді қосыңыз. Ескі iOS нұсқаларында Safari тікелей Параметрлерде болады."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ,  ಅಪ್ಲಿಕೇಶನ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ → Safari → ವಿಸ್ತರಣೆಗಳು → Slowth  ಮತ್ತು ವಿಸ್ತರಣೆಯನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ. ಹಳೆಯ iOS ಆವೃತ್ತಿಗಳಲ್ಲಿ, Safari ನೇರವಾಗಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS 설정에서  앱 → Safari → 확장 프로그램 → Slowth 를 열고 확장 프로그램을 활성화합니다. 이전 iOS 버전에서는 Safari가 설정에 바로 있습니다."
+          }
+        },
+        "ky" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS Жөндөөлөрүндө,  Колдонмолор → Safari → Кеңейтүүлөр → Slowth  ачып, кеңейтүүнү иштетиңиз. Эски iOS версияларында, Safari түз эле Жөндөөлөрдөн."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS nustatymuose atidarykite  Apps → Safari → Extensions → Slowth  ir įgalinkite plėtinį. Senesnėse iOS versijose Safari yra tiesiogiai nustatymuose."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS ക്രമീകരണങ്ങളിൽ,  ആപ്പുകൾ → Safari → എക്സ്റ്റൻഷനുകൾ → Slowth  തുറന്ന് വിപുലീകരണം പ്രവർത്തനക്ഷമമാക്കുക. പഴയ iOS പതിപ്പുകളിൽ, Safari നേരിട്ട് ക്രമീകരണത്തിലാണ്."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS सेटिंग्जमध्ये,  ॲप्स → Safari → विस्तार → Slowth  उघडा आणि विस्तार सक्षम करा. जुन्या iOS आवृत्त्यांवर, Safari थेट सेटिंग्जमध्ये आहे."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dalam Tetapan iOS, buka Apl  → Safari → Sambungan → Slowth  dan dayakan sambungan. Pada versi iOS yang lebih lama, Safari berada terus dalam Tetapan."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I iOS-innstillinger åpner du  Apps → Safari → Extensions → Slowth  og aktiverer utvidelsen. På eldre iOS-versjoner er Safari direkte i Innstillinger."
+          }
+        },
+        "ne" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS सेटिङहरूमा,  एपहरू → Safari → विस्तारहरू → Slowth  खोल्नुहोस् र विस्तार सक्षम गर्नुहोस्। पुराना iOS संस्करणहरूमा, Safari सीधै सेटिङहरूमा छ।"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in iOS-instellingen  Apps → Safari → Extensies → Slowth  en schakel de extensie in. Op oudere iOS-versies bevindt Safari zich rechtstreeks in Instellingen."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS ସେଟିଂସମୂହରେ, ଆପ୍ସ → Safari → ଏକ୍ସଟେନ୍ସନ୍ → Slowth ଖୋଲନ୍ତୁ ଏବଂ ବିସ୍ତୃତକରଣକୁ ସକ୍ଷମ କରନ୍ତୁ | ପୁରାତନ iOS ସଂସ୍କରଣରେ, Safari ସିଧାସଳଖ ସେଟିଂସମୂହରେ ଅଛି |"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS ਸੈਟਿੰਗਾਂ ਵਿੱਚ,  ਐਪਾਂ → Safari → ਐਕਸਟੈਂਸ਼ਨਾਂ → Slowth  ਖੋਲ੍ਹੋ ਅਤੇ ਐਕਸਟੈਂਸ਼ਨ ਨੂੰ ਚਾਲੂ ਕਰੋ। ਪੁਰਾਣੇ iOS ਸੰਸਕਰਣਾਂ 'ਤੇ, Safari ਸਿੱਧਾ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਹੈ।"
+          }
+        },
+        "pa-Arab" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS ترتیبات وچ،  ایپس → Safari → ایکسٹینشنز → Slowth  کھولو تے ایکسٹینشن نو فعال کرو۔ پرانے iOS ورژناں تے، Safari براہ راست ترتیبات وچ اے۔"
+          }
+        },
+        "pcm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For iOS Settings, open Apps → Safari → Extensions → Slowth and enable the extension. For older iOS versions, Safari dey directly inside Settings."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W Ustawieniach iOS otwórz Aplikacje  → Safari → Rozszerzenia → Slowth  i włącz rozszerzenie. W starszych wersjach iOS Safari można znaleźć bezpośrednio w Ustawieniach."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nas configurações iOS, abra Aplicativos  → Safari → Extensões → Slowth  e habilite a extensão. Nas versões mais antigas do iOS, Safari está diretamente em Configurações."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nas definições iOS, abra as Aplicações  → Safari → Extensões → Slowth  e ative a extensão. Nas versões mais antigas do iOS, o Safari está diretamente em Definições."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "În Setări iOS, deschideți Aplicații  → Safari → Extensii → Slowth  și activați extensia. Pe versiunile mai vechi iOS, Safari este direct în Setări."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В настройках iOS откройте «Приложения → Safari → Расширения → Slowth» и включите расширение. В старых версиях iOS пункт Safari находится непосредственно в настройках."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V nastaveniach iOS otvorte Aplikácie  → Safari → Rozšírenia → Slowth  a povoľte rozšírenie. Na starších verziách iOS je Safari priamo v Nastaveniach."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V nastavitvah iOS odprite aplikacije  → Safari → Razširitve → Slowth  in omogočite razširitev. Pri starejših različicah iOS je Safari neposredno v nastavitvah."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I iOS Inställningar, öppna  Apps → Safari → Extensions → Slowth  och aktivera tillägget. På äldre iOS-versioner är Safari direkt i Inställningar."
+          }
+        },
+        "sw" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Katika iOS Mipangilio, fungua  Programu → Safari → Viendelezi → Slowth  na uwashe kiendelezi. Kwenye matoleo ya awali iOS, Safari iko kwenye Mipangilio moja kwa moja."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS அமைப்புகளில்,  ஆப்ஸ் → Safari → நீட்டிப்புகள் → Slowth  ஐ திறந்து நீட்டிப்பை இயக்கவும். பழைய iOS பதிப்புகளில், Safari நேரடியாக அமைப்புகளில் இருக்கும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS సెట్టింగ్‌లలో,  యాప్‌లు → Safari → పొడిగింపులు → Slowth  తెరిచి, పొడిగింపును ప్రారంభించండి. పాత iOS వెర్షన్‌లలో, Safari నేరుగా సెట్టింగ్‌లలో ఉంటుంది."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ในการตั้งค่า iOS ให้เปิดแอป  → Safari → ส่วนขยาย → Slowth  และเปิดใช้งานส่วนขยาย ใน iOS เวอร์ชันเก่า Safari จะอยู่ในการตั้งค่าโดยตรง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS Ayarlarında,  Uygulamaları → Safari → Uzantılar → Slowth 'yu açın ve uzantıyı etkinleştirin. Daha eski iOS sürümlerinde Safari doğrudan Ayarlar'dadır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У налаштуваннях iOS відкрийте програми  → Safari → Розширення → Slowth  і ввімкніть розширення. У старіших версіях iOS Safari знаходиться безпосередньо в налаштуваннях."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS سیٹنگز میں،  ایپس → Safari → ایکسٹینشنز → Slowth  کھولیں اور ایکسٹینشن کو فعال کریں۔ پرانے iOS ورژنز پر، Safari براہ راست ترتیبات میں ہے۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trong Cài đặt iOS, mở Ứng dụng  → Safari → Tiện ích mở rộng → Slowth  và bật tiện ích mở rộng. Trên các phiên bản iOS cũ hơn, Safari nằm ngay trong Cài đặt."
+          }
+        },
+        "yue" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "喺 iOS 設定入面，打開  應用程式 → Safari → 擴充程式 → Slowth  ，然後啟用擴充程式。喺舊版 iOS 上面， Safari 會直接喺設定入面。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iOS 设置中，打开  应用 → Safari → 扩展 → Slowth  并启用扩展。在较旧的 iOS 版本上，Safari 直接位于“设置”中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iOS 設定中，開啟  應用程式 → Safari → 擴充 → Slowth  並啟用擴充。在較舊的 iOS 版本上，Safari 直接位於「設定」中。"
+          }
+        }
+      }
+    },
     "In-app blocking" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -39290,6 +40068,395 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無效的更新位址"
+          }
+        }
+      }
+    },
+    "Privacy Policy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سياسة الخصوصية"
+          }
+        },
+        "ar-EG" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سياسة الخصوصية"
+          }
+        },
+        "be" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Палітыка прыватнасці"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "গোপনীয়তা নীতি"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Política de privadesa"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zásady ochrany osobních údajů"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privatlivspolitik"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datenschutzerklärung"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πολιτική Απορρήτου"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy Policy"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy Policy"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy Policy"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy Policy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Política de privacidad"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Política de privacidad"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tietosuojakäytäntö"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patakaran sa Privacy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Politique de confidentialité"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Politique de confidentialité"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ગોપનીયતા નીતિ"
+          }
+        },
+        "ha" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "takardar kebantawa"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מדיניות פרטיות"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "निजता नीति"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pravila o privatnosti"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adatvédelmi szabályzat"
+          }
+        },
+        "hy" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Գաղտնիության քաղաքականություն"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kebijakan Privasi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informativa sulla privacy"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プライバシーポリシー"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კონფიდენციალურობის პოლიტიკა"
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Құпиялық саясаты"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಗೌಪ್ಯತಾ ನೀತಿ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개인정보 보호정책"
+          }
+        },
+        "ky" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Купуялык саясаты"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privatumo politika"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "സ്വകാര്യതാ നയം"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "गोपनीयता धोरण"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dasar Privasi"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personvernerklæring"
+          }
+        },
+        "ne" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "गोपनीयता नीति"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacybeleid"
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ଗୋପନୀୟତା ନୀତି"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਗੋਪਨੀਯਤਾ ਨੀਤੀ"
+          }
+        },
+        "pa-Arab" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رازداری دی پالیسی"
+          }
+        },
+        "pcm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy Policy"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polityka prywatności"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Política de Privacidade"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Política de Privacidade"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Politica de confidențialitate"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Политика конфиденциальности"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zásady ochrany osobných údajov"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pravilnik o zasebnosti"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sekretesspolicy"
+          }
+        },
+        "sw" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sera ya Faragha"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "தனியுரிமைக் கொள்கை"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "గోప్యతా విధానం"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "นโยบายความเป็นส่วนตัว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gizlilik Politikası"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Політика конфіденційності"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رازداری کی پالیسی"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chính sách quyền riêng tư"
+          }
+        },
+        "yue" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "私隱政策"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐私政策"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱私權政策"
           }
         }
       }
@@ -77802,395 +78969,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "點選這裡的任意位置即可停止。"
-          }
-        }
-      }
-    },
-    "Tap Slowth → Permissions → All Websites → Allow. Without this, the extension can't hide Shorts." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اضغط على ⁦Slowth⁩ ← الأذونات ← جميع المواقع ← السماح. من دون ذلك، لا تستطيع الإضافة إخفاء ⁦Shorts⁩."
-          }
-        },
-        "ar-EG" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اضغط على ⁦Slowth⁩ ← الأذونات ← كل المواقع ← السماح. من غير ده، الإضافة مش هتعرف تخفي ⁦Shorts⁩."
-          }
-        },
-        "be" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Націсніце Slowth → «Дазволы» → «Усе вэб-сайты» → «Дазволіць». Без гэтага пашырэнне не зможа хаваць Shorts."
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slowth → অনুমতি → সব ওয়েবসাইট → অনুমতি দিন-এ ট্যাপ করুন। এটি ছাড়া এক্সটেনশন Shorts লুকাতে পারবে না।"
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toqueu Slowth → Permisos → Tots els llocs web → Permetre. Sense això, l'extensió no pot amagar Shorts."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Klepněte na Slowth → Oprávnění → Všechny webové stránky → Povolit. Bez toho rozšíření nemůže skrývat Shorts."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tryk på Slowth → Tilladelser → Alle websteder → Tillad. Uden dette kan udvidelsen ikke skjule Shorts."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tippe auf Slowth → Berechtigungen → Alle Websites → Erlauben. Andernfalls kann die Erweiterung Shorts nicht ausblenden."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Πατήστε Slowth → Δικαιώματα → Όλοι οι ιστότοποι → Να επιτρέπεται. Χωρίς αυτό, η επέκταση δεν μπορεί να κρύψει το Shorts."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap Slowth → Permissions → All Websites → Allow. Without this, the extension can't hide Shorts."
-          }
-        },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap Slowth → Permissions → All Websites → Allow. Without this, the extension can't hide Shorts."
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap Slowth → Permissions → All Websites → Allow. Without this, the extension can't hide Shorts."
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap Slowth → Permissions → All Websites → Allow. Without this, the extension can't hide Shorts."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toca Slowth → Permisos → Todos los sitios web → Permitir. Sin esto, la extensión no puede ocultar Shorts."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toca Slowth → Permisos → Todos los sitios web → Permitir. Sin esto, la extensión no puede ocultar Shorts."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Napauta Slowth → Luvat → Kaikki verkkosivustot → Salli. Ilman tätä laajennus ei voi piilottaa Shorts."
-          }
-        },
-        "fil" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I-tap ang Slowth → Permissions → All Websites → Allow. Kung hindi ito papayagan, hindi maitatago ng extension ang Shorts."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touchez Slowth → Autorisations → Tous les sites web → Autoriser. Sans cela, l’extension ne peut pas masquer les Shorts."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touchez Slowth → Autorisations → Tous les sites web → Autoriser. Sans cela, l’extension ne peut pas masquer les Shorts."
-          }
-        },
-        "gu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slowth → પરવાનગીઓ → બધી વેબસાઇટ → મંજૂરી આપો પર ટૅપ કરો. આ વિના એક્સ્ટેન્શન Shorts છુપાવી શકતું નથી."
-          }
-        },
-        "ha" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Taɓa Slowth → Izini → Duk Shafuka → Yarda. Ba tare da wannan ba, ƙarin ba zai iya ɓoye Shorts ba."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "יש להקיש על ⁦Slowth⁩ ← הרשאות ← כל האתרים ← אפשר. בלי זה, ההרחבה לא יכולה להסתיר ⁦Shorts⁩."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slowth → अनुमतियाँ → सभी वेबसाइटें → अनुमति दें पर टैप करें। इसके बिना एक्सटेंशन Shorts नहीं छिपा सकता।"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dodirnite Slowth → Dopuštenja → Sve web-stranice → Dopusti. Bez toga proširenje ne može sakriti Shorts."
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Koppints a Slowth → Engedélyek → Összes webhely → Engedélyezés lehetőségre. Enélkül a bővítmény nem rejtheti el a Shorts tartalmait."
-          }
-        },
-        "hy" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Հպեք Slowth → Թույլտվություններ → Բոլոր կայքերը → Թույլատրել։ Առանց դրա ընդլայնումը չի կարող թաքցնել Shorts-ը։"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ketuk Slowth → Izin → Semua Situs Web → Izinkan. Tanpanya, ekstensi tidak dapat menyembunyikan Shorts."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tocca Slowth → Autorizzazioni → Tutti i siti web → Consenti. Senza questo permesso, l'estensione non può nascondere Shorts."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slowth → アクセス権 → すべてのWebサイト → 許可をタップしてください。許可しないとShortsを非表示にできません。"
-          }
-        },
-        "ka" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "შეეხეთ: Slowth → ნებართვები → ყველა ვებსაიტი → დაშვება. ამის გარეშე გაფართოება Shorts-ს ვერ დამალავს."
-          }
-        },
-        "kk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slowth → Рұқсаттар → Барлық веб-сайттар → Рұқсат беру тармақтарын басыңыз. Онсыз кеңейтім Shorts бейнелерін жасыра алмайды."
-          }
-        },
-        "kn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slowth → ಅನುಮತಿಗಳು → ಎಲ್ಲಾ ವೆಬ್‌ಸೈಟ್‌ಗಳು → ಅನುಮತಿಸಿ ಟ್ಯಾಪ್ ಮಾಡಿ. ಇದಿಲ್ಲದೆ ವಿಸ್ತರಣೆ Shorts ಮರೆಮಾಡಲಾಗುವುದಿಲ್ಲ."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slowth → 권한 → 모든 웹사이트 → 허용을 누르세요. 허용하지 않으면 확장 프로그램이 Shorts를 숨길 수 없습니다."
-          }
-        },
-        "ky" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slowth → Уруксаттар → Бардык веб-сайттар → Уруксат берүү бөлүмдөрүн басыңыз. Ансыз кеңейтүү Shorts видеолорун жашыра албайт."
-          }
-        },
-        "lt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Palieskite Slowth → Leidimai → Visos svetainės → Leisti. Be šio leidimo plėtinys negalės slėpti „Shorts“."
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slowth → അനുമതികൾ → എല്ലാ വെബ്സൈറ്റുകളും → അനുവദിക്കുക ടാപ്പ് ചെയ്യുക. ഇതില്ലാതെ എക്സ്റ്റൻഷന് Shorts മറയ്ക്കാനാവില്ല."
-          }
-        },
-        "mr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slowth → परवानग्या → सर्व वेबसाइट → परवानगी द्या येथे टॅप करा. याशिवाय एक्सटेंशन Shorts लपवू शकत नाही."
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ketik Slowth → Kebenaran → Semua Tapak Web → Benarkan. Tanpa ini, sambungan tidak dapat menyembunyikan Shorts."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trykk på Slowth → Tillatelser → Alle nettsteder → Tillat. Uten dette kan ikke utvidelsen skjule Shorts."
-          }
-        },
-        "ne" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slowth → अनुमतिहरू → सबै वेबसाइटहरू → अनुमति दिनुहोस्मा ट्याप गर्नुहोस्। यसबिना एक्स्टेन्सनले Shorts लुकाउन सक्दैन।"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tik op Slowth → Toegang → Alle websites → Sta toe. Zonder deze toestemming kan de extensie Shorts niet verbergen."
-          }
-        },
-        "or" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slowth → ଅନୁମତି → ସବୁ ୱେବ୍‌ସାଇଟ୍ → ଅନୁମତି ଟ୍ୟାପ୍ କରନ୍ତୁ। ଏହା ବିନା ଏକ୍ସଟେନ୍ସନ୍ Shorts ଲୁଚାଇପାରିବ ନାହିଁ।"
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slowth → ਇਜਾਜ਼ਤਾਂ → ਸਾਰੀਆਂ ਵੈੱਬਸਾਈਟਾਂ → ਇਜਾਜ਼ਤ ਦਿਓ ਉੱਤੇ ਟੈਪ ਕਰੋ। ਇਸ ਤੋਂ ਬਿਨਾਂ ਐਕਸਟੈਂਸ਼ਨ Shorts ਨਹੀਂ ਲੁਕਾ ਸਕਦਾ।"
-          }
-        },
-        "pa-Arab" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "⁦Slowth⁩ ← اجازتاں ← ساریاں ویب سائٹاں ← اجازت دیو تے ٹیپ کرو۔ ایس توں بغیر توسیع ⁦Shorts⁩ نئیں لُکا سکدی۔"
-          }
-        },
-        "pcm" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap Slowth → Permissions → All Websites → Allow. Without this one, the extension no fit hide Shorts."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stuknij Slowth → Uprawnienia → Wszystkie witryny → Pozwól. Bez tego rozszerzenie nie może ukrywać Shorts."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toque em Slowth → Permissões → Todos os Sites → Permitir. Sem isso, a extensão não pode ocultar Shorts."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toque em Slowth → Permissões → Todos os Sites → Permitir. Sem isso, a extensão não pode ocultar Shorts."
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Atinge Slowth → Permisiuni → Toate site-urile → Permite. Fără aceasta, extensia nu poate ascunde Shorts."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Нажмите Slowth → «Разрешения» → «Все веб-сайты» → «Разрешить». Без этого расширение не сможет скрывать Shorts."
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Klepnite na Slowth → Povolenia → Všetky webové stránky → Povoliť. Bez toho rozšírenie nedokáže skryť Shorts."
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tapnite Slowth → Dovoljenja → Vsa spletna mesta → Dovoli. Brez tega razširitev ne more skriti Shorts."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tryck på Slowth → Behörigheter → Alla webbplatser → Tillåt. Utan detta kan tillägget inte dölja Shorts."
-          }
-        },
-        "sw" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gusa Slowth → Ruhusa → Tovuti Zote → Ruhusu. Bila hii, kiendelezi hakiwezi kuficha Shorts."
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slowth → அனுமதிகள் → எல்லா இணையதளங்கள் → அனுமதி என்பதைத் தொடவும். இது இல்லாமல் நீட்டிப்பால் Shorts-ஐ மறைக்க முடியாது."
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slowth → అనుమతులు → అన్ని వెబ్‌సైట్‌లు → అనుమతించు ఎంచుకోండి. ఇది లేకుండా ఎక్స్‌టెన్షన్ Shorts‌ను దాచలేదు."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "แตะ Slowth → สิทธิ์ → เว็บไซต์ทั้งหมด → อนุญาต หากไม่อนุญาต ส่วนขยายจะซ่อน Shorts ไม่ได้"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slowth → İzinler → Tüm Web Siteleri → İzin Ver yolunu izleyin. Bu olmadan uzantı Shorts'u gizleyemez."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Торкніться Slowth → «Дозволи» → «Усі вебсайти» → «Дозволити». Без цього розширення не зможе приховувати Shorts."
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "⁦Slowth⁩ ← اجازتیں ← تمام ویب سائٹس ← اجازت دیں پر ٹیپ کریں۔ اس کے بغیر توسیع ⁦Shorts⁩ نہیں چھپا سکتی۔"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chạm Slowth → Quyền → Tất cả trang web → Cho phép. Nếu không, tiện ích không thể ẩn Shorts."
-          }
-        },
-        "yue" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "點 Slowth →「權限」→「所有網站」→「允許」。冇呢個權限，延伸功能就隱藏唔到 Shorts。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "依次轻点 Slowth → 权限 → 所有网站 → 允许。未授权时，扩展无法隐藏 Shorts。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "點選 Slowth →「權限」→「所有網站」→「允許」。沒有這項權限，延伸功能就無法隱藏 Shorts。"
           }
         }
       }

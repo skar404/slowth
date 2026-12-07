@@ -42,7 +42,7 @@ async function harness({ feed = true, shorts = false, all = false, hideHomeFeed 
   const location = { replace(url) { redirects.push(url); } };
   function navigate(route) {
     const url = new URL(route, `https://${host}`);
-    Object.assign(location, { href: url.href, origin: url.origin, pathname: url.pathname, search: url.search });
+    Object.assign(location, { href: url.href, origin: url.origin, pathname: url.pathname, search: url.search, hash: url.hash });
   }
   navigate(route);
   const window = { ...eventTarget(), innerHeight: 800, scrollY, stop() {},
@@ -50,7 +50,7 @@ async function harness({ feed = true, shorts = false, all = false, hideHomeFeed 
   const document = { ...eventTarget(), documentElement: root, body,
     readyState: loading ? 'loading' : 'complete', visibilityState: 'visible',
     getElementById: id => elements.get(id), createElement: element, querySelectorAll: () => [] };
-  const context = vm.createContext({ window, document, location,
+  const context = vm.createContext({ window, document, location, URL,
     setInterval(fn, delay) { const token = {}; timers.set(token, { fn, delay }); return token; },
     clearInterval(token) { timers.delete(token); },
     MutationObserver: class { observe() {} },
@@ -179,6 +179,11 @@ test('Shorts redirects remain independent of the home feed limit', async () => {
   await h.update({ feed: false });
   assert.ok(h.elements.has('unscroll-youtube-style'));
   assert.equal(h.overlay(), undefined);
+});
+
+test('shared Shorts links preserve query parameters and time fragments on content navigation', async () => {
+  const h = await harness({ shorts: true, route: '/shorts/abc-123_/?si=one&t=19&v=wrong#t=20s' });
+  assert.equal(h.redirects.at(-1), 'https://www.youtube.com/watch?v=abc-123_&si=one&t=19#t=20s');
 });
 
 test('resize recalculates the threshold and never releases an existing block', async () => {

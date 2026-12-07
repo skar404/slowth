@@ -50,6 +50,16 @@ final class WebAppBrowser: NSObject, ObservableObject, WKWebExtensionWindow, WKN
     private var observations: [NSKeyValueObservation] = []
     private var startToken: UUID?
     private var mediaVisibilityRevision = UUID()
+    /// Changes only when the screen (re)starts or the pages are torn down, so a
+    /// dismissal check can tell it raced a reopen. suspend() and show() may run
+    /// in either order around the cover's onDismiss and must not affect it.
+    private var presentationGeneration = UUID()
+    private var backgroundMonitor: Task<Void, Never>?
+    private var memoryWarning: NSObjectProtocol?
+    /// True while the cover is dismissed but the pages stay alive for media.
+    private(set) var isRetainedInBackground = false
+    static let backgroundPollInterval: Duration = .seconds(15)
+    static let backgroundIdleLimit: Duration = .seconds(5 * 60)
     private var restorationKey: String { "webapps.last-url.v2." + service.id }
 
     init(service: WebAppService, runtime: WebAppProfileRuntime) {
@@ -58,11 +68,12 @@ final class WebAppBrowser: NSObject, ObservableObject, WKWebExtensionWindow, WKN
 
     func start() async {
         mediaVisibilityRevision = UUID()
-        if service == .youtube {
-            // Configure without activating: opening YouTube must not interrupt
-            // another app's audio. WebKit activates playback when the user plays.
-            try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
-        }
+        presentationGeneration = UUID()
+        endBackgroundRetention()
+        // Configure without activating: opening a web app must not interrupt
+        // another app's audio. WebKit activates playback when the user plays,
+        // and the playback category keeps it audible after the cover closes.
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
         guard startToken == nil, !Task.isCancelled else { return }
         let token = UUID()
         startToken = token
@@ -108,19 +119,72 @@ final class WebAppBrowser: NSObject, ObservableObject, WKWebExtensionWindow, WKN
         let revision = UUID()
         mediaVisibilityRevision = revision
         guard let view = activeView else { return }
-        guard service == .youtube else {
-            view.setAllMediaPlaybackSuspended(true, completionHandler: nil)
-            return
-        }
         // Full-screen presentation can also make SwiftUI disappear, including
-        // during its transition to PiP. Never suspend either presentation.
-        // Use an isolated world so page scripts cannot replace the DOM getters.
-        view.evaluateJavaScript(Self.detachedVideoPresentation, in: nil, in: .defaultClient) { [weak self, weak view] result in
-            guard let self, let view, self.mediaVisibilityRevision == revision,
-                  self.activeView === view else { return }
-            guard case .success(let presented) = result, presented as? Bool == false else { return }
+        // during its transition to PiP. Never suspend either presentation, nor
+        // media that is playing: the dismissal may keep it running off screen.
+        Task { @MainActor [weak self, weak view] in
+            guard let self, let view, !(await Self.isMediaActive(in: view)),
+                  self.mediaVisibilityRevision == revision, self.activeView === view else { return }
             view.setAllMediaPlaybackSuspended(true, completionHandler: nil)
         }
+    }
+
+    /// Whether the page is playing media or presenting a detached video player.
+    static func isMediaActive(in view: WKWebView) async -> Bool {
+        if await view.requestMediaPlaybackState() == .playing { return true }
+        // Use an isolated world so page scripts cannot replace the DOM getters.
+        let presented = try? await view.evaluateJavaScript(detachedVideoPresentation, contentWorld: .defaultClient)
+        return presented as? Bool == true
+    }
+
+    private func isAnyMediaActive() async -> Bool {
+        for view in browserTabs.map(\.view) where await Self.isMediaActive(in: view) { return true }
+        return false
+    }
+
+    /// Called when the browser cover is dismissed. Keeps the pages alive off
+    /// screen while media plays and returns true; otherwise tears them down.
+    func finishPresentation() async -> Bool {
+        let generation = presentationGeneration
+        guard activeView != nil else { stop(); return false }
+        let active = await isAnyMediaActive()
+        // Reopened or closed while checking: that call owns the state now.
+        guard presentationGeneration == generation, activeView != nil else { return false }
+        guard active else { stop(); return false }
+        retainInBackground()
+        return true
+    }
+
+    private func retainInBackground() {
+        isRetainedInBackground = true
+        if let memoryWarning { NotificationCenter.default.removeObserver(memoryWarning) }
+        memoryWarning = NotificationCenter.default.addObserver(
+            forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, self.isRetainedInBackground else { return }
+                self.stop()
+            }
+        }
+        backgroundMonitor?.cancel()
+        backgroundMonitor = Task { @MainActor [weak self] in
+            var idle: Duration = .zero
+            while !Task.isCancelled {
+                try? await Task.sleep(for: Self.backgroundPollInterval)
+                guard !Task.isCancelled, let self, self.isRetainedInBackground else { return }
+                if await self.isAnyMediaActive() { idle = .zero } else { idle += Self.backgroundPollInterval }
+                guard !Task.isCancelled, self.isRetainedInBackground else { return }
+                if idle >= Self.backgroundIdleLimit { self.stop(); return }
+            }
+        }
+    }
+
+    private func endBackgroundRetention() {
+        isRetainedInBackground = false
+        backgroundMonitor?.cancel(); backgroundMonitor = nil
+        if let memoryWarning { NotificationCenter.default.removeObserver(memoryWarning) }
+        memoryWarning = nil
+        WebAppsRouter.shared.clearBackground(service)
     }
 
     static let detachedVideoPresentation = """
@@ -131,6 +195,8 @@ final class WebAppBrowser: NSObject, ObservableObject, WKWebExtensionWindow, WKN
 
     func stop() {
         mediaVisibilityRevision = UUID()
+        presentationGeneration = UUID()
+        endBackgroundRetention()
         startToken = nil
         runtime.setVisible(self, false)
         observations.removeAll()
@@ -228,6 +294,11 @@ final class WebAppBrowser: NSObject, ObservableObject, WKWebExtensionWindow, WKN
     var copyableURL: URL? {
         guard let url = activeView?.url, ["https", "http"].contains(url.scheme?.lowercased() ?? "") else { return nil }
         return url
+    }
+
+    var blockingSettingsService: WebAppService? {
+        guard let url = activeView?.url else { return service }
+        return WebAppService.blockingSettingsService(for: url, extensionBaseURL: context?.baseURL)
     }
 
     func copyCurrentLink(to pasteboard: UIPasteboard = .general) {
@@ -329,7 +400,7 @@ final class WebAppBrowser: NSObject, ObservableObject, WKWebExtensionWindow, WKN
         controller.didActivateTab(tab, previousActiveTab: previous)
         show(tab)
     }
-    var canCloseWindow: Bool { browserTabs.first?.view !== activeView }
+    var canCloseWindow: Bool { activeView != nil && browserTabs.first?.view !== activeView }
     func closeWindow() { if let view = activeView { webViewDidClose(view) } }
 
     func tabs(for context: WKWebExtensionContext) -> [any WKWebExtensionTab] { browserTabs }
@@ -446,6 +517,8 @@ final class WebAppBrowser: NSObject, ObservableObject, WKWebExtensionWindow, WKN
     }
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         webView.scrollView.refreshControl?.endRefreshing()
+        // The off-screen media died with its process; do not reload it unseen.
+        if isRetainedInBackground { stop(); return }
         // Do not replay POST or authentication on crash recovery.
         guard let tab = browserTabs.first(where: { $0.view === webView }) else { return }
         let destination = webView.url.flatMap { service.restorableURL($0, method: tab.requestMethod) } ?? service.url
@@ -543,8 +616,10 @@ struct WebAppBrowserScreen: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
-                Button { dismiss() } label: { Image(systemName: "xmark").frame(width: 44, height: 44).contentShape(Rectangle()) }
-                    .accessibilityLabel(String(localized: "Close"))
+                Button {
+                    if browser.canCloseWindow { browser.closeWindow() } else { dismiss() }
+                } label: { Image(systemName: "xmark").frame(width: 44, height: 44).contentShape(Rectangle()) }
+                    .accessibilityLabel(browser.canCloseWindow ? String(localized: "Close window", table: "WebApps") : String(localized: "Close", table: "Interface"))
                 Menu {
                     Button {
                         browser.copyCurrentLink()
@@ -564,10 +639,10 @@ struct WebAppBrowserScreen: View {
                 .buttonStyle(.plain)
                 .disabled(browser.copyableURL == nil)
                 .accessibilityIdentifier("webapps.address")
-                Button { blockingSettingsService = currentService } label: {
+                Button { blockingSettingsService = browser.blockingSettingsService } label: {
                     Image(systemName: "slider.horizontal.3").frame(width: 44, height: 44).contentShape(Rectangle())
                 }
-                .disabled(currentService == nil)
+                .disabled(browser.blockingSettingsService == nil)
                 .accessibilityLabel(String(localized: "Blocking settings", table: "WebApps"))
             }.font(.system(size: 17)).padding(.horizontal, 4).background(.regularMaterial)
             ZStack {
@@ -609,10 +684,6 @@ struct WebAppBrowserScreen: View {
         case .recovering: return String(localized: "Verifying protection…", table: "WebApps")
         case .failed: return String(localized: "Protection unavailable", table: "WebApps")
         }
-    }
-    private var currentService: WebAppService? {
-        guard let url = browser.activeView?.url else { return browser.service }
-        return WebAppService.containing(url)
     }
 
 }
@@ -666,7 +737,7 @@ struct WebAppBlockingSettings: View {
                     .accessibilityAddTraits(.isHeader)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(String(localized: "Close")) { dismiss() }
+                    Button(String(localized: "Close", table: "Interface")) { dismiss() }
                 }
             }
             .alert(String(localized: "Heads up"), isPresented: Binding(

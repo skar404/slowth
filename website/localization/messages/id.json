@@ -199,7 +199,6 @@
   "sb5ec33176030": "<bdi> Français </bdi>",
   "s43e6207d69e5": "<bdi> Jerman </bdi>",
   "sf477f666d04b": "Kebijakan Privasi",
-  "sc79b2a73e2ba": "Terakhir diperbarui: 20 September 2026",
   "s7c1078cfad69": "Slowth tidak mengumpulkan riwayat penelusuran atau konten layar Anda. Aplikasi App Store tidak memiliki akun, analitik, pelacakan, SDK periklanan, atau backend yang dioperasikan pengembang. Pemblokiran dan analisis layar dijalankan di perangkat Anda.",
   "sd7acf09242b5": "pemblokiran Safari",
   "s0f31c55e9782": "Slowth adalah ekstensi Safari dengan aplikasi pendamping untuk iPhone, iPad, dan Mac. Bunyinya halaman yang didukung secara lokal untuk menyembunyikan atau mengalihkan konten yang Anda pilih untuk diblokir. Riwayat penjelajahan, konten halaman, dan pilihan pemblokiran tidak dikirimkan ke pengembang.",
@@ -249,5 +248,10 @@
   "sb3ef95f1625c": "{service} · pintasan Slowth",
   "s2367b2f71336": "Tambahkan pintasan untuk membuka {service} di dalam Slowth.",
   "s75d3fd457277": "Aktifkan JavaScript agar pintasan Layar Beranda yang Anda simpan dapat membuka Slowth.",
-  "sdc5e218f7566": "Beta"
+  "sdc5e218f7566": "Beta",
+  "s3fc5131562b0": "Terakhir diperbarui: 5 Desember 2026",
+  "s7e1c8ee8b985": "Aplikasi web",
+  "s4f63be612560": "Di iPhone dan iPad, situs yang Anda buka di Slowth menerima permintaan dan informasi yang Anda masukkan. Untuk setiap situs, Slowth menyimpan halaman terakhir yang dapat dibuka kembali di perangkat Anda. Untuk menghapusnya beserta data situs lainnya, pilih:",
+  "s812c66c10cf5": "Pengaturan › Aplikasi web › Hapus data untuk semua situs web",
+  "sc609c3768d6d": "Ini mengeluarkan Anda dari semua situs web di Slowth dan menghapus cookie, cache, dan unduhan sementara. Pengaturan pemblokiran, data Safari dan file yang disimpan ke File tetap tidak berubah."
 }

@@ -199,7 +199,6 @@
   "sb5ec33176030": "<bdi> Français </bdi>",
   "s43e6207d69e5": "<bdi> Deutsch </bdi>",
   "sf477f666d04b": "Adatvédelmi szabályzat",
-  "sc79b2a73e2ba": "Utolsó frissítés: 2026. szeptember 20",
   "s7c1078cfad69": "A Slowth nem gyűjti a böngészési előzményeket vagy a képernyő tartalmát. A App Store alkalmazásnak nincs fiókja, elemzése, nyomon követése, hirdetési SDK-ja vagy fejlesztői által működtetett háttérprogramja. A blokkolás és a képernyőelemzés fut az eszközön.",
   "sd7acf09242b5": "Safari blokkolás",
   "s0f31c55e9782": "A Slowth egy Safari bővítmény a iPhone, iPad és Mac kiegészítő alkalmazásokkal. Helyben olvassa be a támogatott oldalakat, hogy elrejtse vagy átirányítsa a blokkolni kívánt tartalmat. A böngészési előzményeket, az oldal tartalmát és a blokkolási lehetőségeket nem küldi el a fejlesztő.",
@@ -249,5 +248,10 @@
   "sb3ef95f1625c": "{service} · Slowth parancsikon",
   "s2367b2f71336": "Adjon hozzá egy parancsikont a {service} megnyitásához a Slowth belsejében.",
   "s75d3fd457277": "Engedélyezze a JavaScriptet, hogy a mentett kezdőképernyő parancsikonja megnyithassa a Slowth-t.",
-  "sdc5e218f7566": "Beta"
+  "sdc5e218f7566": "Beta",
+  "s3fc5131562b0": "Utolsó frissítés: 2026. december 5.",
+  "s7e1c8ee8b985": "Webes alkalmazások",
+  "s4f63be612560": "iPhone-on és iPaden a Slowthban megnyitott webhelyek megkapják a kéréseidet és az általad megadott adatokat. A Slowth minden webhelyhez elmenti a készülékeden a legutóbbi újranyitható oldal címét. Ezt és a többi webhelyadatot itt törölheted:",
+  "s812c66c10cf5": "Beállítások elemre › Webes alkalmazások › Adatok törlése az összes webhelyről",
+  "sc609c3768d6d": "Ez kijelentkezteti a Slowth összes webhelyéről, és törli a cookie-kat, a gyorsítótárat és az ideiglenes letöltéseket. A blokkolási beállítások, a Safari adatok és a Fájlokba mentett fájlok változatlanok maradnak."
 }

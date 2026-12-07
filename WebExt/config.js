@@ -7,6 +7,22 @@
   ns.LEGACY_SITES = ["youtube", "instagram", "tiktok", "facebook", "x"];
   ns.SITES = [...ns.LEGACY_SITES, "threads", "reddit", "linkedin"];
 
+  ns.redirectPath = function (site, url, pattern, replacement) {
+    // The same watch rule can come from the bundle or a previously downloaded ruleset.
+    if (site === "youtube" && replacement === "/watch?v=$1") {
+      const shorts = /^\/shorts\/([\w-]+)\/?$/.exec(url.pathname);
+      if (shorts) {
+        const watch = new URL("/watch", url.href);
+        watch.searchParams.set("v", shorts[1]);
+        for (const [key, value] of new URL(url.href).searchParams) {
+          if (key !== "v") watch.searchParams.append(key, value);
+        }
+        return watch.pathname + watch.search + (url.hash || "");
+      }
+    }
+    return (url.pathname + (url.search || "")).replace(pattern, replacement);
+  };
+
   ns.siteForURL = function (value) {
     try {
       const url = new URL(value);

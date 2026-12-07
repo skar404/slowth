@@ -14,6 +14,7 @@ struct WebAppsLauncher: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.openURL) private var openURL
+    @ObservedObject private var router = WebAppsRouter.shared
 
     private var hidden: Set<String> {
         Set(hiddenServices.split(separator: ",").map(String.init))
@@ -74,7 +75,8 @@ struct WebAppsLauncher: View {
     @available(iOS 18.4, *)
     private func tile(_ service: WebAppService) -> some View {
         let isHidden = hidden.contains(service.id)
-        let label = WebAppIconLabel(service: service, editing: editMode.isEditing, hidden: isHidden)
+        let label = WebAppIconLabel(service: service, editing: editMode.isEditing, hidden: isHidden,
+                                    running: router.backgroundServices.contains(service))
         if editMode.isEditing {
             Button { showSettings(service) } label: { label }
             .buttonStyle(.plain)
@@ -106,6 +108,14 @@ struct WebAppsLauncher: View {
 
     @ViewBuilder
     private func actions(for service: WebAppService) -> some View {
+        if #available(iOS 18.4, *), router.backgroundServices.contains(service) {
+            Button(role: .destructive) {
+                WebAppProfileRuntime.shared(service.profile).session(service).stop()
+            } label: {
+                Label(String(localized: "Close tab", table: "WebApps"), systemImage: "xmark.circle")
+            }
+            .accessibilityIdentifier("webapps.close." + service.id)
+        }
         Button { showSettings(service) } label: {
             Label(String(localized: "Blocking settings", table: "WebApps"), systemImage: "slider.horizontal.3")
         }
@@ -152,6 +162,7 @@ private struct WebAppIconLabel: View {
     let service: WebAppService
     let editing: Bool
     let hidden: Bool
+    var running = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -161,6 +172,17 @@ private struct WebAppIconLabel: View {
                 .scaledToFill()
                 .frame(width: 62, height: 62)
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay(alignment: .topTrailing) {
+                    if running {
+                        Circle()
+                            .fill(.green)
+                            .frame(width: 12, height: 12)
+                            .overlay(Circle().stroke(Color(uiColor: .systemBackground), lineWidth: 2))
+                            .offset(x: 4, y: -4)
+                            .transition(.scale.combined(with: .opacity))
+                    }
+                }
+                .animation(.spring(duration: 0.3), value: running)
                 .accessibilityHidden(true)
             if editing && !reduceMotion {
                 let angle = (WebAppService.allCases.firstIndex(of: service) ?? 0).isMultiple(of: 2) ? 2.0 : -2.0
@@ -178,6 +200,7 @@ private struct WebAppIconLabel: View {
         .opacity(hidden ? 0.5 : 1)
         .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
+        .accessibilityValue(running ? String(localized: "Active in background", table: "WebApps") : "")
     }
 }
 
@@ -189,6 +212,12 @@ struct WebAppsPresentation: ViewModifier {
     func body(content: Content) -> some View {
         content
             .onOpenURL { url in
+                if url == BroadcastShortcut.url {
+                    unsupportedWebsite = false
+                    UserDefaults.standard.set("ios", forKey: "uiMode")
+                    router.requestBroadcast()
+                    return
+                }
                 if ["https", "http"].contains(url.scheme ?? "") {
                     unsupportedWebsite = !router.openWebsite(url)
                     return
@@ -204,7 +233,12 @@ struct WebAppsPresentation: ViewModifier {
             }
             .fullScreenCover(item: $router.service, onDismiss: {
                 if #available(iOS 18.4, *), let service = presentedService {
-                    WebAppProfileRuntime.shared(service.profile).session(service).stop()
+                    // Keep the pages alive while media plays (PiP, audio); the
+                    // launcher shows them as running and can close them.
+                    let browser = WebAppProfileRuntime.shared(service.profile).session(service)
+                    Task { @MainActor in
+                        if await browser.finishPresentation() { WebAppsRouter.shared.markBackground(service) }
+                    }
                 }
                 presentedService = nil
                 router.didDismiss()
@@ -224,7 +258,7 @@ private struct UnsupportedWebAppScreen: View {
     var body: some View {
         VStack(spacing: 24) {
             Text(String(localized: "Web apps require iOS 18.4 or later. You can still use the Slowth extension in Safari.", table: "WebApps"))
-            Button(String(localized: "Close")) { dismiss() }
+            Button(String(localized: "Close", table: "Interface")) { dismiss() }
         }.padding(32)
     }
 }

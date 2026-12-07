@@ -165,7 +165,7 @@ Apple secrets, and evidence verification.
 Run `python3 scripts/verify_localization_catalogs.py` before a build. The 64 locale
 identifiers in `Localization/locales.json` are required for every translatable
 entry in `Localizable`, `WebApps`, `Interface`, `ApplicationNavigation`,
-`PauseActivity` and `ShieldNotifications`. Explicit `shouldTranslate: false` entries are exempt.
+`PauseActivity`, `ShieldNotifications` and `HomeWidgets`. Explicit `shouldTranslate: false` entries are exempt.
 The gate checks nonempty translated values, positional format arguments, and
 plural branches (including the mandatory `other` fallback).
 

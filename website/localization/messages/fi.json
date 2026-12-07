@@ -199,7 +199,6 @@
   "sb5ec33176030": "<bdi> Français </bdi>",
   "s43e6207d69e5": "<bdi> Deutsch </bdi>",
   "sf477f666d04b": "Tietosuojakäytäntö",
-  "sc79b2a73e2ba": "Päivitetty viimeksi: 20. syyskuuta 2026",
   "s7c1078cfad69": "Slowth ei kerää selaushistoriaasi tai näytön sisältöä. App Store-sovelluksella ei ole tiliä, analytiikkaa, seurantaa, mainonta-SDK:ta tai kehittäjien ohjaamaa taustaohjelmaa. Esto ja näyttöanalyysi suoritetaan laitteellasi.",
   "sd7acf09242b5": "Safari-esto",
   "s0f31c55e9782": "Slowth on Safari-laajennus, jossa on kumppanisovellus malleille iPhone, iPad ja Mac. Se lukee tuetut sivut paikallisesti piilottaakseen tai ohjatakseen uudelleen estettävän sisällön. Selaushistoriaa, sivun sisältöä ja estovaihtoehtoja ei lähetetä kehittäjälle.",
@@ -249,5 +248,10 @@
   "sb3ef95f1625c": "{service} · Slowth-pikakuvake",
   "s2367b2f71336": "Lisää pikakuvake {service}:n avaamiseksi Slowth:n sisällä.",
   "s75d3fd457277": "Ota JavaScript käyttöön, jotta tallennettu aloitusnäytön pikakuvake voi avata Slowth:n.",
-  "sdc5e218f7566": "Beeta"
+  "sdc5e218f7566": "Beeta",
+  "s3fc5131562b0": "Päivitetty viimeksi: 5. joulukuuta 2026",
+  "s7e1c8ee8b985": "Verkkosovellukset",
+  "s4f63be612560": "iPhonella ja iPadilla Slowthissa avaamasi sivustot vastaanottavat pyyntösi ja syöttämäsi tiedot. Slowth tallentaa laitteellesi kunkin sivuston viimeisimmän sivun, jonka se voi avata uudelleen. Voit poistaa sen ja muut sivustotiedot valitsemalla:",
+  "s812c66c10cf5": "Asetukset › Verkkosovellukset › Tyhjennä kaikkien verkkosivustojen tiedot",
+  "sc609c3768d6d": "Tämä kirjaa sinut ulos kaikista Slowth-sivustoista ja poistaa niiden evästeet, välimuistin ja väliaikaiset lataukset. Estoasetukset, Safari-tiedot ja Tiedostoihin tallennetut tiedostot pysyvät ennallaan."
 }

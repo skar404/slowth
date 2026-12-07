@@ -11,6 +11,14 @@ from prepare_ios_pause_resources import prepare
 
 
 class PauseResourcesTests(unittest.TestCase):
+    def test_native_settings_offers_safari_pause_on_every_supported_ios_version(self):
+        # Compact Settings and the wide inspector render the same form. The native
+        # start action must also be present on versions that use the Web apps launcher.
+        source = (ROOT / 'Shared/ContentView_iOS.swift').read_text()
+        form = source.split('private func settingsForm(', 1)[1].split('private func ', 1)[0]
+        safari = form.split('webHelp = .safariExtension', 1)[1].split('if #unavailable(iOS 18.4)', 1)[0]
+        self.assertIn('PausePanel(safari: true', safari)
+
     def test_overlay_is_repeatable_and_preserves_shared_sources(self):
         source = ROOT / 'WebExt'
         adapter = ROOT / 'iOS/WebPause'

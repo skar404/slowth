@@ -57,10 +57,33 @@ def validate_bundles(app, version, build, expected_identity):
         resources = content / 'Resources' if content != bundle else bundle
         release.require(json.loads((resources / 'BuildIdentity.json').read_text()) == expected_identity,
                         f'Built identity differs: {bundle.name}')
+        validate_privacy_manifest(resources, info, macos=content != bundle)
         binary = (content / 'MacOS' if content != bundle else content) / info['CFBundleExecutable']
         records.append({'bundle_id': info['CFBundleIdentifier'], 'version': version, 'build': build,
                         'executable_sha256': release.sha(binary)})
     return records
+
+
+def validate_privacy_manifest(resources, info, *, macos):
+    point = info.get('NSExtension', {}).get('NSExtensionPointIdentifier')
+    expected = {}
+    # The widget extension reads only the shared App Group suite (Home Screen
+    # widget state). All other executables use the shared defaults suite with
+    # a fallback to their own standard defaults.
+    if point == 'com.apple.widgetkit-extension':
+        expected['NSPrivacyAccessedAPICategoryUserDefaults'] = {'1C8F.1'}
+    else:
+        expected['NSPrivacyAccessedAPICategoryUserDefaults'] = {'CA92.1', '1C8F.1'}
+    if not macos and point in (None, 'com.apple.broadcast-services-upload'):
+        expected['NSPrivacyAccessedAPICategorySystemBootTime'] = {'35F9.1'}
+    path = resources / 'PrivacyInfo.xcprivacy'
+    release.require(path.is_file(), f'Missing privacy manifest: {path}')
+    with path.open('rb') as stream:
+        entries = plistlib.load(stream)['NSPrivacyAccessedAPITypes']
+    declared = {entry['NSPrivacyAccessedAPIType']: set(entry['NSPrivacyAccessedAPITypeReasons'])
+                for entry in entries}
+    release.require(len(entries) == len(declared) and declared == expected,
+                    f'Required-reason API declarations differ: {path}')
 
 
 def build_archive(source, output, platform, version, build, provenance, signed):
@@ -165,7 +188,7 @@ def main(argv=None):
                 'platforms': records,
                 'checks': ['public-snapshot', 'version-consistency', 'pinned-models',
                            'release-resources', 'webextension-tests', 'archive-build',
-                           'embedded-build-identity', 'bundle-localizations'],
+                           'embedded-build-identity', 'bundle-localizations', 'privacy-manifests'],
                 'limitations': 'Provenance of this CI output only. Apple processes App Store downloads; '
                                'this is not a byte-for-byte comparison with an installed app. '
                                'Remote rules can change independently of the app. '

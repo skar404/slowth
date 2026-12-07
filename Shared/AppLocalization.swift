@@ -34,6 +34,16 @@ enum AppLocalization {
         Locale(identifier: language(in: .main, preference: preference))
     }
 
+    static var privacyPolicyURL: URL {
+        let language = language(in: .main, preference: preference)
+        // These published URLs predate the site's language directories.
+        let legacyPages = ["en": "privacy.html", "ar": "privacy-ar-SA.html",
+                           "de": "privacy-de-DE.html", "es-MX": "privacy-es-MX.html",
+                           "fr": "privacy-fr-FR.html", "hi": "privacy-hi.html", "ja": "privacy-ja.html"]
+        let path = legacyPages[language] ?? "\(language)/privacy.html"
+        return URL(string: "https://slowth.app/")!.appendingPathComponent(path)
+    }
+
     static var isRightToLeft: Bool {
         locale.language.characterDirection == .rightToLeft
     }

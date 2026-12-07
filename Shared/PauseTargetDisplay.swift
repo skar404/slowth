@@ -10,6 +10,9 @@ enum PauseTargetDisplay {
         case "facebook": return "Facebook"
         case "x": return "X"
         case "tiktok": return "TikTok"
+        case "threads": return "Threads"
+        case "reddit": return "Reddit"
+        case "linkedin": return "LinkedIn"
         case "snapchat": return "Snapchat"
         default: return target
         }

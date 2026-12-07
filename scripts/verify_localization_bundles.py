@@ -77,6 +77,8 @@ def verify_app(app, catalogs, locales):
                 tables.append('Interface')
             if bundle == app or identifier.endswith('.PauseActivity'):
                 tables.append('PauseActivity')
+            if identifier.endswith('.PauseActivity'):
+                tables.append('HomeWidgets')
             if bundle == app or identifier.endswith(('.ShieldConfig', '.ShieldAction')):
                 tables.append('ShieldNotifications')
         for table in tables:

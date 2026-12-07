@@ -199,7 +199,6 @@
   "sb5ec33176030": "<bdi> Français </bdi>",
   "s43e6207d69e5": "<bdi> Deutsch </bdi>",
   "sf477f666d04b": "Pravila o privatnosti",
-  "sc79b2a73e2ba": "Zadnje ažuriranje: 20. rujna 2026",
   "s7c1078cfad69": "Slowth ne prikuplja vašu povijest pregledavanja niti sadržaj zaslona. Aplikacija App Store nema račun, analitiku, praćenje, SDK za oglašavanje ili pozadinu kojom upravlja razvojni programer. Blokiranje i analiza zaslona izvode se na vašem uređaju.",
   "sd7acf09242b5": "Safari blokiranje",
   "s0f31c55e9782": "Slowth je proširenje Safari s popratnom aplikacijom za iPhone, iPad i Mac. Lokalno čita podržane stranice kako bi sakrio ili preusmjerio sadržaj koji odlučite blokirati. Povijest pregledavanja, sadržaj stranice i opcije blokiranja ne šalju se programeru.",
@@ -249,5 +248,10 @@
   "sb3ef95f1625c": "{service} · Slowth prečac",
   "s2367b2f71336": "Dodajte prečac za otvaranje {service} unutar Slowth.",
   "s75d3fd457277": "Omogućite JavaScript kako bi vaš spremljeni prečac na početnom zaslonu mogao otvoriti Slowth.",
-  "sdc5e218f7566": "Beta"
+  "sdc5e218f7566": "Beta",
+  "s3fc5131562b0": "Zadnje ažuriranje: 5. prosinca 2026.",
+  "s7e1c8ee8b985": "Web aplikacije",
+  "s4f63be612560": "Na iPhoneu i iPadu web-mjesta koja otvorite u aplikaciji Slowth primaju vaše zahtjeve i podatke koje unesete. Slowth na uređaj sprema posljednju stranicu koju može ponovno otvoriti za svako web-mjesto. Da biste je uklonili zajedno s ostalim podacima web-mjesta, odaberite:",
+  "s812c66c10cf5": "Postavke › Web aplikacije › Brisanje podataka za sve web stranice",
+  "sc609c3768d6d": "Ovo vas odjavljuje sa svih web stranica u Slowth i briše njihove kolačiće, predmemoriju i privremena preuzimanja. Postavke blokiranja, podaci Safari i datoteke spremljene u Datoteke ostaju nepromijenjene."
 }

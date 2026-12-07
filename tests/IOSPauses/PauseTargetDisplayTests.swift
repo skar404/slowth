@@ -4,7 +4,8 @@ import Foundation
 struct PauseTargetDisplayTests {
     static func main() {
         let expected = ["youtube": "YouTube", "instagram": "Instagram", "facebook": "Facebook",
-                        "x": "X", "tiktok": "TikTok", "snapchat": "Snapchat"]
+                        "x": "X", "tiktok": "TikTok", "snapchat": "Snapchat",
+                        "threads": "Threads", "reddit": "Reddit", "linkedin": "LinkedIn"]
         for (target, name) in expected {
             precondition(PauseTargetDisplay.name(for: target) == name)
         }

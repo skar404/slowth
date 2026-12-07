@@ -46,6 +46,16 @@ extension WebAppService {
         }
     }
 
+    static func blockingSettingsService(for url: URL, extensionBaseURL: URL?) -> WebAppService? {
+        if url.scheme == "https" || url.scheme == "http" { return containing(url) }
+        guard let base = extensionBaseURL, url.scheme == base.scheme, url.host == base.host,
+              url.user == nil, url.password == nil, url.port == base.port,
+              let parts = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              parts.percentEncodedPath == "/blocked.html",
+              let target = parts.queryItems?.first(where: { $0.name == "host" })?.value else { return nil }
+        return WebAppService(rawValue: target)
+    }
+
     /// Restore only ordinary same-service GET destinations. Never retain credentials,
     /// OAuth query parameters, fragments, login paths, POST bodies or temporary windows.
     func restorableURL(_ url: URL, method: String = "GET") -> URL? {

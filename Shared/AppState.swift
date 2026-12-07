@@ -911,13 +911,13 @@ final class AppState: ObservableObject {
     }
 
     func openSafariExtensionSettings() {
-        if #available(iOS 18.3, *),
-           let url = URL(string: UIApplication.openDefaultApplicationsSettingsURLString) {
-            UIApplication.shared.open(url)
-            return
-        }
-        if let url = URL(string: UIApplication.openSettingsURLString) {
-            UIApplication.shared.open(url)
+        if #available(iOS 26.2, *), let hostID = Bundle.main.bundleIdentifier {
+            SFSafariSettings.openExtensionsSettings(forIdentifiers: [hostID + ".Extension"]) { error in
+                // The completion queue is unspecified; UIKit must be called on main.
+                if error != nil { Task { @MainActor in self.openSystemSettings() } }
+            }
+        } else {
+            openSystemSettings()
         }
     }
     #elseif os(macOS)

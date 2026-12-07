@@ -199,7 +199,6 @@
   "sb5ec33176030": "<bdi> Tiếng Pháp </bdi>",
   "s43e6207d69e5": "<bdi> Tiếng Đức </bdi>",
   "sf477f666d04b": "Chính sách quyền riêng tư",
-  "sc79b2a73e2ba": "Cập nhật lần cuối: ngày 20 tháng 9 năm 2026",
   "s7c1078cfad69": "Slowth không thu thập lịch sử duyệt web hoặc nội dung màn hình của bạn. Ứng dụng App Store không có tài khoản, phân tích, theo dõi, SDK quảng cáo hoặc chương trình phụ trợ do nhà phát triển vận hành. Chặn và phân tích màn hình chạy trên thiết bị của bạn.",
   "sd7acf09242b5": "Chặn Safari",
   "s0f31c55e9782": "Slowth là tiện ích mở rộng Safari có ứng dụng đồng hành cho iPhone, iPad và Mac. Nó đọc cục bộ các trang được hỗ trợ để ẩn hoặc chuyển hướng nội dung bạn chọn chặn. Lịch sử duyệt web, nội dung trang và các lựa chọn chặn không được gửi tới nhà phát triển.",
@@ -249,5 +248,10 @@
   "sb3ef95f1625c": "{service} · Phím tắt Slowth",
   "s2367b2f71336": "Thêm phím tắt để mở {service} bên trong Slowth.",
   "s75d3fd457277": "Bật JavaScript để lối tắt Màn hình chính đã lưu của bạn có thể mở Slowth.",
-  "sdc5e218f7566": "bản thử nghiệm"
+  "sdc5e218f7566": "bản thử nghiệm",
+  "s3fc5131562b0": "Cập nhật lần cuối: ngày 5 tháng 12, 2026",
+  "s7e1c8ee8b985": "Ứng dụng web",
+  "s4f63be612560": "Trên iPhone và iPad, các trang web bạn mở trong Slowth nhận được yêu cầu và thông tin bạn nhập. Với mỗi trang web, Slowth lưu trên thiết bị địa chỉ của trang cuối cùng có thể mở lại. Để xóa địa chỉ đó cùng các dữ liệu trang web khác, hãy chọn:",
+  "s812c66c10cf5": "Cài đặt › Ứng dụng web › Xóa dữ liệu cho tất cả các trang web",
+  "sc609c3768d6d": "Thao tác này sẽ đăng xuất bạn khỏi tất cả các trang web trong Slowth và xóa cookie, bộ nhớ đệm cũng như các nội dung tải xuống tạm thời của chúng. Cài đặt chặn, dữ liệu Safari và các tệp được lưu vào Tệp không thay đổi."
 }

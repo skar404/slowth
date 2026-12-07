@@ -199,7 +199,6 @@
   "sb5ec33176030": "<bdi>Français</bdi>",
   "s43e6207d69e5": "<bdi>Deutsch</bdi>",
   "sf477f666d04b": "Privacy Policy",
-  "sc79b2a73e2ba": "Last updated: 20 September 2026",
   "s7c1078cfad69": "Slowth does not collect your browsing history or screen content. The App Store app has no account, analytics, tracking, advertising SDK, or developer-operated backend. Blocking and screen analysis run on your device.",
   "sd7acf09242b5": "Safari blocking",
   "s0f31c55e9782": "Slowth is a Safari extension with a companion app for iPhone, iPad, and Mac. It reads supported pages locally to hide or redirect the content you choose to block. Browsing history, page content, and blocking choices are not sent to the developer.",
@@ -249,5 +248,10 @@
   "sb3ef95f1625c": "{service} · Slowth shortcut",
   "s2367b2f71336": "Add a shortcut to open {service} inside Slowth.",
   "s75d3fd457277": "Enable JavaScript so your saved Home Screen shortcut can open Slowth.",
-  "sdc5e218f7566": "Beta"
+  "sdc5e218f7566": "Beta",
+  "s3fc5131562b0": "Last updated: December 5, 2026",
+  "s7e1c8ee8b985": "Web apps",
+  "s4f63be612560": "On iPhone and iPad, websites you open in Slowth receive your requests and the information you enter. Slowth saves the last page it can reopen for each site on your device. To remove it and other website data, use:",
+  "s812c66c10cf5": "Settings › Web apps › Clear all website data",
+  "sc609c3768d6d": "This signs you out of all websites in Slowth and deletes their cookies, cache and temporary downloads. Blocking settings, Safari data and files saved to Files stay unchanged."
 }

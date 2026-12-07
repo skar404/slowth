@@ -799,10 +799,6 @@
     "source": "Privacy Policy",
     "format": "html"
   },
-  "sc79b2a73e2ba": {
-    "source": "Last updated: 20 September 2026",
-    "format": "html"
-  },
   "s7c1078cfad69": {
     "source": "Slowth does not collect your browsing history or screen content. The App Store app has no account, analytics, tracking, advertising SDK, or developer-operated backend. Blocking and screen analysis run on your device.",
     "format": "html"
@@ -1002,5 +998,25 @@
   "sdc5e218f7566": {
     "source": "Beta",
     "format": "text"
+  },
+  "s3fc5131562b0": {
+    "source": "Last updated: 5 December 2026",
+    "format": "html"
+  },
+  "s7e1c8ee8b985": {
+    "source": "Web apps",
+    "format": "html"
+  },
+  "s4f63be612560": {
+    "source": "On iPhone and iPad, websites you open in Slowth receive your requests and the information you enter. Slowth saves the last page it can reopen for each site on your device. To remove it and other website data, use:",
+    "format": "html"
+  },
+  "s812c66c10cf5": {
+    "source": "Settings › Web apps › Clear all website data",
+    "format": "html"
+  },
+  "sc609c3768d6d": {
+    "source": "This signs you out of all websites in Slowth and deletes their cookies, cache and temporary downloads. Blocking settings, Safari data and files saved to Files stay unchanged.",
+    "format": "html"
   }
 }

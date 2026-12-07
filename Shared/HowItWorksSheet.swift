@@ -16,6 +16,9 @@ struct HowItWorksSheet: View {
                             Text(AppLocalization.string("Choose what you want to block."))
                                 .foregroundStyle(.secondary)
                         }
+                        Link(destination: AppLocalization.privacyPolicyURL) {
+                            Label(AppLocalization.string("Privacy Policy"), systemImage: "hand.raised")
+                        }
 
                         #if os(iOS)
                         inAppCard.id("apps")

@@ -199,7 +199,6 @@
   "sb5ec33176030": "<bdi> Anglais </bdi>",
   "s43e6207d69e5": "<bdi> Allemand </bdi>",
   "sf477f666d04b": "Politique de confidentialité",
-  "sc79b2a73e2ba": "Dernière mise à jour : 20 septembre 2026",
   "s7c1078cfad69": "Slowth ne recueille pas votre historique de navigation ni le contenu de votre écran. L'application App Store n'a pas de compte, d'analyse, de suivi, de SDK publicitaire ou de backend exploité par le développeur. Le blocage et l'analyse d'écran s'exécutent sur votre appareil.",
   "sd7acf09242b5": "Blocage Safari",
   "s0f31c55e9782": "Slowth est une extension Safari avec une application complémentaire pour iPhone, iPad et Mac. Il lit les pages prises en charge localement pour masquer ou rediriger le contenu que vous choisissez de bloquer. L'historique de navigation, le contenu des pages et les choix de blocage ne sont pas envoyés au développeur.",
@@ -249,5 +248,10 @@
   "sb3ef95f1625c": "{service} · Raccourci Slowth",
   "s2367b2f71336": "Ajoutez un raccourci pour ouvrir {service} dans Slowth.",
   "s75d3fd457277": "Activez JavaScript pour que votre raccourci enregistré sur l'écran d'accueil puisse ouvrir Slowth.",
-  "sdc5e218f7566": "Bêta"
+  "sdc5e218f7566": "Bêta",
+  "s3fc5131562b0": "Dernière mise à jour : 5 décembre 2026",
+  "s7e1c8ee8b985": "Apps web",
+  "s4f63be612560": "Sur iPhone et iPad, les sites ouverts dans Slowth reçoivent vos requêtes et les informations que vous saisissez. Pour chaque site, Slowth enregistre sur votre appareil la dernière page qu’il peut rouvrir. Pour l’effacer avec les autres données des sites, choisissez :",
+  "s812c66c10cf5": "Réglages › Apps web › Effacer les données de tous les sites Web",
+  "sc609c3768d6d": "Cela vous déconnecte de tous les sites Web de Slowth et supprime leurs cookies, leur cache et leurs téléchargements temporaires. Les paramètres de blocage, les données Safari et les fichiers enregistrés dans Fichiers restent inchangés."
 }

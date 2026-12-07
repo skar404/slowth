@@ -11,10 +11,19 @@ struct WebAppsTests {
     static func main() throws {
         defer { AppGroup.defaults.removePersistentDomain(forName: AppGroup.identifier) }
         precondition(Set(WebAppService.allCases.map(\.id)) == Set(SharedState.supportedSites))
+        let extensionBase = URL(string: "webkit-extension://slowth-meta/")!
         for service in WebAppService.allCases {
-            precondition(WebAppService(shortcut: URL(string: "slowth://web/" + service.id)!) == service)
+            let blocked = extensionBase.appendingPathComponent("blocked.html").appending(queryItems: [URLQueryItem(name: "host", value: service.id)])
+            precondition(WebAppService.blockingSettingsService(for: blocked, extensionBaseURL: extensionBase) == service)
+            precondition(WebAppService.blockingSettingsService(for: service.url, extensionBaseURL: extensionBase) == service)
+            precondition(service.deepLink.absoluteString == "slowth://web/" + service.id)
+            precondition(WebAppService(shortcut: service.deepLink) == service)
             precondition(service.url.scheme == "https")
             precondition(service.shortcutURL.host == "slowth.app")
+        }
+        for address in ["https://example.com/blocked.html?host=tiktok", "webkit-extension://other/blocked.html?host=tiktok",
+                        "webkit-extension://slowth-meta/app.html?host=tiktok", "webkit-extension://slowth-meta/blocked.html?host=unknown"] {
+            precondition(WebAppService.blockingSettingsService(for: URL(string: address)!, extensionBaseURL: extensionBase) == nil)
         }
         for value in ["https://web/instagram", "slowth://labeler/instagram", "slowth://web/unknown",
                       "slowth://web/instagram?url=https://evil.test", "slowth://web/instagram#x",
@@ -81,6 +90,17 @@ struct WebAppsTests {
         precondition(request(["action": "setToggle", "site": "youtube", "feature": "hideHomeFeed", "enabled": false])["reason"] as? String == "strict")
         precondition(SharedStore.snapshot().toggles["youtube"]?.hideHomeFeed == true)
 
+        let widgetRouter = WebAppsRouter()
+        widgetRouter.open(.instagram)
+        widgetRouter.open(.reddit)
+        widgetRouter.requestBroadcast()
+        widgetRouter.didDismiss()
+        precondition(widgetRouter.service == nil && widgetRouter.pending == nil)
+        precondition(widgetRouter.takeBroadcastRequest() && !widgetRouter.takeBroadcastRequest())
+        widgetRouter.requestBroadcast()
+        widgetRouter.open(.threads)
+        precondition(!widgetRouter.broadcastRequested && widgetRouter.service == .threads)
+
         let router = WebAppsRouter()
         router.setPresentationReady(false)
         router.open(.youtube)
@@ -127,6 +147,23 @@ struct WebAppsTests {
         precondition(!handoff.isDismissing && handoff.pending == nil && handoff.websiteURL == nil)
         handoff.setPresentationReady(true)
         precondition(handoff.service == nil, "A superseded website must not reopen after the popup")
+        let background = WebAppsRouter()
+        background.open(.youtube)
+        background.markBackground(.youtube) // Still on screen: the check raced a reopen.
+        precondition(background.backgroundServices.isEmpty)
+        background.service = nil
+        background.didDismiss()
+        background.markBackground(.youtube)
+        background.markBackground(.instagram)
+        precondition(background.backgroundServices == [.youtube, .instagram])
+        background.open(.x) // Opening another service keeps the others running.
+        precondition(background.backgroundServices == [.youtube, .instagram])
+        background.service = nil
+        background.didDismiss()
+        background.open(.youtube) // Reopening a running service clears its badge.
+        precondition(background.backgroundServices == [.instagram])
+        background.clearBackground(.instagram)
+        precondition(background.backgroundServices.isEmpty)
         print("Web app routes, modal routing and shared native messaging: passed")
     }
 }

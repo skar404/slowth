@@ -199,7 +199,6 @@
   "sb5ec33176030": "<bdi> Fransızca </bdi>",
   "s43e6207d69e5": "<bdi> Alman </bdi>",
   "sf477f666d04b": "Gizlilik Politikası",
-  "sc79b2a73e2ba": "Son güncelleme: 20 Eylül 2026",
   "s7c1078cfad69": "Slowth tarama geçmişinizi veya ekran içeriğinizi toplamaz. App Store uygulamasının hesabı, analizi, takibi, reklam SDK'sı veya geliştirici tarafından işletilen bir arka ucu yoktur. Cihazınızda engelleme ve ekran analizi çalışır.",
   "sd7acf09242b5": "Safari engelleme",
   "s0f31c55e9782": "Slowth, iPhone, iPad ve Mac için tamamlayıcı bir uygulamaya sahip bir Safari uzantısıdır. Engellemeyi seçtiğiniz içeriği gizlemek veya yönlendirmek için desteklenen sayfaları yerel olarak okur. Göz atma geçmişi, sayfa içeriği ve engelleme seçenekleri geliştiriciye gönderilmez.",
@@ -249,5 +248,10 @@
   "sb3ef95f1625c": "{service} · Slowth kısayolu",
   "s2367b2f71336": "Slowth içinde {service}'yu açmak için bir kısayol ekleyin.",
   "s75d3fd457277": "Kaydedilen Ana Ekran kısayolunuzun Slowth'yu açabilmesi için JavaScript'i etkinleştirin.",
-  "sdc5e218f7566": "Beta"
+  "sdc5e218f7566": "Beta",
+  "s3fc5131562b0": "Son güncelleme: 5 Aralık 2026",
+  "s7e1c8ee8b985": "Web uygulamaları",
+  "s4f63be612560": "iPhone ve iPad’de Slowth ile açtığınız siteler, isteklerinizi ve girdiğiniz bilgileri alır. Slowth her site için yeniden açabildiği son sayfanın adresini aygıtınızda saklar. Bu adresi ve diğer site verilerini silmek için şunu seçin:",
+  "s812c66c10cf5": "Ayarlar › Web uygulamaları › Tüm web sitelerinin verilerini temizle",
+  "sc609c3768d6d": "Bu, Slowth içindeki tüm web sitelerindeki oturumunuzu kapatır ve çerezleri, önbellekleri ve geçici indirmeleri siler. Engelleme ayarları, Safari verileri ve Dosyalar'a kaydedilen dosyalar değişmeden kalır."
 }

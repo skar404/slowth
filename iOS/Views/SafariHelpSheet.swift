@@ -32,21 +32,23 @@ struct SafariHelpSheet: View {
 
                     VStack(alignment: .leading, spacing: 14) {
                         Text(AppLocalization.string("Enable Slowth in Safari, then choose what to hide or block for each website."))
-                        StepRow(number: 1, title: String(localized: "Open Settings"),
-                                detail: String(localized: "Tap the button below — it opens iOS Settings."))
-                        StepRow(number: 2, title: String(localized: "Go to Apps → Safari → Extensions"),
-                                detail: String(localized: "Scroll the apps list, tap Safari, then Extensions."))
-                        StepRow(number: 3, title: String(localized: "Turn on Slowth"),
-                                detail: String(localized: "Toggle Slowth on. iOS may ask for permissions."))
-                        StepRow(number: 4, title: String(localized: "Allow on every website"),
-                                detail: String(localized: "Tap Slowth → Permissions → All Websites → Allow. Without this, the extension can't hide Shorts."))
+                        StepRow(number: 1, title: String(localized: "Turn on Slowth"),
+                                detail: String(localized: "In iOS Settings, open Apps → Safari → Extensions → Slowth and enable the extension. On older iOS versions, Safari is directly in Settings."))
+                        StepRow(number: 2, title: String(localized: "Allow website access when Safari asks."),
+                                detail: String(localized: "Allow access to the supported websites you want Slowth to filter. Use All Websites → Allow if you want to cover all supported sites."))
                     }
 
                     Button {
                         openSettings()
                     } label: {
-                        Text(String(localized: "Open Settings"))
-                            .frame(maxWidth: .infinity)
+                        Group {
+                            if #available(iOS 26.2, *) {
+                                Text(String(localized: "Safari extension settings"))
+                            } else {
+                                Text(String(localized: "Open Settings"))
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)

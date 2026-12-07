@@ -199,7 +199,6 @@
   "sb5ec33176030": "<bdi> Francês </bdi>",
   "s43e6207d69e5": "<bdi> Alemão </bdi>",
   "sf477f666d04b": "Política de Privacidade",
-  "sc79b2a73e2ba": "Última atualização: 20 de setembro de 2026",
   "s7c1078cfad69": "Slowth não coleta seu histórico de navegação ou conteúdo da tela. O aplicativo App Store não possui conta, análise, rastreamento, SDK de publicidade ou back-end operado pelo desenvolvedor. O bloqueio e a análise de tela são executados no seu dispositivo.",
   "sd7acf09242b5": "Bloqueio Safari",
   "s0f31c55e9782": "Slowth é uma extensão Safari com um aplicativo complementar para iPhone, iPad e Mac. Ele lê as páginas suportadas localmente para ocultar ou redirecionar o conteúdo que você deseja bloquear. O histórico de navegação, o conteúdo da página e as opções de bloqueio não são enviados ao desenvolvedor.",
@@ -249,5 +248,10 @@
   "sb3ef95f1625c": "{service} · Atalho do Slowth",
   "s2367b2f71336": "Adicione um atalho para abrir {service} dentro do Slowth.",
   "s75d3fd457277": "Ative o JavaScript para que o atalho salvo na Tela de Início possa abrir o Slowth.",
-  "sdc5e218f7566": "Beta"
+  "sdc5e218f7566": "Beta",
+  "s3fc5131562b0": "Última atualização: 5 de dezembro de 2026",
+  "s7e1c8ee8b985": "Aplicativos da Web",
+  "s4f63be612560": "No iPhone e no iPad, os sites que você abre no Slowth recebem suas solicitações e as informações que você insere. Para cada site, o Slowth salva no dispositivo a última página que pode reabrir. Para removê-la junto com os demais dados dos sites, selecione:",
+  "s812c66c10cf5": "Configurações › Aplicativos da Web › Limpar dados de todos os sites",
+  "sc609c3768d6d": "Isso desconecta você de todos os sites em Slowth e exclui seus cookies, cache e downloads temporários. As configurações de bloqueio, os dados de Safari e os arquivos salvos em Arquivos permanecem inalterados."
 }

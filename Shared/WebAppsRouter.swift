@@ -11,7 +11,36 @@ final class WebAppsRouter: ObservableObject {
     private var shortcutInstructionsPresented = false
     @Published private(set) var isDismissing = false
 
+    @Published private(set) var broadcastRequested = false
+    /// Services whose browser keeps its pages alive off screen because media
+    /// was playing (inline audio, Picture in Picture or full screen) when the
+    /// cover was dismissed. The launcher marks them as running.
+    @Published private(set) var backgroundServices: Set<WebAppService> = []
+
+    func markBackground(_ service: WebAppService) {
+        // The user may have reopened it while the media check was running.
+        guard self.service != service, pending != service else { return }
+        backgroundServices.insert(service)
+    }
+
+    func clearBackground(_ service: WebAppService) {
+        backgroundServices.remove(service)
+    }
+
+    func requestBroadcast() {
+        dismissForNativePrompt()
+        broadcastRequested = true
+    }
+
+    func takeBroadcastRequest() -> Bool {
+        guard broadcastRequested else { return false }
+        broadcastRequested = false
+        return true
+    }
+
     func open(_ next: WebAppService) {
+        broadcastRequested = false
+        backgroundServices.remove(next)
         if isDismissing || !presentationReady || shortcutInstructionsPresented { pending = next; return }
         guard service != next else { return }
         if service != nil {

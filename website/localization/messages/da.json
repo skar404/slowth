@@ -199,7 +199,6 @@
   "sb5ec33176030": "<bdi> Français </bdi>",
   "s43e6207d69e5": "<bdi> Deutsch </bdi>",
   "sf477f666d04b": "Privatlivspolitik",
-  "sc79b2a73e2ba": "Sidst opdateret: 20. september 2026",
   "s7c1078cfad69": "Slowth indsamler ikke din browserhistorik eller skærmindhold. App Store-appen har ingen konto-, analyse-, sporings-, annoncerings-SDK eller udviklerdrevet backend. Blokering og skærmanalyse kører på din enhed.",
   "sd7acf09242b5": "Safari blokering",
   "s0f31c55e9782": "Slowth er en Safari-udvidelse med en ledsagende app til iPhone, iPad og Mac. Den læser understøttede sider lokalt for at skjule eller omdirigere det indhold, du vælger at blokere. Browserhistorik, sideindhold og blokeringsvalg sendes ikke til udvikleren.",
@@ -249,5 +248,10 @@
   "sb3ef95f1625c": "{service} · Slowth genvej",
   "s2367b2f71336": "Tilføj en genvej for at åbne {service} inde i Slowth.",
   "s75d3fd457277": "Aktiver JavaScript, så din gemte genvej til startskærmen kan åbne Slowth.",
-  "sdc5e218f7566": "Beta"
+  "sdc5e218f7566": "Beta",
+  "s3fc5131562b0": "Sidst opdateret: 5. december 2026",
+  "s7e1c8ee8b985": "Webapps",
+  "s4f63be612560": "På iPhone og iPad modtager de websteder, du åbner i Slowth, dine anmodninger og de oplysninger, du indtaster. For hvert websted gemmer Slowth den seneste side, der kan genåbnes, på din enhed. Du kan slette den og øvrige webstedsdata her:",
+  "s812c66c10cf5": "Indstillinger › Webapps › Klare data for alle websteder",
+  "sc609c3768d6d": "Dette logger dig ud af alle websteder i Slowth og sletter deres cookies, cache og midlertidige downloads. Blokeringsindstillinger, Safari-data og filer gemt i Filer forbliver uændrede."
 }

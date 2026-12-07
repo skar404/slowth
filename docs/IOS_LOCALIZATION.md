@@ -42,6 +42,7 @@ The supported set is the 46 BCP 47 identifiers already in
 | Localizable | 216 | Host and all embedded extensions |
 | Interface | 110 | iOS host and Shield Configuration extension |
 | PauseActivity | 14 | iOS host and Live Activity extension |
+| HomeWidgets | 22 | Live Activity/widget extension (Home Screen widgets) |
 
 The original eight Live Activity strings are supplemented by the intent title,
 four parameter labels and a user-facing action error. These use an explicit

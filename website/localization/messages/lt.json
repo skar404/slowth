@@ -199,7 +199,6 @@
   "sb5ec33176030": "<bdi> Français </bdi>",
   "s43e6207d69e5": "<bdi> Deutsch </bdi>",
   "sf477f666d04b": "Privatumo politika",
-  "sc79b2a73e2ba": "Paskutinį kartą atnaujinta: 2026 m. rugsėjo 20 d",
   "s7c1078cfad69": "Slowth nerenka jūsų naršymo istorijos ar ekrano turinio. Programėlėje App Store nėra paskyros, analizės, stebėjimo, reklamavimo SDK ar kūrėjo valdomos užpakalinės programos. Jūsų įrenginyje veikia blokavimas ir ekrano analizė.",
   "sd7acf09242b5": "Safari blokavimas",
   "s0f31c55e9782": "Slowth yra Safari plėtinys su papildoma programa, skirta iPhone, iPad ir Mac. Jis skaito palaikomus puslapius vietoje, kad paslėptų arba peradresuotų turinį, kurį pasirinkote blokuoti. Naršymo istorija, puslapio turinys ir blokavimo parinktys kūrėjui nesiunčiami.",
@@ -249,5 +248,10 @@
   "sb3ef95f1625c": "{service} · Slowth spartusis klavišas",
   "s2367b2f71336": "Pridėkite nuorodą, kad atidarytumėte {service} viduje Slowth.",
   "s75d3fd457277": "Įgalinkite „JavaScript“, kad išsaugotas pagrindinio ekrano spartusis klavišas galėtų atidaryti Slowth.",
-  "sdc5e218f7566": "Beta"
+  "sdc5e218f7566": "Beta",
+  "s3fc5131562b0": "Paskutinį kartą atnaujinta: 2026 m. gruodžio 5 d.",
+  "s7e1c8ee8b985": "Žiniatinklio programos",
+  "s4f63be612560": "„iPhone“ ir „iPad“ įrenginiuose per „Slowth“ atvertos svetainės gauna jūsų užklausas ir įvestą informaciją. Kiekvienai svetainei „Slowth“ įrenginyje įrašo paskutinio puslapio, kurį gali vėl atverti, adresą. Norėdami jį ir kitus svetainių duomenis pašalinti, pasirinkite:",
+  "s812c66c10cf5": "Nustatymai › Žiniatinklio programos › Išvalyti visų svetainių duomenis",
+  "sc609c3768d6d": "Tai atjungs jus nuo visų Slowth svetainių ir ištrins jų slapukus, talpyklą ir laikinus atsisiuntimus. Blokavimo nustatymai, Safari duomenys ir failai, išsaugoti Failuose, lieka nepakitę."
 }

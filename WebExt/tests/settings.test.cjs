@@ -180,6 +180,9 @@ test('background navigation enforces only the selected features', async () => {
     tabs: { update(id, change) { updates.push(change.url); } }
   } });
   vm.runInContext(read('background.js'), context);
+  state = { toggles: { youtube: { shorts: true } }, rules: ns.DEFAULT_RULES };
+  await onNavigate({ frameId: 0, tabId: 1, url: 'https://m.youtube.com/shorts/abc_123?si=x%26y&v=wrong&t=18#t=20s' });
+  assert.equal(updates.at(-1), 'https://m.youtube.com/watch?v=abc_123&si=x%26y&t=18#t=20s');
   state = { toggles: { instagram: { shorts: false, feed: false, all: false, stories: true } }, rules: ns.DEFAULT_RULES };
   await onNavigate({ frameId: 0, tabId: 1, url: 'https://www.instagram.com/stories/person/123/?next=1' });
   assert.equal(updates.at(-1), 'https://www.instagram.com/');

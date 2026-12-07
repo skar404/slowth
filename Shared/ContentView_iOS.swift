@@ -77,8 +77,8 @@ struct ContentView: View {
     @AppStorage("iosWelcomeV1Handled") private var welcomeHandled = false
     @AppStorage("shieldNotificationOfferHandled") private var notificationOfferHandled = false
     @State private var restToShow: IOSDetectionRest?
-    @State private var restScrollTarget: String?
-    @State private var restScrollRequest = UUID()
+    @State private var appsScrollTarget: String?
+    @State private var appsScrollRequest = UUID()
     @State private var pendingRests: [IOSDetectionRest] = []
     @State private var restPresentation = IOSRestPresentation()
     #if DEBUG && targetEnvironment(simulator)
@@ -375,10 +375,12 @@ struct ContentView: View {
         .onChange(of: showStrictModeConfirmation) { showing in
             if !showing { presentRealtimeRecordingPromptIfRequested() }
         }
+        .onChange(of: webAppsRouter.broadcastRequested) { _ in openBroadcastIfRequested() }
         .onChange(of: familyControlsAuthorization.authorizationStatus) { _ in
             state.refreshProtectionAuthorization()
         }
         .onAppear {
+            openBroadcastIfRequested()
             webAppsRouter.setPresentationReady(presentationIsIdle)
             dismissPromptsForWebApp()
             presentRealtimeRecordingPromptIfRequested()
@@ -726,6 +728,10 @@ struct ContentView: View {
                         Button { webHelp = .safariExtension } label: {
                             Label(String(localized: "Enable in Safari"), systemImage: "safari")
                         }
+                        PausePanel(safari: true, embedded: true, compact: true, sharedBackground: true)
+                            .listRowInsets(EdgeInsets())
+                    } header: {
+                        Text(verbatim: "Safari")
                     }
                     if #unavailable(iOS 18.4) {
                         SafariSiteSettingsSections(state: state, expandedService: $expandedSafariService)
@@ -751,11 +757,11 @@ struct ContentView: View {
             .serviceFormSpacing(compact: !((isPad || isDuo) && section == 2))
             .environment(\.defaultMinListRowHeight, 48)
             .accessibilityIdentifier(section == 0 ? "mainSettingsForm" : "appSettingsForm")
-            .onChange(of: restScrollRequest) { _ in
-                if section == 0, let target = restScrollTarget { proxy.scrollTo(target, anchor: .center) }
+            .onChange(of: appsScrollRequest) { _ in
+                if section == 0, let target = appsScrollTarget { proxy.scrollTo(target, anchor: .center) }
             }
             .onAppear {
-                if section == 0, let target = restScrollTarget { proxy.scrollTo(target, anchor: .center) }
+                if section == 0, let target = appsScrollTarget { proxy.scrollTo(target, anchor: .center) }
             }
             #if DEBUG && targetEnvironment(simulator)
             .task {
@@ -917,26 +923,7 @@ struct ContentView: View {
         }) {
             state.reload()
             selectedSection = 0
-            pendingWelcomeSafari = false
-            // Preserve the pending target independently of the currently visible sheet.
-            let hasSheet = restToShow != nil || showWelcome || showRealtimeRecordingPrompt ||
-                showPauseOnlyPrompt || webAppSettingsService != nil || webHelp != nil || showAbout || showAppsPrivacy || showContribution ||
-                showSupportSheet || showRealtimeBlockingBeta || showGroupedPicker || showYouTubePicker
-            if hasSheet { shieldPrompt.beginDismissal() }
-            restToShow = nil
-            closeWelcome()
-            showRealtimeRecordingPrompt = false
-            showPauseOnlyPrompt = false
-            webAppSettingsService = nil
-            webHelp = nil
-            showAbout = false
-            showAppsPrivacy = false
-            showContribution = false
-            showSupportSheet = false
-            showRealtimeBlockingBeta = false
-            showGroupedPicker = false
-            showYouTubePicker = false
-            showStrictModeConfirmation = false
+            dismissSheetsForIncomingRoute()
             webAppsRouter.dismissForNativePrompt()
         }
         guard active, webAppsRouter.service == nil, webAppsRouter.pending == nil,
@@ -955,8 +942,42 @@ struct ContentView: View {
         }
     }
 
+    private func openBroadcastIfRequested() {
+        guard webAppsRouter.takeBroadcastRequest() else { return }
+        state.reload()
+        selectedSection = 0
+        selectedDuoSection = 0
+        dismissSheetsForIncomingRoute()
+        state.lastError = nil
+        appsScrollTarget = "broadcast"
+        appsScrollRequest = UUID()
+        BroadcastAutoLaunch.request()
+    }
+
+    private func dismissSheetsForIncomingRoute() {
+        pendingWelcomeSafari = false
+        let hasSheet = restToShow != nil || showWelcome || showRealtimeRecordingPrompt ||
+            showPauseOnlyPrompt || webAppSettingsService != nil || webHelp != nil || showAbout || showAppsPrivacy || showContribution ||
+            showSupportSheet || showRealtimeBlockingBeta || showGroupedPicker || showYouTubePicker
+        if hasSheet { shieldPrompt.beginDismissal() }
+        restToShow = nil
+        closeWelcome()
+        showRealtimeRecordingPrompt = false
+        showPauseOnlyPrompt = false
+        webAppSettingsService = nil
+        webHelp = nil
+        showAbout = false
+        showAppsPrivacy = false
+        showContribution = false
+        showSupportSheet = false
+        showRealtimeBlockingBeta = false
+        showGroupedPicker = false
+        showYouTubePicker = false
+        showStrictModeConfirmation = false
+    }
+
     private func considerAutomaticWelcome() {
-        guard webAppsRouter.service == nil, webAppsRouter.pending == nil, selectedSection != 1, !welcomeHandled, !ScreenshotPresentation.activeProtection else { return }
+        guard appsScrollTarget != "broadcast", webAppsRouter.service == nil, webAppsRouter.pending == nil, selectedSection != 1, !welcomeHandled, !ScreenshotPresentation.activeProtection else { return }
         if IOSWelcomeEligibility.isConfigured() {
             welcomeHandled = true
         } else if !pendingRecordingPrompt && !showRealtimeRecordingPrompt && presentationIsIdle {
@@ -1023,8 +1044,8 @@ struct ContentView: View {
             restToShow = rest
             if rest.requestedOrder != nil { selectedSection = 0 }
             expandedService = nil
-            restScrollTarget = "apps." + rest.target
-            restScrollRequest = UUID()
+            appsScrollTarget = "apps." + rest.target
+            appsScrollRequest = UUID()
         }
     }
 
@@ -1088,6 +1109,7 @@ struct ContentView: View {
                 .accessibilityIdentifier("welcome.setup")
             }
             .padding(.vertical, 12)
+            .id("broadcast")
         }
     }
 
@@ -1172,6 +1194,7 @@ struct ContentView: View {
                         detectionRestSeconds: state.groupSelectionRestSeconds
                     )
                 }
+                .id("broadcast")
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
@@ -1181,6 +1204,7 @@ struct ContentView: View {
             groupedSelection = GroupedApps.pickerSelection
             showGroupedPicker = true
         }
+        .id(configured || state.snapshot.broadcastActive ? "selectedApps" : "broadcast")
     }
 
     private func decodedSelection(_ data: Data?) -> FamilyActivitySelection {

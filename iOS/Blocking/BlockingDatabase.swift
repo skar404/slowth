@@ -61,6 +61,7 @@ final class IOSPauseDatabase {
     // Installed once by the iOS host before creating its views. Extensions do
     // not use UIApplication and retain their existing execution lifetime.
     static var beginHostAccess: (() throws -> IOSPauseDatabaseAccess)?
+    static let savedLeavesDidChange = Notification.Name("IOSPauseDatabase.savedLeavesDidChange")
     let url: URL
     init(url: URL) { self.url = url }
 
@@ -97,6 +98,7 @@ final class IOSPauseDatabase {
             if let old { ledger = try JSONDecoder().decode(IOSPauseLedger.self, from: old) }
             guard ledger.version == 1 else { throw IOSPauseError.storage }
             try access.check()
+            let previousLeaves = ledger.savedLeaves
             let result = try edit(&ledger)
             try access.check()
             let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
@@ -111,6 +113,9 @@ final class IOSPauseDatabase {
                 guard bound == SQLITE_OK, sqlite3_step(insert) == SQLITE_DONE else { throw IOSPauseError.storage }
             }
             try execute("COMMIT")
+            if ledger.savedLeaves != previousLeaves {
+                NotificationCenter.default.post(name: Self.savedLeavesDidChange, object: nil)
+            }
             return result
         } catch {
             // Cancellation must not prevent cleanup. Closing also rolls back.

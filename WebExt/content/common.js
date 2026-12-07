@@ -59,7 +59,7 @@
           blockEntireSite(site);
           return true;
         }
-        const next = target.replace(r.re, r.to);
+        const next = ns.redirectPath(site, location, r.re, r.to);
         if (next !== target) {
           location.replace(location.origin + next);
           return true;

@@ -199,7 +199,6 @@
   "sb5ec33176030": "<bdi> Français </bdi>",
   "s43e6207d69e5": "<bdi> Deutsch </bdi>",
   "sf477f666d04b": "takardar kebantawa",
-  "sc79b2a73e2ba": "Ƙarshe na ƙarshe: 20 Satumba 2026",
   "s7c1078cfad69": "Slowth baya tattara tarihin bincikenku ko abun cikin allo. Ka'idar App Store ba ta da asusu, nazari, bin diddigi, SDK talla, ko abin baya da mai haɓakawa ke sarrafa. Toshewa da binciken allo suna gudana akan na'urarka.",
   "sd7acf09242b5": "toshe Safari",
   "s0f31c55e9782": "Slowth haɓakawa ne na Safari tare da ƙa'idar aboki don iPhone, iPad, da Mac. Yana karanta shafuka masu goyan bayan gida don ɓoye ko tura abubuwan da kuka zaɓa don toshewa. Ba a aika tarihin bincike, abun cikin shafi, da zaɓin toshewa ga mai haɓakawa.",
@@ -249,5 +248,10 @@
   "sb3ef95f1625c": "{service} · Gajerar hanya ta Slowth",
   "s2367b2f71336": "Ƙara gajeriyar hanya don buɗe {service} cikin Slowth.",
   "s75d3fd457277": "Kunna JavaScript domin gajeriyar hanyar Allon Gida da aka adana ta iya buɗe Slowth.",
-  "sdc5e218f7566": "Beta"
+  "sdc5e218f7566": "Beta",
+  "s3fc5131562b0": "Ƙarshe na ƙarshe: 5 Disamba, 2026",
+  "s7e1c8ee8b985": "Ayyukan Yanar Gizo",
+  "s4f63be612560": "A iPhone da iPad, shafukan yanar gizon da ka buɗe a Slowth suna karɓar buƙatunka da bayanan da ka shigar. Slowth yana adana adireshin shafi na ƙarshe da zai iya sake buɗewa ga kowane shafin yanar gizo a na’urarka. Don goge shi da sauran bayanan shafukan, zaɓi:",
+  "s812c66c10cf5": "Saituna › Ayyukan Yanar Gizo › Share bayanai don duk gidajen yanar gizo",
+  "sc609c3768d6d": "Wannan yana fitar da ku daga duk rukunin yanar gizon da ke cikin Slowth kuma yana share kukis ɗin su, cache da zazzagewar ɗan lokaci. Saitunan toshewa, bayanai Safari da fayilolin da aka ajiye zuwa Fayiloli suna zama ba su canzawa."
 }
