@@ -20,6 +20,11 @@ struct IOSWelcomeView: View {
 
     private var hasAuthorization: Bool { authorized || authorizationGranted }
 
+    // App Review 5.1.1(iv): a custom message shown before a permission request
+    // must always lead to that request. Until the system Screen Time prompt has
+    // been answered, offer no way to close or skip this screen — only Continue.
+    private var mustRequestFirst: Bool { !hasAuthorization && !denied }
+
     private var needsNotifications: Bool {
         if #available(iOS 26.5, *) { return false }
         return !notificationsHandled
@@ -55,7 +60,7 @@ struct IOSWelcomeView: View {
                                 .accessibilityAddTraits(.isHeader)
                             if compactDuo {
                                 Spacer(minLength: 0)
-                                closeButton
+                                if !mustRequestFirst { closeButton }
                             }
                         }
 
@@ -89,7 +94,7 @@ struct IOSWelcomeView: View {
             .toolbar(compactDuo ? .hidden : .visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    closeButton
+                    if !mustRequestFirst { closeButton }
                 }
             }
         }
@@ -97,6 +102,7 @@ struct IOSWelcomeView: View {
             if compactDuo { fittedHeight = min(590, max(460, ceil(height) + 8)) }
         }
         .modifier(WelcomePresentation(isCompact: isCompact, compactDuo: compactDuo, fittedHeight: fittedHeight))
+        .interactiveDismissDisabled(mustRequestFirst)
     }
 
     private var closeButton: some View {
@@ -204,11 +210,14 @@ struct IOSWelcomeView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(spacing: 4) { secondaryActions }
-            } else {
-                HStack(spacing: 24) { secondaryActions }
-                    .frame(maxWidth: .infinity)
+            // No "Not now" / "Set up Safari" before the system prompt (5.1.1(iv)).
+            if !mustRequestFirst {
+                if dynamicTypeSize.isAccessibilitySize {
+                    VStack(spacing: 4) { secondaryActions }
+                } else {
+                    HStack(spacing: 24) { secondaryActions }
+                        .frame(maxWidth: .infinity)
+                }
             }
         }
     }

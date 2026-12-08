@@ -31,10 +31,10 @@ struct ShieldNotificationPermissionView: View {
                       systemImage: alertsEnabled ? "bell.badge.fill" : "bell")
             }
             .disabled(busy)
-            if let onContinue {
-                Button(status == .notDetermined
-                       ? String(localized: "Skip", table: "Interface")
-                       : String(localized: "Continue", table: "Interface"), action: onContinue)
+            // App Review 5.1.1(iv): this pre-permission message must lead to the
+            // system request, so no "Skip" until the user has answered it.
+            if let onContinue, status != .notDetermined {
+                Button(String(localized: "Continue", table: "Interface"), action: onContinue)
                     .disabled(busy)
             }
             }
