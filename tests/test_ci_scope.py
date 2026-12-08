@@ -47,14 +47,14 @@ class ScopeTests(unittest.TestCase):
         workflow = (ROOT / '.github/workflows/ci.yml').read_text()
         gate = workflow.rsplit('        run: |\n', 1)[1]
         gate = '\n'.join(line[10:] for line in gate.splitlines())
-        base = {'SCOPE': 'success', 'SOURCE': 'skipped', 'WEBKIT': 'skipped',
-                'WEBSITE': 'success', 'WEBSITE_ONLY': 'true', 'README_ONLY': 'false'}
+        base = {'SCOPE': 'success', 'SOURCE': 'skipped',
+                'WEBSITE': 'success', 'WEBSITE_ONLY': 'true'}
         cases = [({}, True), ({'WEBSITE': 'failure'}, False), ({'WEBSITE': 'skipped'}, False),
                  ({'SCOPE': 'failure'}, False), ({'SOURCE': 'failure'}, False),
-                 ({'WEBSITE_ONLY': ''}, False),
-                 ({'WEBSITE_ONLY': 'false', 'WEBSITE': 'skipped', 'SOURCE': 'success', 'WEBKIT': 'success'}, True),
-                 ({'WEBSITE_ONLY': 'false', 'WEBSITE': 'skipped', 'SOURCE': 'success'}, False),
-                 ({'WEBSITE_ONLY': 'false', 'WEBSITE': 'skipped', 'SOURCE': 'success', 'README_ONLY': 'true'}, True),
+                 ({'SOURCE': 'success'}, False), ({'WEBSITE_ONLY': ''}, False),
+                 ({'WEBSITE_ONLY': 'false', 'WEBSITE': 'skipped', 'SOURCE': 'success'}, True),
+                 ({'WEBSITE_ONLY': 'false', 'WEBSITE': 'success', 'SOURCE': 'success'}, False),
+                 ({'WEBSITE_ONLY': 'false', 'WEBSITE': 'skipped', 'SOURCE': 'skipped'}, False),
                  ({'WEBSITE_ONLY': 'false', 'WEBSITE': 'skipped', 'SOURCE': 'cancelled'}, False)]
         for changes, passes in cases:
             with self.subTest(changes=changes):

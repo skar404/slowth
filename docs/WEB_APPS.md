@@ -199,8 +199,10 @@ simulator UDID instead of `auto` to compare runs on the same runtime.
 The test scheme passes `--web-app-tests` to a Debug-only simulator host with a
 real key window but no production onboarding, Screen Time or recording-state
 poller. Tests still load the real browser runtime and bundled WebExtension. Xcode results remain in
-`build/webapps-tests/Logs/Test/`; source-check CI retains them for seven days,
-including failed runs. A passing local run does not establish CI startup latency.
+`build/webapps-tests/Logs/Test/`. Since 2026-12-08 this suite is local-only: it
+was removed from source-check CI because its fixed load/startup timeouts failed
+intermittently on hosted runners (a different test each time). Run it before
+releases that touch the browser.
 
 The hosted XCTest suite exercises actual WebKit cookie isolation, Meta sharing,
 document disposal on dismissal, location denial, nested-window return, a real JavaScript opener, startup with the
@@ -283,8 +285,8 @@ those checks. Version/build are unchanged for this local implementation.
 - No Apple entitlement request, website publication, commit, push or App Store
   Connect upload was performed.
 
-New browser checks are wired into source-check CI via `scripts/test_web_apps.sh
---simulator auto`; a hosted CI run has not been triggered in this session.
+New browser checks are run via `scripts/test_web_apps.sh --simulator auto`
+(local-only since 2026-12-08; not part of source-check CI).
 
 ### X navigation failure (2026-11-22)
 

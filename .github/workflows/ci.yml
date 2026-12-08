@@ -82,56 +82,26 @@ jobs:
       - name: Check public source, versions and WebExtension
         run: python3 scripts/release.py check
 
-  webkit:
-    needs: scope
-    if: needs.scope.outputs.readme_only == 'false' && needs.scope.outputs.website_only == 'false'
-    runs-on: xcode-27
-    timeout-minutes: 20
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-      - name: Install verified build tools
-        run: bash scripts/release_tools/install_tools.sh --webkit
-      - name: Test web app profiles and WebKit lifecycle
-        run: |
-          test -f Configs/Local.xcconfig || cp Configs/Local.xcconfig.example Configs/Local.xcconfig
-          bash scripts/test_web_apps.sh --simulator auto
-      - name: Retain WebKit test diagnostics
-        if: ${{ always() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: webkit-test-results-${{ github.run_id }}-${{ github.run_attempt }}
-          path: build/webapps-tests/Logs/Test/
-          if-no-files-found: warn
-          retention-days: 7
-
   # Preserve required "check": website-only changes need the website job;
-  # all other changes retain app checks and the existing README exception.
+  # all other changes need the source job. The hosted WebKit simulator suite
+  # is not part of CI (timing-flaky on hosted runners); run it locally with
+  # `bash scripts/test_web_apps.sh --simulator auto`.
   check:
     if: ${{ always() }}
-    needs: [scope, source, webkit, website]
+    needs: [scope, source, website]
     runs-on: ubuntu-latest
     steps:
       - name: Require all applicable checks
         env:
           SCOPE: ${{ needs.scope.result }}
           SOURCE: ${{ needs.source.result }}
-          WEBKIT: ${{ needs.webkit.result }}
-          README_ONLY: ${{ needs.scope.outputs.readme_only }}
           WEBSITE_ONLY: ${{ needs.scope.outputs.website_only }}
           WEBSITE: ${{ needs.website.result }}
         run: |
-          echo "scope=$SCOPE source=$SOURCE webkit=$WEBKIT website=$WEBSITE readme_only=$README_ONLY website_only=$WEBSITE_ONLY"
+          echo "scope=$SCOPE source=$SOURCE website=$WEBSITE website_only=$WEBSITE_ONLY"
           [[ "$SCOPE" == success ]] || exit 1
           if [[ "$WEBSITE_ONLY" == true ]]; then
-            [[ "$SOURCE" == skipped && "$WEBKIT" == skipped && "$WEBSITE" == success ]] || exit 1
+            [[ "$SOURCE" == skipped && "$WEBSITE" == success ]] || exit 1
           else
             [[ "$WEBSITE_ONLY" == false && "$SOURCE" == success && "$WEBSITE" == skipped ]] || exit 1
-            case "$README_ONLY:$WEBKIT" in
-              true:skipped|false:success) ;;
-              *) exit 1 ;;
-            esac
           fi
