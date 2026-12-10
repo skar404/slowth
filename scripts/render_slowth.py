@@ -12,7 +12,10 @@ HREFLANG_LOCALES={code:info for code,info in LOCALES.items() if code not in {'fi
 LEGACY={'en':'privacy.html','ar':'privacy-ar-SA.html','de':'privacy-de-DE.html','es-MX':'privacy-es-MX.html','fr':'privacy-fr-FR.html','hi':'privacy-hi.html','ja':'privacy-ja.html'}
 POLICY_KEYS={'en':'en','ar':'ar-SA','de':'de-DE','es-MX':'es-MX','fr':'fr-FR','hi':'hi','ja':'ja'}
 BASE='https://slowth.app/'
-STYLE_REV=hashlib.sha256((SITE/'style.css').read_bytes()).hexdigest()[:12]
+STYLE_REVISIONS = {
+ name: hashlib.sha256((SITE/name).read_bytes()).hexdigest()[:12]
+ for name in ('studio.css', 'style.css', 'privacy.css')
+}
 POLICY=json.loads((SITE/'privacy-content.json').read_text())
 
 class FAQParser(HTMLParser):
@@ -103,8 +106,8 @@ def render(locale,page,messages):
    value=rel(current,path(locale,target))+(sep+anchor if sep else '')
   elif base.startswith('privacy-') and base.endswith('.html'):
    value=rel(current,base)+(sep+anchor if sep else '')
-  elif base in ['style.css','privacy.css','sitemap.xml'] or base.startswith('img/'):value=prefix+value
-  if base=='style.css':value+='?v='+STYLE_REV
+  elif base in STYLE_REVISIONS:value=prefix+base+'?v='+STYLE_REVISIONS[base]
+  elif base=='sitemap.xml' or base.startswith('img/'):value=prefix+value
   return 'href="'+html.escape(value,quote=True)+'"'
  result=re.sub(r'href="([^"]*)"',href,result)
  result=re.sub(r'src="(img/[^"]+)"',lambda m:'src="'+prefix+m[1]+'"',result)
@@ -116,10 +119,7 @@ def render(locale,page,messages):
  alternates+='\n'+f'<link rel="alternate" hreflang="x-default" href="{url("en",page)}">'
  result=result.replace('</head>',alternates+'\n</head>')
  language=chooser(locale,page,messages)
- if page=='privacy':
-  result=re.sub(r'<nav class="language-picker".*?</nav>',language,result,flags=re.S)
- else:
-  result=result.replace('</nav></header>','</nav>'+language+'</header>',1)
+ result=result.replace('</nav></header>','</nav>'+language+'</header>',1)
  if locale!='en':
   result=re.sub(r'(<h[12]\b[^>]*>)(.*?)(</h[12]>)',lambda m:m[1]+re.sub(r'<br\s*/?>',' ',m[2])+m[3],result,flags=re.S)
   if page=='index':
