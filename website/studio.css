@@ -1,0 +1,77 @@
+/* Shared palette, typography and spacing for Denis Malin’s project sites. */
+:root {
+  --studio-paper: #f8f7f2;
+  --studio-ink: #202820;
+  --studio-muted: #545e54;
+  --studio-rule: #d2d5c9;
+  --studio-accent: #a13d26;
+  --studio-slowth: #dbe6d0;
+  --studio-raylio: #f2dbad;
+  --studio-zorro: #d8e5ec;
+  --studio-display: Georgia, "Times New Roman", serif;
+  --studio-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --studio-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --studio-width: 1180px;
+  --studio-gutter: clamp(20px, 5vw, 64px);
+}
+
+:focus-visible {
+  outline: 3px solid var(--studio-accent);
+  outline-offset: 4px;
+}
+
+::selection {
+  background-color: var(--studio-ink);
+  color: var(--studio-paper);
+}
+
+.studio-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--studio-ink);
+  font: 650 16px/1 var(--studio-sans);
+  letter-spacing: -.04em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.studio-author:hover {
+  color: var(--studio-accent);
+}
+
+.studio-mark {
+  display: block;
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.studio-identity {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(6px, 1.4vw, 12px);
+  white-space: nowrap;
+}
+.studio-divider { color: var(--studio-muted); }
+.studio-project {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--studio-ink);
+  font: 650 16px/1 var(--studio-sans);
+  letter-spacing: -.035em;
+  text-decoration: none;
+}
+.studio-project:hover { color: var(--studio-accent); }
+.studio-product-intro { display: flex; align-items: center; gap: 10px; }
+.studio-product-intro picture { flex: none; }
+.studio-product-intro img {
+  display: block;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+}
+.studio-store { display: inline-flex; border-radius: 7px; }
+.studio-store img { display: block; width: auto; height: 45px; }
