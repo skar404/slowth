@@ -1,114 +1,57 @@
-Infinite scroll isn't broken. It's working exactly as designed.
+Block Reels, Shorts and other short videos on iPhone, iPad and Mac: inside the apps you already use, in Safari, or in Slowth's own filtered versions of your social sites. Free and open source. No account, no ads, no tracking.
 
-Slowth is the patch.
-
-
-WHAT IT DOES
-
-Slowth blocks distracting feeds and short-form content in Safari on iPhone,
-iPad, and Mac. You choose what disappears while the useful parts of each site
-stay available.
-
-On iPhone and iPad, optional Real-time Blocking can also detect YouTube
-Shorts and Instagram Reels or Stories inside the native apps. Analysis happens
-on your device with Core ML.
+Infinite scroll isn't broken. It's working exactly as designed. Slowth is the patch.
 
 
-WHAT YOU CAN BLOCK IN SAFARI
+THREE WAYS TO BLOCK
 
-- YouTube Shorts — tabs, shelves, entries, and Shorts URLs
-- Instagram Reels — plus optional limits for Home, Explore, Stories, and
-  additional Reels surfaces
-- Facebook Reels and Watch — plus an optional Home feed limit
-- X — Explore and trending surfaces
-- TikTok — the entire site
+1. Inside your apps (iPhone and iPad, beta)
+Choose Instagram, YouTube, Facebook or X. When Reels, Shorts or Stories appear on screen, Slowth recognizes them on your device and Screen Time shields the app, so you get a moment to step away. Regular screens stay available between detections.
 
-Every supported service can also be blocked completely. Each site has its own
-mode picker, so you stay in control. Turn a mode off whenever you want — unless
-you deliberately enable Strict mode.
+2. Web apps (iOS and iPadOS 18.4 or later, beta)
+Open Instagram, YouTube, TikTok, Facebook, X, Threads, Reddit and LinkedIn inside Slowth with Reels, Shorts and endless feeds filtered out. Add any of them to your Home Screen. No screen recording needed.
+
+3. Safari (iPhone, iPad and Mac)
+The Safari extension applies the same filters on the same eight sites, or blocks a whole site when you want a firmer boundary.
 
 
-STRICT MODE
+WHAT YOU CAN FILTER
 
-Strict mode locks your blocking choices for 24 hours. It survives restarts and
-force-quits, so a moment of temptation can't undo the decision you made for
-yourself.
-
-
-HOW IT WORKS
-
-For Safari:
-
-1. Install and open Slowth.
-2. Enable Slowth in Settings → Apps → Safari → Extensions.
-3. Choose a mode for each supported site in the Slowth app.
-4. Browse normally. Slowth hides or redirects the surfaces you blocked.
-
-For Real-time Blocking on iPhone and iPad:
-
-1. Allow Screen Time access and choose the YouTube or Instagram app.
-2. Select Shorts, Reels, or Stories.
-3. Start Slowth Realtime Shield from the recording card.
-
-Regular app screens remain available while Slowth monitors locally. If
-selected content is detected, iOS shows the Screen Time shield. The standard
-red recording indicator remains visible while monitoring is active.
-
-No Slowth account or login is required.
+• YouTube: block Shorts, hide the Home feed, turn off autoplay and suggested videos
+• Instagram: block Reels, limit the endless feed and Explore, hide suggested accounts
+• Facebook: block Reels and limit the endless feed
+• TikTok: limit the endless feed, or block the whole site
+• X: block Explore and trends, hide suggested accounts
+• Threads, Reddit and LinkedIn: open the Following or Network feed first; hide promoted posts and recommendations on Reddit and LinkedIn
+• Any app you pick in Screen Time: block it completely
 
 
-WHY A SLOTH
+STAY IN CONTROL
 
-Sloths move so slowly that algae grows on their fur.
-
-That's the opposite of what an engagement algorithm is built to do — which is
-exactly the point. Meet Moss, our mascot. He's not in a hurry, and he doesn't
-think you should be either.
+• Strict mode locks your choices for 24 hours, even after a restart.
+• Leaves give you three short pauses a day for the moments you really need access.
+• Home Screen widgets start monitoring or open a filtered site with one tap.
 
 
-WHO BUILT IT
+PRIVATE BY DESIGN
 
-One independent developer. No venture capital, growth team, or A/B testing
-department.
-
-The biggest platforms use enormous teams to keep people scrolling. Slowth is
-a small, open-source patch that helps you stop.
-
-
-YOUR ATTENTION IS THE PRODUCT
-
-Every second spent scrolling can be sold to an advertiser. The platforms may
-feel free, but attention is the currency.
-
-Slowth steps between you and the part of the feed designed to keep you there.
+• No Slowth account, analytics, ads or tracking SDKs.
+• In-app detection uses a screen broadcast that you start and stop yourself. Frames are analyzed on your device and are never saved or uploaded; audio is ignored. iOS shows its recording indicator while it runs.
+• Filter rules are refreshed from a public file on GitHub. That request carries no browsing history or page content.
+• The source code is public under GPLv3: github.com/skar404/slowth
 
 
-PRIVACY
+FREE, FOR REAL
 
-Slowth has no analytics, advertising SDKs, tracking, accounts, or
-developer-operated backend. We can't see what you browse or block.
-
-Settings and cached rules stay in the app's local container. The Safari
-extension periodically checks a public rules file on GitHub Gist so site fixes
-can arrive without an app update. No browsing history or page content is sent
-with that request.
-
-Real-time Blocking analyzes screen frames locally. Frames are not uploaded or
-saved during normal use. The bundled Core ML model and weights are licensed
-under GPLv3.
+Every blocking feature is free. There is no subscription, paywall or premium tier. Optional tips support development and unlock nothing.
 
 
-FREE TO USE
+GOOD TO KNOW
 
-All blocking features are free. There is no subscription, paywall, premium
-tier, or "upgrade to unlock."
+• In-app detection recognizes what is on screen, so it can miss content or block an ordinary screen by mistake. It shields the whole app for a short rest; it does not remove the Reels or Shorts tab.
+• Selected apps stay shielded while the screen broadcast is off, unless you use a pause or soft blocking.
+• Website filters depend on each site's current layout and are updated as sites change.
+• On Mac, Slowth works in Safari.
 
-Optional one-time tips may be offered as a way to support development. They
-unlock nothing and never change how Slowth works.
-
-
-SUPPORT
-
-Questions, bugs, or ideas: denis@malina.page
-
-P.S. If you read this far, you're already winning.
+Questions, bugs or ideas: denis@malina.page
+Setup guide: slowth.app/support.html

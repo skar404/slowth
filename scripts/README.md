@@ -8,6 +8,23 @@ are `slowth-dataset` (ML/data), `slowth-app-store` (store operations), and
 `slowth-marketing` (screenshot studio). Each owns its dependencies and tests.
 No `data-model` symlink is needed.
 
+## App Store listing metadata
+
+`APP_STORE_METADATA.json` holds the app name, subtitle, keywords and promotional
+text for all 50 App Store localizations; `APP_STORE_LOCALIZATION.md` explains the
+rules. These two scripts need only Python 3 and run on any platform:
+
+```sh
+python3 scripts/check_app_store_metadata.py                      # limits, duplicates, locale set
+python3 scripts/check_app_store_metadata.py --export build/store-metadata
+python3 scripts/app_store_search_rank.py --csv build/search-rank.csv
+```
+
+The first validates the file and can export it in the fastlane `metadata`
+layout for the store-operations project. The second queries the public iTunes
+Search API and prints where Slowth appears for a fixed list of searches; see
+[App Store search visibility](../docs/APP_STORE_SEARCH.md).
+
 ## Research-code boundary
 
 Recording/export tools and their HTTP receiver now belong to `slowth-dev`.

@@ -29,6 +29,7 @@ PUBLIC_FILES = {
     'docs/BUILD_TRUST.md', 'docs/IPAD_LAYOUT.md', 'docs/IPHONE_DUO.md',
     'docs/FLAT_MODEL.md', 'docs/IOS_LOCALIZATION.md',
     'Package.swift', 'project.yml', 'README.md', 'BUDGET.md', 'funding.json', 'LICENSE', 'APP_STORE_DESCRIPTION.txt',
+    'APP_STORE_METADATA.json', 'docs/APP_STORE_SEARCH.md',
     'AGENTS.md', 'APP_STORE_LOCALIZATION.md',
     'APP_REVIEW_NOTES.md', '.gitignore', '.gitattributes', 'Configs/Local.xcconfig.example',
     'Configs/Privacy/Defaults/PrivacyInfo.xcprivacy',
