@@ -48,9 +48,16 @@ final class ManagedSettingsStore {
 struct DeviceActivityName { let rawValue: String; init(_ value: String) { rawValue = value } }
 struct DeviceActivitySchedule { let intervalStart: DateComponents; let intervalEnd: DateComponents; let repeats: Bool }
 struct DeviceActivityCenter {
-    static var monitored = Set<String>()
-    func startMonitoring(_ name: DeviceActivityName, during: DeviceActivitySchedule) throws { Self.monitored.insert(name.rawValue) }
-    func stopMonitoring(_ names: [DeviceActivityName]) { for name in names { Self.monitored.remove(name.rawValue) } }
+    // Like iOS, an ended one-shot schedule stays registered until stopped.
+    static var schedules: [String: DeviceActivitySchedule] = [:]
+    static var monitored: Set<String> { Set(schedules.keys) }
+    var activities: [DeviceActivityName] { Self.schedules.keys.map(DeviceActivityName.init) }
+    func schedule(for activity: DeviceActivityName) -> DeviceActivitySchedule? { Self.schedules[activity.rawValue] }
+    func startMonitoring(_ name: DeviceActivityName, during: DeviceActivitySchedule) throws {
+        guard Self.schedules[name.rawValue] != nil || Self.schedules.count < 20 else { throw IOSPauseError.unavailable }
+        Self.schedules[name.rawValue] = during
+    }
+    func stopMonitoring(_ names: [DeviceActivityName]) { for name in names { Self.schedules.removeValue(forKey: name.rawValue) } }
 }
 struct SiteFlags { var dictionary = ["shorts": true] }
 struct SharedState {
@@ -412,6 +419,33 @@ enum DebugMode { static var isEnabled = true }
         try IOSPauseCoordinator.finish(id: "rest-pause")
         try check(try IOSPauseCoordinator.openRests()[0].remaining(CoordinatorTestEnvironment.now) > 4.59)
         print("PASS: existing rest survives an ordinary pause")
+
+        // Pauses that simply run out are finished by reconciliation without
+        // stopping their monitor. They must not exhaust the 20-activity budget
+        // that new pauses and soft blocking monitors need.
+        reset()
+        DeviceActivityCenter.schedules = [:]
+        SharedStore.state.broadcastActive = false
+        try IOSPauseCoordinator.startApplication(target: "youtube", id: "expires")
+        advance(3600)
+        _ = try IOSPauseCoordinator.snapshot()
+        assert(DeviceActivityCenter.monitored == ["slowth.pause.expires"], "Reconciliation leaves the ended registration")
+        for index in 0..<19 {
+            let end = DateComponents(calendar: Calendar(identifier: .gregorian), timeZone: TimeZone(secondsFromGMT: 0),
+                                     year: 2026, month: 10, day: 1, hour: 0, minute: 0, second: index)
+            try DeviceActivityCenter().startMonitoring(.init("slowth.pause.leaked-\(index)"),
+                during: .init(intervalStart: end, intervalEnd: end, repeats: false))
+        }
+        let soft = DeviceActivitySchedule(intervalStart: DateComponents(hour: 0), intervalEnd: DateComponents(hour: 23), repeats: true)
+        expectFailure { try DeviceActivityCenter().startMonitoring(.init("groupedSoft.v2.full"), during: soft) }
+        try IOSPauseCoordinator.startApplication(target: "youtube", id: "after-leak")
+        assert(DeviceActivityCenter.monitored == ["slowth.pause.after-leak"], "Only ended pause registrations are released")
+        BlockingPauseMonitor.stopEnded(now: Date(timeIntervalSince1970: CoordinatorTestEnvironment.now.wall))
+        assert(DeviceActivityCenter.monitored == ["slowth.pause.after-leak"], "A running pause keeps its monitor")
+        try DeviceActivityCenter().startMonitoring(.init("groupedSoft.v2.free"), during: soft)
+        try IOSPauseCoordinator.finish(id: "after-leak")
+        DeviceActivityCenter.schedules = [:]
+        print("PASS: ended pause monitors are released before the activity budget runs out")
 
         reset()
         try IOSPauseCoordinator.beginRecordingGrace()
