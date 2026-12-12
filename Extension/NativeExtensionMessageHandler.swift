@@ -14,6 +14,16 @@ enum NativeExtensionMessageHandler {
                 return ["ok": true, "state": stateDict()]
             } catch { return ["ok": false, "reason": String(describing: error)] }
         }
+        if action == "recordInsights" {
+            // Only allow-listed web counters; dropped unless Insights is on.
+            guard let raw = payload["counts"] as? [String: Any] else { return ["ok": false] }
+            var counts: [String: Int] = [:]
+            for (metric, value) in raw.prefix(64) where metric.hasPrefix("web.") && InsightsMetric.isValid(metric) {
+                if let n = (value as? NSNumber)?.intValue, n > 0 { counts[metric] = min(n, 10_000) }
+            }
+            Insights.record(counts)
+            return ["ok": true]
+        }
         #endif
 
         switch action {

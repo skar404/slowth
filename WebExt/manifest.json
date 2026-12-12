@@ -45,6 +45,7 @@
     "scripts": [
       "config.js",
       "rules-loader.js",
+      "insights.js",
       "background.js"
     ],
     "persistent": false

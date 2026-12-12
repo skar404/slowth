@@ -18,6 +18,9 @@ for mode in Release Debug; do
     base=("$module/IOSPauseLedger.swift" "$module/BlockingDatabase.swift" "$module/BlockingRules.swift")
     swiftc "${flags[@]}" "${base[@]}" iOS/IOSShieldPromptPresentation.swift tests/IOSPauses/ShieldPromptPresentationTests.swift -o "$output/shield-prompt"
     "$output/shield-prompt"
+    swiftc "${flags[@]}" "${base[@]}" "$module/InsightsStore.swift" iOS/Insights/InsightsSummary.swift \
+        tests/IOSPauses/InsightsTests.swift -o "$output/insights"
+    "$output/insights"
     for suite in Ledger DetectionRest Database; do
         swiftc "${flags[@]}" "${base[@]}" "tests/IOSPauses/${suite}Tests.swift" -o "$output/$suite"
         "$output/$suite"
@@ -28,7 +31,7 @@ for mode in Release Debug; do
         Shared/PauseOnlyApps.swift tests/IOSPauses/GroupedSelectionTests.swift -o "$output/grouped-selection"
     "$output/grouped-selection"
     swiftc "${flags[@]}" -DPAUSE_COORDINATOR_TESTS "${base[@]}" Shared/WebSettingsNotifications.swift Shared/WebAppService.swift \
-        "$module/IOSPauseCoordinator.swift" "$module/BlockingClock.swift" \
+        "$module/IOSPauseCoordinator.swift" "$module/BlockingClock.swift" "$module/InsightsStore.swift" \
         "$module/BlockingStorage.swift" "$module/BlockingShield.swift" "$module/BlockingCoordinator.swift" "$module/BlockingPauseMonitor.swift" \
         tests/IOSPauses/CoordinatorTests.swift -o "$output/coordinator"
     "$output/coordinator"

@@ -59,6 +59,7 @@
 
   function showOverlay() {
     if (document.getElementById(OVERLAY_ID)) return;
+    ns.content.countInsight("feed");
     ensureStyle();
     const wrap = document.createElement("div");
     wrap.id = OVERLAY_ID;

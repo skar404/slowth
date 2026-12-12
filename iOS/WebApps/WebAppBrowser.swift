@@ -54,6 +54,7 @@ final class WebAppBrowser: NSObject, ObservableObject, WKWebExtensionWindow, WKN
     @Published private(set) var currentHost = ""
     let service: WebAppService
     let runtime: WebAppProfileRuntime
+    private let timeMeter: WebAppTimeMeter
     let downloads = WebAppDownloads()
     private var controller: WKWebExtensionController { runtime.controller }
     private var context: WKWebExtensionContext? { runtime.context }
@@ -74,7 +75,9 @@ final class WebAppBrowser: NSObject, ObservableObject, WKWebExtensionWindow, WKN
     private var restorationKey: String { "webapps.last-url.v2." + service.id }
 
     init(service: WebAppService, runtime: WebAppProfileRuntime) {
-        self.service = service; self.runtime = runtime; super.init()
+        self.service = service; self.runtime = runtime
+        timeMeter = WebAppTimeMeter(service: service.rawValue)
+        super.init()
     }
 
     func start() async {
@@ -91,6 +94,7 @@ final class WebAppBrowser: NSObject, ObservableObject, WKWebExtensionWindow, WKN
         defer { if startToken == token { startToken = nil } }
         failure = nil
         runtime.setVisible(self, true)
+        timeMeter.setVisible(true)
         do {
             try await runtime.start()
             guard startToken == token else { return }
@@ -125,6 +129,7 @@ final class WebAppBrowser: NSObject, ObservableObject, WKWebExtensionWindow, WKN
 
     func suspend() {
         runtime.setVisible(self, false)
+        timeMeter.setVisible(false)
         // A full-screen player can temporarily cover the browser. The presentation
         // owner calls stop() when the browser cover itself is dismissed.
         let revision = UUID()
@@ -225,6 +230,7 @@ final class WebAppBrowser: NSObject, ObservableObject, WKWebExtensionWindow, WKN
         endBackgroundRetention()
         startToken = nil
         runtime.setVisible(self, false)
+        timeMeter.setVisible(false)
         observations.removeAll()
         downloads.cancelActive()
         for tab in browserTabs {

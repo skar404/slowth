@@ -279,6 +279,8 @@ enum IOSPauseCoordinator {
             try rest.release(id: id, now: now, revision: ledger.revision)
             ledger.detectionRests?[target] = rest
         }
+        // Counted once: the guard above rejects an already released cycle.
+        Insights.record(InsightsMetric.rest)
         // Commit the grant before touching the OS. A crash cannot leave an
         // unrecorded clear or let a repeated tap extend the three-second deadline.
         try database().transaction { ledger in
@@ -771,6 +773,7 @@ enum IOSPauseCoordinator {
                 mayHaveGranted = true
                 write(target, selection: nil)
             }
+            Insights.record(InsightsMetric.pause)
         } catch {
             let original = error
             // If compensation fails, retain the monitor and durable lease for retry.
@@ -826,12 +829,14 @@ enum IOSPauseCoordinator {
     }
 
     static func acknowledgeSafari(_ id: String) throws {
-        try database().transaction { ledger in
+        let activated = try database().transaction { ledger -> Bool in
             guard let lease = ledger.lease, lease.id == id, lease.kind == "safari",
                   valid(lease, state: SharedStore.snapshot()), !lease.expired(clock()) else { throw IOSPauseError.stale }
-            if lease.phase == "active" { return }
+            if lease.phase == "active" { return false }
             try ledger.activate(id, now: clock(), strict: strictModeBlocksPauses(SharedStore.snapshot()))
+            return true
         }
+        if activated { Insights.record(InsightsMetric.pause) }
         refreshLiveActivity()
     }
 
