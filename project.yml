@@ -470,6 +470,8 @@ targets:
     sources:
       - path: Configs/Privacy/Defaults/PrivacyInfo.xcprivacy
         buildPhase: resources
+      - path: Localization
+        buildPhase: resources
       - path: InsightsReportIOS
         excludes:
           - "Info.plist"

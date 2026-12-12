@@ -49,6 +49,23 @@ class LocalizationTests(unittest.TestCase):
                 table = match[2] or 'Localizable'
                 self.assertIn(key, catalogs[table]['strings'], (source, table, key))
 
+    def test_insights_strings_are_registered(self):
+        # Insights screens and the Screen Time report extension use their own keys.
+        catalogs = load_catalogs()
+        root = Path(__file__).resolve().parents[1]
+        checks = [('iOS/Insights/InsightsViews.swift', r'insightsText\(\s*', 'Interface'),
+                  ('InsightsReportIOS/InsightsReportExtension.swift', r'(?<![A-Za-z])text\(\s*', 'InsightsReport')]
+        interpolation = re.compile(r'\\\(([^()]*(?:\([^()]*\))?[^()]*)\)')
+        for source, prefix, table in checks:
+            text = (root / source).read_text()
+            pattern = re.compile(prefix + r'"((?:\\.|[^"\\])*)"')
+            literal = re.compile(r'String\(localized:\s*"((?:\\.|[^"\\])*)",\s*table:\s*"%s"' % table)
+            keys = [m[1] for m in pattern.finditer(text)] + [m[1] for m in literal.finditer(text)]
+            self.assertGreater(len(keys), 10, source)
+            for raw in keys:
+                key = interpolation.sub(lambda m: '%@' if 'change' in m[1] or 'value' in m[1] else '%lld', raw)
+                self.assertIn(key, catalogs[table]['strings'], (source, key))
+
     def test_all_shipping_catalogs(self):
         catalogs = load_catalogs()
         locales = supported_locales(catalogs)

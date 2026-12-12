@@ -22,13 +22,15 @@
   // Insights: page-local counts, batched to background (which drops them
   // unless the user turned Insights on in the app). Never includes URLs.
   const INSIGHT_KINDS = ["shorts", "feed"];
+  // Optional and best-effort: never let counting affect blocking.
+  const later = typeof setTimeout === "function" ? setTimeout : null;
   const insightCounts = {};
   let insightTimer = null;
   function countInsight(kind, count = 1) {
     if (!INSIGHT_KINDS.includes(kind) || !(count > 0)) return;
     insightCounts[kind] = (insightCounts[kind] || 0) + Math.min(1000, Math.floor(count));
-    if (insightTimer) return;
-    insightTimer = setTimeout(flushInsights, 5000);
+    if (insightTimer || !later) return;
+    insightTimer = later(flushInsights, 5000);
   }
   function flushInsights() {
     insightTimer = null;
@@ -38,11 +40,12 @@
       if (count > 0) sendMessage({ type: "insight", kind, count });
     }
   }
-  window.addEventListener("pagehide", flushInsights);
+  try { window.addEventListener("pagehide", flushInsights); } catch (_) {}
 
   // Counts each hidden element once per page. Throttled: a scan is a few
   // querySelectorAll calls over selectors the page already matches for CSS.
   function hiddenCounter() {
+    if (!later || typeof MutationObserver !== "function") return () => {};
     let selectors = [];
     let seen = new WeakSet();
     let scheduled = false;
@@ -64,7 +67,7 @@
     const observer = new MutationObserver(() => {
       if (scheduled || !selectors.length) return;
       scheduled = true;
-      setTimeout(scan, 2000);
+      later(scan, 2000);
     });
     const start = () => {
       const root = document.body || document.documentElement;
@@ -75,7 +78,7 @@
     return (next) => {
       selectors = next;
       if (!next.length) seen = new WeakSet();
-      else if (!scheduled) { scheduled = true; setTimeout(scan, 1000); }
+      else if (!scheduled) { scheduled = true; later(scan, 1000); }
     };
   }
 

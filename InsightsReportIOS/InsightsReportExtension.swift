@@ -354,11 +354,11 @@ struct InsightsReportView: View {
     private func siteDetail(_ site: String, safari: TimeInterval) -> String {
         var parts = [InsightsReportFormat.perDay(safari, period: data.period)]
         if let counts = data.snapshot?.sites[site] {
-            if counts.webAppSeconds >= 60 { parts.append(text("\(counts.webAppSeconds / 60) min in web app")) }
-            if counts.shortsHidden > 0 { parts.append(text("\(counts.shortsHidden) Shorts hidden")) }
-            if counts.feedHidden > 0 { parts.append(text("\(counts.feedHidden) feeds hidden")) }
-            if counts.redirects > 0 { parts.append(text("\(counts.redirects) redirects")) }
-            if counts.blockedAttempts > 0 { parts.append(text("\(counts.blockedAttempts) attempts")) }
+            if counts.webAppSeconds >= 60 { parts.append(text("Web app: \(counts.webAppSeconds / 60) min")) }
+            if counts.shortsHidden > 0 { parts.append(text("Shorts hidden: \(counts.shortsHidden)")) }
+            if counts.feedHidden > 0 { parts.append(text("Feeds hidden: \(counts.feedHidden)")) }
+            if counts.redirects > 0 { parts.append(text("Redirects: \(counts.redirects)")) }
+            if counts.blockedAttempts > 0 { parts.append(text("Blocked attempts: \(counts.blockedAttempts)")) }
         }
         return parts.joined(separator: " · ")
     }

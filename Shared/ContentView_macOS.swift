@@ -198,7 +198,7 @@ struct MacContentView: View {
                     InsightsRootView(model: insights)
                         .toolbar {
                             ToolbarItem(placement: .confirmationAction) {
-                                Button(String(localized: "Done", table: "Interface")) { showInsights = false }
+                                Button(String(localized: "Done")) { showInsights = false }
                             }
                         }
                 }

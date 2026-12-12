@@ -175,7 +175,7 @@ struct InsightsAppsCard: View {
     private var counterBadge: some View {
         Text(model.weekSummary.isCollectingFirstWeek
              ? insightsText("Collecting your first week")
-             : insightsText("\(model.weekSummary.stopped) Shorts & Reels stopped this week"))
+             : insightsText("Shorts & Reels stopped this week: \(model.weekSummary.stopped)"))
             .font(.caption).foregroundStyle(.secondary)
     }
 }
@@ -345,7 +345,7 @@ struct InsightsView: View {
 
     private var sinceText: String {
         let days = model.summary.daysSinceStart
-        return insightsText("Since you started · \(days) days")
+        return insightsText("Days since you started: \(days)")
     }
 
     @ViewBuilder private var screenTimeTop: some View {
@@ -421,11 +421,11 @@ struct InsightsView: View {
 enum InsightsFormat {
     static func counts(_ counts: InsightsSummary.Site) -> String {
         var parts: [String] = []
-        if counts.webAppSeconds >= 60 { parts.append(String(localized: "\(counts.webAppSeconds / 60) min in web app", table: "Interface")) }
-        if counts.shortsHidden > 0 { parts.append(String(localized: "\(counts.shortsHidden) Shorts hidden", table: "Interface")) }
-        if counts.feedHidden > 0 { parts.append(String(localized: "\(counts.feedHidden) feeds hidden", table: "Interface")) }
-        if counts.redirects > 0 { parts.append(String(localized: "\(counts.redirects) redirects", table: "Interface")) }
-        if counts.blockedAttempts > 0 { parts.append(String(localized: "\(counts.blockedAttempts) attempts", table: "Interface")) }
+        if counts.webAppSeconds >= 60 { parts.append(String(localized: "Web app: \(counts.webAppSeconds / 60) min", table: "Interface")) }
+        if counts.shortsHidden > 0 { parts.append(String(localized: "Shorts hidden: \(counts.shortsHidden)", table: "Interface")) }
+        if counts.feedHidden > 0 { parts.append(String(localized: "Feeds hidden: \(counts.feedHidden)", table: "Interface")) }
+        if counts.redirects > 0 { parts.append(String(localized: "Redirects: \(counts.redirects)", table: "Interface")) }
+        if counts.blockedAttempts > 0 { parts.append(String(localized: "Blocked attempts: \(counts.blockedAttempts)", table: "Interface")) }
         return parts.joined(separator: " · ")
     }
 }
@@ -467,7 +467,7 @@ struct InsightsSettingsView: View {
         .tint(SlowthAppearance.sage)
         .navigationTitle(insightsText("Insights"))
         .alert(insightsText("Delete insights data?"), isPresented: $confirmDelete) {
-            Button(insightsText("Cancel"), role: .cancel) {}
+            Button(String(localized: "Cancel"), role: .cancel) {}
             Button(insightsText("Delete"), role: .destructive) { model.erase() }
         } message: {
             Text(insightsText("All counts and history will be erased from this iPhone. This can't be undone."))
@@ -475,7 +475,7 @@ struct InsightsSettingsView: View {
         .confirmationDialog(insightsText("Turn off Insights?"), isPresented: $confirmDisable, titleVisibility: .visible) {
             Button(insightsText("Keep data")) { model.disable(erasingData: false) }
             Button(insightsText("Delete data"), role: .destructive) { model.disable(erasingData: true) }
-            Button(insightsText("Cancel"), role: .cancel) {}
+            Button(String(localized: "Cancel"), role: .cancel) {}
         } message: {
             Text(insightsText("Slowth stops counting. You can keep what was collected or erase it."))
         }
