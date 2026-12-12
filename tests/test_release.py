@@ -165,6 +165,50 @@ class SnapshotTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'omitted files'):
             release.snapshot(self.root, self.work)
 
+    def test_root_gitattributes_may_hold_linguist_statistics(self):
+        body = '# GitHub language statistics only\nwebsite/** linguist-documentation\n'
+        self.write('.gitattributes', body)
+        self.write('website/index.html', '<h1>Slowth</h1>\n')
+        self.git('add', '.gitattributes', 'website/index.html')
+        self.git('commit', '-qm', 'Language statistics')
+        source, _, _ = release.snapshot(self.root, self.work)
+        self.assertEqual((source / '.gitattributes').read_text(), body)
+        self.assertEqual((source / 'website/index.html').read_text(), '<h1>Slowth</h1>\n')
+        self.assertTrue(release.public_path('.gitattributes'))
+        for name in ('website/.gitattributes', 'App/.gitattributes',
+                     'scripts/release_tools/.gitattributes', '.gitmodules', 'App/.gitmodules'):
+            with self.subTest(name=name):
+                self.assertFalse(release.public_path(name))
+
+    def test_gitattributes_cannot_change_git_behaviour(self):
+        for body in ('README.md export-ignore\n', 'README.md export-subst\n',
+                     '* text=auto eol=crlf\n', '*.png filter=lfs diff=lfs merge=lfs -text\n',
+                     'website/** linguist-documentation -diff\n',
+                     '[attr]stats linguist-documentation\n', '* linguist-language=Swift\n',
+                     'website/** linguist-generated\n', 'website/**\n',
+                     '"web site/**" linguist-documentation\n'):
+            with self.subTest(body=body):
+                with self.assertRaisesRegex(RuntimeError, 'Only GitHub Linguist statistics'):
+                    release.check_contents('.gitattributes', body.encode())
+        with self.assertRaisesRegex(RuntimeError, 'UTF-8'):
+            release.check_contents('.gitattributes', b'website/** linguist-documentation \xff\n')
+        for body in ('', '\n# comment only\n', 'website/** linguist-documentation\n',
+                     'vendor/** linguist-vendored=true\nDebug/** -linguist-detectable\n'):
+            with self.subTest(allowed=body):
+                release.check_contents('.gitattributes', body.encode())
+
+    def test_committed_gitattributes_is_checked_in_snapshot(self):
+        self.write('.gitattributes', 'README.md export-ignore\n')
+        self.git('add', '.gitattributes')
+        self.git('commit', '-qm', 'Hide a file from archives')
+        with self.assertRaisesRegex(RuntimeError, 'Only GitHub Linguist statistics'):
+            release.snapshot(self.root, self.work)
+
+    def test_repository_gitattributes_is_statistics_only(self):
+        path = release.ROOT / '.gitattributes'
+        release.check_contents('.gitattributes', path.read_bytes())
+        self.assertIn('website/** linguist-documentation', path.read_text().splitlines())
+
 
 class BundleTests(unittest.TestCase):
     def setUp(self):

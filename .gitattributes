@@ -1,0 +1,7 @@
+# GitHub language statistics only (github-linguist). These attributes do not
+# change how git checks out, diffs, merges or archives any file, and release
+# tooling rejects every other attribute (scripts/release_tools/core.py).
+#
+# The generated marketing site is about 5.7 MB of HTML. Without this line GitHub
+# labels a Swift app as an HTML project.
+website/** linguist-documentation
