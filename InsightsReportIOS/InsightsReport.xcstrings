@@ -5836,391 +5836,391 @@
         }
       }
     },
-    "Selected apps, daily average by week" : {
+    "Selected apps, daily average this week" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "التطبيقات المحددة، المتوسط اليومي حسب الأسبوع"
+            "value" : "التطبيقات المحددة، المتوسط اليومي هذا الأسبوع"
           }
         },
         "ar-EG" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "التطبيقات المحددة، المتوسط اليومي لكل أسبوع"
+            "value" : "التطبيقات المحددة، المتوسط اليومي الأسبوع ده"
           }
         },
         "be" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выбраныя праграмы, сярэдняе за дзень па тыднях"
+            "value" : "Выбраныя праграмы, сярэдняе за дзень на гэтым тыдні"
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "নির্বাচিত অ্যাপ, সপ্তাহ অনুযায়ী দৈনিক গড়"
+            "value" : "নির্বাচিত অ্যাপ, এই সপ্তাহের দৈনিক গড়"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apps seleccionades, mitjana diària per setmana"
+            "value" : "Apps seleccionades, mitjana diària aquesta setmana"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vybrané aplikace, denní průměr po týdnech"
+            "value" : "Vybrané aplikace, denní průměr tento týden"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Valgte apps, dagligt gennemsnit pr. uge"
+            "value" : "Valgte apps, dagligt gennemsnit denne uge"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ausgewählte Apps, Tagesdurchschnitt pro Woche"
+            "value" : "Ausgewählte Apps, Tagesdurchschnitt diese Woche"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Επιλεγμένες εφαρμογές, ημερήσιος μέσος όρος ανά εβδομάδα"
+            "value" : "Επιλεγμένες εφαρμογές, ημερήσιος μέσος όρος αυτή την εβδομάδα"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Selected apps, daily average by week"
+            "value" : "Selected apps, daily average this week"
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Selected apps, daily average by week"
+            "value" : "Selected apps, daily average this week"
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Selected apps, daily average by week"
+            "value" : "Selected apps, daily average this week"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Selected apps, daily average by week"
+            "value" : "Selected apps, daily average this week"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apps seleccionadas, promedio diario por semana"
+            "value" : "Apps seleccionadas, promedio diario esta semana"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apps seleccionadas, promedio diario por semana"
+            "value" : "Apps seleccionadas, promedio diario esta semana"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Valitut apit, päivittäinen keskiarvo viikoittain"
+            "value" : "Valitut apit, päivittäinen keskiarvo tällä viikolla"
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mga napiling app, arawang average kada linggo"
+            "value" : "Mga napiling app, arawang average ngayong linggo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apps sélectionnées, moyenne quotidienne par semaine"
+            "value" : "Apps sélectionnées, moyenne quotidienne cette semaine"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apps sélectionnées, moyenne quotidienne par semaine"
+            "value" : "Apps sélectionnées, moyenne quotidienne cette semaine"
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "પસંદ કરેલી ઍપ, અઠવાડિયા મુજબ દૈનિક સરેરાશ"
+            "value" : "પસંદ કરેલી ઍપ, આ અઠવાડિયાની દૈનિક સરેરાશ"
           }
         },
         "ha" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Manhajojin da aka zaɓa, matsakaicin kullum a kowane mako"
+            "value" : "Manhajojin da aka zaɓa, matsakaicin kullum a wannan makon"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "יישומים שנבחרו, ממוצע יומי לפי שבוע"
+            "value" : "יישומים שנבחרו, ממוצע יומי השבוע"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "चुने गए ऐप, हफ़्ते के हिसाब से रोज़ का औसत"
+            "value" : "चुने गए ऐप, इस हफ़्ते रोज़ का औसत"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odabrane aplikacije, dnevni prosjek po tjednu"
+            "value" : "Odabrane aplikacije, dnevni prosjek ovaj tjedan"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kiválasztott appok, napi átlag hetente"
+            "value" : "Kiválasztott appok, napi átlag ezen a héten"
           }
         },
         "hy" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ընտրված հավելվածներ, օրական միջինը ըստ շաբաթների"
+            "value" : "Ընտրված հավելվածներ, օրական միջինը այս շաբաթ"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App yang dipilih, rata-rata harian per minggu"
+            "value" : "App yang dipilih, rata-rata harian minggu ini"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App selezionate, media giornaliera per settimana"
+            "value" : "App selezionate, media giornaliera questa settimana"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選択したアプリ、週ごとの1日平均"
+            "value" : "選択したアプリ、今週の1日平均"
           }
         },
         "ka" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "არჩეული აპები, დღიური საშუალო კვირების მიხედვით"
+            "value" : "არჩეული აპები, დღიური საშუალო ამ კვირაში"
           }
         },
         "kk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Таңдалған қолданбалар, апта бойынша күнделікті орташа"
+            "value" : "Таңдалған қолданбалар, осы аптадағы күнделікті орташа"
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ಆಯ್ಕೆಮಾಡಿದ ಆ್ಯಪ್‌ಗಳು, ವಾರದ ಪ್ರಕಾರ ದೈನಂದಿನ ಸರಾಸರಿ"
+            "value" : "ಆಯ್ಕೆಮಾಡಿದ ಆ್ಯಪ್‌ಗಳು, ಈ ವಾರದ ದೈನಂದಿನ ಸರಾಸರಿ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "선택한 앱, 주별 일일 평균"
+            "value" : "선택한 앱, 이번 주 일일 평균"
           }
         },
         "ky" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Тандалган колдонмолор, апта боюнча күнүмдүк орточо"
+            "value" : "Тандалган колдонмолор, ушул аптадагы күнүмдүк орточо"
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pasirinktos programėlės, dienos vidurkis pagal savaites"
+            "value" : "Pasirinktos programėlės, dienos vidurkis šią savaitę"
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "തിരഞ്ഞെടുത്ത ആപ്പുകൾ, ആഴ്ച തിരിച്ചുള്ള പ്രതിദിന ശരാശരി"
+            "value" : "തിരഞ്ഞെടുത്ത ആപ്പുകൾ, ഈ ആഴ്ചത്തെ പ്രതിദിന ശരാശരി"
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "निवडलेली ॲप्स, आठवड्यानुसार दैनिक सरासरी"
+            "value" : "निवडलेली ॲप्स, या आठवड्याची दैनिक सरासरी"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App dipilih, purata harian mengikut minggu"
+            "value" : "App dipilih, purata harian minggu ini"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Valgte apper, daglig gjennomsnitt per uke"
+            "value" : "Valgte apper, daglig gjennomsnitt denne uken"
           }
         },
         "ne" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "छानिएका एपहरू, हप्ताअनुसार दैनिक औसत"
+            "value" : "छानिएका एपहरू, यो हप्ताको दैनिक औसत"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geselecteerde apps, daggemiddelde per week"
+            "value" : "Geselecteerde apps, daggemiddelde deze week"
           }
         },
         "or" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ବଛାଯାଇଥିବା ଆପ୍, ସପ୍ତାହ ଅନୁସାରେ ଦୈନିକ ହାରାହାରି"
+            "value" : "ବଛାଯାଇଥିବା ଆପ୍, ଏହି ସପ୍ତାହର ଦୈନିକ ହାରାହାରି"
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ਚੁਣੀਆਂ ਐਪਾਂ, ਹਫ਼ਤੇ ਮੁਤਾਬਕ ਰੋਜ਼ਾਨਾ ਔਸਤ"
+            "value" : "ਚੁਣੀਆਂ ਐਪਾਂ, ਇਸ ਹਫ਼ਤੇ ਦੀ ਰੋਜ਼ਾਨਾ ਔਸਤ"
           }
         },
         "pa-Arab" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "چنیاں ایپاں، ہفتے وار روزانہ اوسط"
+            "value" : "چنیاں ایپاں، اس ہفتے دی روزانہ اوسط"
           }
         },
         "pcm" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apps wey you choose, daily average for each week"
+            "value" : "Apps wey you choose, daily average for dis week"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybrane aplikacje, średnia dzienna w tygodniach"
+            "value" : "Wybrane aplikacje, średnia dzienna w tym tygodniu"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apps selecionados, média diária por semana"
+            "value" : "Apps selecionados, média diária nesta semana"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apps selecionadas, média diária por semana"
+            "value" : "Apps selecionadas, média diária esta semana"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aplicații selectate, media zilnică pe săptămână"
+            "value" : "Aplicații selectate, media zilnică săptămâna aceasta"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выбранные приложения, в среднем за день по неделям"
+            "value" : "Выбранные приложения, в среднем за день на этой неделе"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vybrané aplikácie, denný priemer po týždňoch"
+            "value" : "Vybrané aplikácie, denný priemer tento týždeň"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Izbrane aplikacije, dnevno povprečje po tednih"
+            "value" : "Izbrane aplikacije, dnevno povprečje ta teden"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Valda appar, dagligt genomsnitt per vecka"
+            "value" : "Valda appar, dagligt genomsnitt denna vecka"
           }
         },
         "sw" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Programu zilizochaguliwa, wastani wa kila siku kwa wiki"
+            "value" : "Programu zilizochaguliwa, wastani wa kila siku wiki hii"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "தேர்ந்தெடுத்த செயலிகள், வார வாரியாக தினசரி சராசரி"
+            "value" : "தேர்ந்தெடுத்த செயலிகள், இந்த வாரத்தின் தினசரி சராசரி"
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ఎంచుకున్న యాప్‌లు, వారం వారీగా రోజువారీ సగటు"
+            "value" : "ఎంచుకున్న యాప్‌లు, ఈ వారం రోజువారీ సగటు"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "แอปที่เลือก ค่าเฉลี่ยต่อวันรายสัปดาห์"
+            "value" : "แอปที่เลือก ค่าเฉลี่ยต่อวันสัปดาห์นี้"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seçili uygulamalar, haftalık günlük ortalama"
+            "value" : "Seçili uygulamalar, bu haftaki günlük ortalama"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вибрані програми, у середньому за день по тижнях"
+            "value" : "Вибрані програми, у середньому за день цього тижня"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "منتخب ایپس، ہفتہ وار یومیہ اوسط"
+            "value" : "منتخب ایپس، اس ہفتے کی یومیہ اوسط"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ứng dụng đã chọn, trung bình mỗi ngày theo tuần"
+            "value" : "Ứng dụng đã chọn, trung bình mỗi ngày tuần này"
           }
         },
         "yue" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已選取嘅 App，每星期嘅每日平均"
+            "value" : "已選取嘅 App，今個星期嘅每日平均"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已选 App，按周统计的每日平均"
+            "value" : "已选 App，本周每日平均"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已選 App，按週統計的每日平均"
+            "value" : "已選 App，本週每日平均"
           }
         }
       }

@@ -105,7 +105,8 @@ struct InsightsReportData {
 
     /// Average per day over `count` days starting at `from`, clipped to today.
     private func average(_ value: (Day) -> TimeInterval, from: Date, count: Int) -> TimeInterval {
-        let days = (0..<count).map { date($0, from: from) }.filter { $0 <= today }
+        // Only days since Insights started (or was erased): earlier days aren't zeros.
+        let days = (0..<count).map { date($0, from: from) }.filter { $0 >= start && $0 <= today }
         guard !days.isEmpty else { return 0 }
         return days.reduce(0) { $0 + (self.days[$1].map(value) ?? 0) } / Double(days.count)
     }
@@ -297,7 +298,7 @@ struct InsightsReportView: View {
             Section {
                 VStack(alignment: .leading, spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(text("Selected apps, daily average by week"))
+                        Text(text("Selected apps, daily average this week"))
                             .font(.subheadline).foregroundStyle(.secondary)
                         Text(InsightsReportFormat.duration(apps.current))
                             .font(.system(.largeTitle, design: .rounded).weight(.bold))
@@ -335,7 +336,7 @@ struct InsightsReportView: View {
             }
         }
         .frame(height: 140)
-        .accessibilityLabel(text("Selected apps, daily average by week"))
+        .accessibilityLabel(text("Selected apps, daily average this week"))
     }
 
     // MARK: Slowth's own counts: rows with nothing to report are left out
