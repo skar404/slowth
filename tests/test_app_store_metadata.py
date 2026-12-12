@@ -153,15 +153,16 @@ class MetadataTests(unittest.TestCase):
             keywords = (Path(folder) / 'en-US' / 'keywords.txt').read_text(encoding='utf-8').strip().split(',')
             self.assertEqual(keywords[:2], ['blocker', 'safari'])
             self.assertEqual(keywords[-4:], ['instagram', 'youtube', 'tiktok', 'facebook'])
-            russian = (Path(folder) / 'ru' / 'keywords.txt').read_text(encoding='utf-8').strip()
-            self.assertTrue(russian.startswith('шортсы,рилсы,'))
-            self.assertTrue(russian.endswith(',инстаграм,ютуб,тикток'))
-            self.assertLessEqual(metadata_check.length(russian), 100)
             # In-app blocking is not on Mac: its listing keeps its own promotional text and description.
             self.assertEqual(sorted(path.name for path in (Path(folder) / 'en-US').iterdir()),
                              ['keywords.txt', 'marketing_url.txt', 'name.txt', 'subtitle.txt', 'support_url.txt'])
+            # Without keywordsMac a Mac localization keeps its live keywords: the iOS list is not reused.
             self.assertEqual(sorted(path.name for path in (Path(folder) / 'ru').iterdir()),
-                             ['keywords.txt', 'marketing_url.txt', 'name.txt', 'subtitle.txt', 'support_url.txt'])
+                             ['marketing_url.txt', 'name.txt', 'subtitle.txt', 'support_url.txt'])
+            with_mac_keywords = sorted(locale for locale, entry in self.metadata['locales'].items()
+                                       if 'keywordsMac' in entry)
+            self.assertEqual(sorted(path.parent.name for path in Path(folder).glob('*/keywords.txt')),
+                             with_mac_keywords)
 
     def test_metadata_file_is_stable_json(self):
         text = metadata_check.METADATA.read_text(encoding='utf-8')

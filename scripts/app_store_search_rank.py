@@ -33,6 +33,8 @@ QUERIES = [
     ('ru', 'блокировка рилс'), ('ru', 'блокировка шортс'), ('jp', 'リール ブロック'),
     ('jp', 'ショート ブロック'), ('kr', '릴스 차단'), ('kr', '쇼츠 차단'),
     ('id', 'blokir reels'), ('tw', '封鎖 Reels'),
+    # Added after the first run on 12 December 2026; append new queries at the end.
+    ('us', 'block tiktok'), ('us', 'instagram reels blocker'),
 ]
 
 

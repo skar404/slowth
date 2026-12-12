@@ -187,18 +187,23 @@ def export(metadata, description, target, platform='ios', service_names=False):
 
     The promotional text and the description present in-app blocking, which Slowth
     has on iPhone and iPad only. The macOS export leaves both out, so the Mac
-    listing keeps its own Safari texts.
+    listing keeps its own Safari texts. It writes keywords only for localizations
+    with `keywordsMac`; the others keep their live Mac keywords.
     """
-    files = {'name': 'name.txt', 'subtitle': 'subtitle.txt', 'keywords': 'keywords.txt'}
-    if platform == 'ios':
-        files['promotionalText'] = 'promotional_text.txt'
     for locale, entry in sorted(metadata['locales'].items()):
         folder = Path(target) / locale
         folder.mkdir(parents=True, exist_ok=True)
         values = dict(entry)
-        if platform == 'macos' and 'keywordsMac' in entry:
+        files = {'name': 'name.txt', 'subtitle': 'subtitle.txt'}
+        if platform == 'ios':
+            files['keywords'] = 'keywords.txt'
+            files['promotionalText'] = 'promotional_text.txt'
+        elif 'keywordsMac' in entry:
+            # The iOS keywords describe in-app blocking. A Mac localization without
+            # its own list keeps the keywords it has in App Store Connect.
             values['keywords'] = entry['keywordsMac']
-        if service_names:
+            files['keywords'] = 'keywords.txt'
+        if service_names and 'keywords' in files:
             values['keywords'] = with_service_names(values['keywords'], entry.get('serviceNames', ''))
         for field, name in files.items():
             (folder / name).write_text(values[field] + '\n', encoding='utf-8')
@@ -221,8 +226,9 @@ def main(argv=None):
     parser.add_argument('--export', metavar='DIR',
                         help='write fastlane-style metadata/<locale>/<field>.txt files to DIR')
     parser.add_argument('--platform', choices=['ios', 'macos'], default='ios',
-                        help='listing to export; macos uses keywordsMac and omits the promotional text '
-                             'and description, which are written for iPhone and iPad (default: ios)')
+                        help='listing to export; macos writes keywords only from keywordsMac and omits the '
+                             'promotional text and description, which are written for iPhone and iPad '
+                             '(default: ios)')
     parser.add_argument('--service-names', action='store_true',
                         help='export keywords with the names of the filtered services appended '
                              '(App Store Connect Help does not allow them; see APP_STORE_LOCALIZATION.md)')

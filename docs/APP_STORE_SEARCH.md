@@ -101,9 +101,11 @@ Searching for the live localized names themselves, same method and day:
   "リール・ショートをブロック".
 - **Words outside the name help only where few apps compete.** Slowth is second
   in the United States for "block tiktok" and twelfth for "instagram reels
-  blocker", so those service names are indexed from a field other than the
-  English name or subtitle. For "block reels", where 32 apps match in the name,
-  the same kind of indexing leaves it 25th.
+  blocker". "tiktok" is in the live English keywords. "instagram" is in none
+  of the name, subtitle or keyword fields of the iPhone listing, only in the
+  description and in some Mac keyword lists, so how Slowth ranks for it is not
+  explained by the fields Apple documents as searchable. For "block reels",
+  where 32 apps match in the name, a keyword match leaves it 25th.
 
 Apple says search relevance uses the app name, subtitle, keywords and primary
 category, and that downloads, ratings and reviews also affect ranking. A new
@@ -150,8 +152,10 @@ text for all 50 localizations, checked by
   the Mac App Store listing gets the new ones too. Its description is a
   separate, shorter Safari text, and Slowth does not block inside apps on Mac.
   The promotional text and the new description are therefore for the iPhone
-  and iPad listing only; the macOS export holds the name, subtitle, keywords
-  and URLs.
+  and iPad listing only. The Mac keywords stay as they are for now: the macOS
+  export writes keywords only for localizations with their own `keywordsMac`
+  list, and this release uploads nothing to the Mac listing beyond the shared
+  name and subtitle.
 
 Two details of the live descriptions need attention in the store-operations
 project. The descriptions checked (English, Russian and Japanese) still
@@ -205,12 +209,12 @@ way.
 1. Promotional text can be set on the live iOS version now. Apple's API
    documentation says it can be updated at any time, unlike the other version
    texts.
-2. Name, subtitle and keywords go out with the next version submitted for
-   review, for iOS and macOS, and the English description with the iOS
-   version. Export with
-   `python3 scripts/check_app_store_metadata.py --export DIR`, adding
-   `--platform macos` for the Mac listing. The United States listing already
-   links to `https://slowth.app/` as developer website.
+2. Name and subtitle, shared by iOS and macOS, go out with the next version
+   submitted for review, together with the iOS keywords and the English
+   description of the iOS version. The Mac keywords stay as they are for now.
+   Export with `python3 scripts/check_app_store_metadata.py --export DIR`. The
+   United States listing already links to `https://slowth.app/` as developer
+   website.
 3. If App Review rejects "Reels" or "Shorts" in a name, keep the new subtitle,
    fall back to the live name for that localization and move the two words to
    the start of its keyword list.

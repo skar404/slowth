@@ -8,9 +8,9 @@ match `appStore` in `Localization/locales.json`.
 The name and subtitle are shared by the iPhone, iPad and Mac listings. The
 promotional text and the description are written for iPhone and iPad, where
 Slowth blocks inside apps; on Mac it is a Safari extension only. The English
-localizations therefore carry `keywordsMac` for the macOS version, and the
-macOS export leaves out the promotional text and the description, so the Mac
-listing keeps the Safari texts it has.
+localizations carry `keywordsMac` for the macOS version. The macOS export
+leaves out the promotional text and the description, and the keywords of every
+other localization, so the Mac listing keeps the Safari texts it has.
 
 ```sh
 python3 scripts/check_app_store_metadata.py                 # validate
@@ -23,7 +23,9 @@ python3 scripts/check_app_store_metadata.py --export build/store-metadata-mac --
 `promotional_text.txt`, `support_url.txt` and `marketing_url.txt` (the fastlane
 `metadata` layout), plus `description.txt` for the English localizations. Other
 localizations keep the description that is already in App Store Connect. With
-`--platform macos` there is no `promotional_text.txt` or `description.txt`.
+`--platform macos` there is no `promotional_text.txt` or `description.txt`, and
+`keywords.txt` is written only from `keywordsMac`: a localization without it
+keeps the keywords its Mac listing already has.
 Uploading to App Store Connect stays with the store-operations project.
 
 Why the names changed, the measurements behind them and the screenshot brief are
