@@ -306,6 +306,8 @@ footer .wordmark, footer nav { max-width: 100%; }
 }
 @media (max-width: 500px) {
   .site-header { column-gap: .45rem; }
+  /* Long locales would wrap a fifth link onto its own row; the footer keeps the GitHub link. */
+  .site-header > nav .nav-source { display: none; }
   .language-switcher { max-width: 9.5rem; }
   .language-switcher summary { padding: .4rem .55rem; }
 }
