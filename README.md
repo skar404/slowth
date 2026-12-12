@@ -1,34 +1,103 @@
 <div align="center">
 
-<img src="docs/icon.png" width="120" alt="Slowth app icon" />
+<img src="docs/icon.png" width="112" alt="Slowth app icon: a sloth hugging a no-entry sign" />
 
-# Slowth — Short Video Blocker
+# Slowth
 
-**Infinite scroll is a bug. This is the patch.**
+### Block Reels & Shorts. Inside your apps.
 
-Slowth helps you use social media on your own terms. Hide Shorts, Reels and distracting recommendations, limit endless feeds, or block an entire supported website — without giving up the useful parts of the service.
+Slowth is a free, open-source short-video blocker for iPhone, iPad and Mac. It takes the endless feed out of social media and leaves the rest.
+On iPhone and iPad it interrupts Instagram Reels, YouTube Shorts and Stories **inside the native apps**.
+In Safari, on Mac too, it removes Shorts and Reels from the page and caps bottomless feeds.
 
-Free and open source. No Slowth account, no mandatory subscription, no tracking analytics.
+Everything runs on your device. No account, no subscription, no tracking.
 
-[![Download on the App Store](https://img.shields.io/badge/Download-App_Store-0D96F6?logo=apple&logoColor=white)](https://apps.apple.com/us/app/slowth-short-video-blocker/id6764140763)
-[![Website](https://img.shields.io/badge/Website-slowth.app-6E56CF)](https://slowth.app/)
+[![Download on the App Store](https://img.shields.io/badge/Download-App_Store-0D96F6?logo=apple&logoColor=white)](https://apps.apple.com/app/id6764140763)
+[![Latest release](https://img.shields.io/github/v/release/skar404/slowth?label=Release&color=3f6b4b)](https://github.com/skar404/slowth/releases/latest)
+[![Source checks](https://github.com/skar404/slowth/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/skar404/slowth/actions/workflows/ci.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
-[Latest release](https://github.com/skar404/slowth/releases/latest) · [Privacy](#privacy) · [Get help](#feedback-and-support)
+[Website](https://slowth.app/) · [Setup guide](https://slowth.app/support.html) · [How it works](#how-in-app-blocking-works) · [Privacy](#privacy) · [Contribute](#contributing)
 
 </div>
 
 <p align="center">
-  <img src="docs/showcase-00.jpg" width="30%" alt="Slowth on iPhone" />
-  <img src="docs/showcase-01.jpg" width="30%" alt="App protection and temporary access" />
-  <img src="docs/showcase-02.jpg" width="30%" alt="Safari blocking settings" />
+  <img src="docs/screens.png" width="880" alt="Three Slowth screens on iPhone: the Apps tab with monitoring and the selected apps, the three-step setup for app protection, and the Safari tab with per-site switches" />
 </p>
 
-*Screenshots illustrate an earlier interface; the current release includes an updated Web apps launcher and additional filters.*
+<p align="center"><em>Captured from the November 2026 build. Later releases add a Web apps launcher and more site filters.</em></p>
+
+> **Infinite scroll is a bug. This is the patch.**
+
+You open Instagram to answer a message and look up forty minutes later. Deleting the app is no fix when your friends are in it. Slowth steps between you and the part that was built to keep you there.
+
+If Slowth gives you an evening back, a ⭐ on this repository helps other people find it.
+
+## Why Slowth
+
+- **It works inside native apps.** iOS gives developers no way to hide a tab in someone else's app, so most blockers work only in Safari or in a browser of their own. Slowth recognizes Reels, Shorts and Stories on the screen with a small on-device Core ML model and asks Screen Time to shield the app for a short rest. No jailbreak, VPN or configuration profile.
+- **Three ways to block.** Native apps on iPhone and iPad, a Safari extension on iPhone, iPad and Mac, and built-in web apps that open each service with the same filters and no screen recording.
+- **Private by construction.** No Slowth account, analytics, advertising SDK or developer backend. Screen frames are analyzed in memory on the device and are neither saved nor uploaded.
+- **Free and open.** GPLv3, no subscription, no paywall. The App Store build offers optional one-time tips; they unlock nothing.
+- **No third-party libraries.** Apple frameworks, SwiftUI and plain JavaScript; no SDKs or package dependencies to audit.
+- **Releases you can check.** Signed source tags, pinned model inputs, checksums and GitHub provenance attestations. See [build trust and provenance](docs/BUILD_TRUST.md).
+- **Honest about its limits.** Recognition is experimental and can miss content or block an ordinary screen. The [limitations](#limitations) are part of the documentation, not the fine print.
+
+## How in-app blocking works
+
+<p align="center">
+  <img src="docs/how-it-works.svg" width="880" alt="Pipeline: you start a screen broadcast with ReplayKit; each frame is downscaled to 192 by 384 pixels in memory; a Core ML classifier labels it four times a second; a detection must hold in 3 of the last 5 frames; Screen Time then shields the selected apps for a short rest. Nothing leaves the device." />
+</p>
+
+Slowth cannot remove a tab or a single video from a third-party app. It combines three Apple frameworks instead:
+
+1. **Screen Time.** You choose the apps to protect. Slowth uses Family Controls and Managed Settings to put a system shield over them.
+2. **ReplayKit.** You start a screen broadcast yourself, from Apple's system prompt. The recording indicator stays visible for as long as it runs.
+3. **Core ML.** A compact classifier (11 classes, 192 × 384 input) labels the screen four times a second: YouTube Shorts, Instagram or Facebook Reels and Stories, short videos on X, or an ordinary screen. A detection has to hold in 3 of the last 5 frames before anything happens.
+
+When a restricted screen is recognized, Slowth shields the selected apps for a short rest instead of hiding the individual video. Ordinary screens stay available between detections. With monitoring off, selected apps stay shielded unless a pause or soft blocking allows them, so stopping the broadcast is not an unblock button.
+
+The published model bundle is under 1 MB. The model runs in the broadcast extension; the host app ships no copy of it. Enforcement is fail-closed: if the classifier or storage fails, the policy keeps protection on rather than clearing it.
+
+Deeper reading: [blocking architecture and policy](iOS/Blocking/README.md) · [model history and evaluation](docs/FLAT_MODEL.md) · [model metadata](RealtimeShield/FlatDetector15Metadata.json)
+
+## What it blocks
+
+### In native apps (iPhone and iPad, beta)
+
+The current recognition model covers YouTube Shorts, Instagram Reels and Stories, Facebook Reels and Stories, and short-video surfaces on X. It does not recognize every type of content or every service in the web catalog.
+
+Any other app in Apple's Screen Time picker, such as TikTok, Snapchat or a game, can be selected for whole-app blocking. Selecting an app does not teach the model to recognize its content.
+
+### In Safari and the built-in Web apps
+
+Eight services, each with its own switches. Combine the filters or block the whole site.
+
+| Service | Available content and feed filters |
+| --- | --- |
+| YouTube | Block Shorts; hide Home feed (open Subscriptions instead); limit infinite feed; disable next-video autoplay; hide suggested videos |
+| Instagram | Block Reels; limit infinite feed; Stories control; open Following; hide suggested accounts |
+| TikTok | Limit infinite feed; open Following; hide purchase and install offers |
+| Facebook | Block Reels; limit infinite feed; open Feeds |
+| X (Twitter) | Block Explore & trends; open Following; hide suggested accounts |
+| Threads | Open Following |
+| Reddit | Open Following; hide promoted posts; hide recommendations; use old Reddit |
+| LinkedIn | Open Network feed; hide promoted posts and recommendations; hide news sidebar |
+
+**Whole-site blocking is available for all eight services** and overrides the other filters for that site. This is a fixed service catalog, not a general-purpose website blacklist.
+
+<details>
+<summary>How the feed filters behave</summary>
+
+The infinite-feed filter limits scrolling rather than removing every post. On Instagram it also covers Explore and Stories; Stories behavior includes reminders and is not a guarantee that every story disappears. On TikTok the feed limit stops scrolling after four screens on Home, For You, Following and Friends, while direct video links, search and profiles remain available. YouTube's infinite-feed limit targets Home; the separate Home-feed switch redirects Home to Subscriptions. Autoplay and suggested-video controls are independent.
+
+Filters act on supported website surfaces and depend on their current layout. They are not a universal ad blocker, and sites can change in ways that require rule updates.
+
+</details>
 
 ## Get started
 
-[Download Slowth from the App Store](https://apps.apple.com/us/app/slowth-short-video-blocker/id6764140763) for iPhone, iPad or Mac. On Mac, you can also install the signed and notarized `Slowth-macOS.zip` from [GitHub Releases](https://github.com/skar404/slowth/releases/latest): unzip it and move Slowth.app to Applications.
+[Download Slowth from the App Store](https://apps.apple.com/app/id6764140763) for iPhone, iPad or Mac. On Mac, you can also install the signed and notarized `Slowth-macOS.zip` from [GitHub Releases](https://github.com/skar404/slowth/releases/latest): unzip it and move Slowth.app to Applications.
 
 Choose the kind of protection that works for you:
 
@@ -44,26 +113,7 @@ Choose the kind of protection that works for you:
 
 You can use Safari and Web apps without enabling native app protection. If native protection is enabled as well, iOS may shield a website associated with a selected app; an app-only selection does not guarantee that its website remains accessible. On Mac, Slowth provides Safari blocking only, not screen monitoring or native app blocking.
 
-## Supported websites and filters
-
-Slowth supports the following eight services in Safari and in its built-in Web apps. Each service has its own set of switches; you can combine the filters or enable whole-site blocking instead.
-
-| Service | Available content and feed filters |
-| --- | --- |
-| YouTube | Block Shorts; hide Home feed (open Subscriptions instead); limit infinite feed; disable next-video autoplay; hide suggested videos |
-| Instagram | Block Reels; limit infinite feed; Stories control; open Following; hide suggested accounts |
-| TikTok | Limit infinite feed; open Following; hide purchase and install offers |
-| Facebook | Block Reels; limit infinite feed; open Feeds |
-| X (Twitter) | Block Explore & trends; open Following; hide suggested accounts |
-| Threads | Open Following |
-| Reddit | Open Following; hide promoted posts; hide recommendations; use old Reddit |
-| LinkedIn | Open Network feed; hide promoted posts and recommendations; hide news sidebar |
-
-**Whole-site blocking is available for all eight services** and overrides the other filters for that site. This is a fixed service catalog, not a general-purpose website blacklist.
-
-The infinite-feed filter limits scrolling rather than removing every post. On Instagram it also covers Explore and Stories; Stories behavior includes reminders and is not a guarantee that every story disappears. On TikTok the feed limit stops scrolling after four screens on Home, For You, Following and Friends, while direct video links, search and profiles remain available. YouTube's infinite-feed limit targets Home; the separate Home-feed switch redirects Home to Subscriptions. Autoplay and suggested-video controls are independent.
-
-Filters act on supported website surfaces and depend on their current layout. They are not a universal ad blocker, and sites can change in ways that require rule updates.
+The [step-by-step setup guide](https://slowth.app/support.html) covers permissions, pauses and troubleshooting.
 
 ## Built-in Web apps (iPhone and iPad)
 
@@ -78,22 +128,6 @@ The embedded browser verifies that its bundled extension can communicate with th
 
 **Browser limitations (beta):** this is a curated web-app launcher, not a full browser with arbitrary URL entry, a global history or a bookmark manager. External links and authentication popups may open in the originating profile. Some sign-in flows, including Google/YouTube passkey authentication, may fail. Browser-entitlement approval and successful passkey support are not established by this release. See [browser compatibility notes](docs/WEB_BROWSER_REQUEST.md).
 
-## Native app protection (beta)
-
-Website filters and native app detection are different features. Slowth cannot directly remove interface elements from third-party native iOS apps. Instead, it combines Apple's Screen Time controls with optional on-device screen recognition:
-
-1. **Screen Time:** choose the apps you want to protect. Slowth uses Apple's Family Controls and Managed Settings to apply a system shield.
-2. **ReplayKit:** start a screen broadcast yourself to allow real-time recognition. Apple's recording indicator remains visible.
-3. **Core ML:** recognize supported short-video or story content locally. If a restricted content type is detected, Slowth can temporarily shield selected apps rather than hiding the individual video.
-
-The current recognition model covers YouTube Shorts, Instagram Reels and Stories, Facebook Reels and Stories, and short-video surfaces on X. It does not recognize every type of content or every service supported in the web catalog.
-
-The grouped app selection lets you choose up to 50 apps, configure shared short-video and Stories restrictions, and allow per-app content exceptions. Pauses apply to the group; a detection can shield multiple selected apps according to their settings. Selecting another app does not teach the model to recognize its content. Per-app content exceptions affect detection-triggered rests, not all forms of app protection.
-
-Normally selected apps remain protected when the broadcast is stopped. Optional soft YouTube protection handles foreground usage differently to accommodate background playback. A temporary pause can also allow access. Stopping a broadcast is not a general unblock action.
-
-Recognition is experimental: false detections, missed detections, and differences across devices and app versions are possible. The Release build uses Flat 15 (`flat-15-seed7-20261028`); the model metadata explicitly marks it as unqualified, with no independent holdout or physical-iPhone qualification. Automated tests are not a substitute for real-device validation. See the [blocking architecture](iOS/Blocking/README.md) and [model metadata](RealtimeShield/FlatDetector15Metadata.json) for details.
-
 ## Pauses and Strict mode
 
 Temporary pauses on iPhone and iPad let you use protected services when necessary; restrictions resume when the pause ends. Native detection can also trigger progressively longer rests. Configure pause behavior in the app.
@@ -101,6 +135,25 @@ Temporary pauses on iPhone and iPad let you use protected services when necessar
 Strict mode locks enabled restrictions for 24 hours and persists across app restarts. Starting with version 2026.11.2, you can cancel a newly enabled Strict mode during its first minute. After that, you can strengthen supported restrictions but cannot weaken them; whole-site blocking cannot be newly enabled while the lock is active. A stricter native-app pause policy can also prevent pauses. Blocking-rule changes are deferred until the lock expires.
 
 Strict mode is a voluntary commitment tool, not tamper-proof parental control or a guarantee of system-wide enforcement.
+
+## Limitations
+
+- **Recognition is experimental.** False detections, missed detections, and differences across devices and app versions are possible. The Release build uses Flat 15 (`flat-15-seed7-20261028`); the model metadata explicitly marks it as unqualified, with no independent holdout or physical-iPhone qualification. Automated tests are not a substitute for real-device validation.
+- **The shield covers the whole app.** Website filters and native app detection are different features. Slowth cannot directly remove interface elements from third-party native iOS apps; a detection can shield multiple selected apps according to their settings.
+- **The broadcast sees the whole screen.** While monitoring runs, ReplayKit supplies images of whatever is on screen, which can include other apps and sensitive information. Choosing apps limits what is blocked, not what the broadcast contains. See [Privacy](#privacy).
+- **iOS can stop a broadcast.** Slowth cannot silently restart one for you; return to the app and start monitoring again.
+- **Web filters follow site layouts.** Sites can change in ways that require rule updates.
+- **Mac is Safari only.** Screen monitoring and native app blocking are iPhone and iPad features.
+- **No Android app.** Android is a proposed research and prototype workstream, not an available product.
+
+<details>
+<summary>Native app protection in detail</summary>
+
+The grouped app selection lets you choose up to 50 apps, configure shared short-video and Stories restrictions, and allow per-app content exceptions. Pauses apply to the group; a detection can shield multiple selected apps according to their settings. Selecting another app does not teach the model to recognize its content. Per-app content exceptions affect detection-triggered rests, not all forms of app protection.
+
+Normally selected apps remain protected when the broadcast is stopped. Optional soft YouTube protection handles foreground usage differently to accommodate background playback. A temporary pause can also allow access. Stopping a broadcast is not a general unblock action.
+
+</details>
 
 ## Privacy
 
@@ -116,30 +169,18 @@ Slowth is not entirely network-free: websites, public rule downloads, and visits
 
 Read the [privacy policy](https://slowth.app/privacy.html) and inspect the public source for the implementation. The privacy description here refers specifically to version 2026.11.5 of the main Slowth app.
 
-## Release status
+<a name="feedback-and-support"></a>
 
-The latest stable GitHub app release as of **December 4, 2026** is **[2026.11.5 (build 41)](https://github.com/skar404/slowth/releases/tag/v2026.11.5)**, published on November 28, 2026. The US App Store listing also shows version 2026.11.5; store availability and rollout can vary by platform and region.
+## Contributing
 
-Highlights of 2026.11.5 ([PR #24](https://github.com/skar404/slowth/pull/24)):
+Bug reports, filter fixes and ideas are welcome, in any language. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
-- Expanded Safari and Web apps support to eight services, including Threads, Reddit and LinkedIn.
-- Independent YouTube autoplay and suggested-video switches.
-- A new Web apps grid, service shortcuts, alternate app icons and browser privacy improvements.
-- Verified WebKit startup and better recovery from temporary native-messaging failures.
+- **Something is blocked that should not be, or the other way round?** Open an [issue](https://github.com/skar404/slowth/issues/new/choose). Include your Slowth version, OS version, device model, affected service, and whether you were using Safari, a Web app or native app detection. Describe the expected and actual behavior; avoid sharing private messages, credentials or other sensitive information.
+- **A website changed and a filter broke?** The website filters are plain JavaScript in [`WebExt/content/`](WebExt/content) with a Node test suite. You can fix and test them without a Mac.
+- **An idea, or a service you would like supported?** Start a [discussion](https://github.com/skar404/slowth/discussions) or use the request form.
+- **Found a security or privacy problem?** Please report it privately; see [SECURITY.md](SECURITY.md).
 
-The release includes a universal, Developer ID-signed and notarized macOS ZIP for direct installation. The iOS IPA and Mac App Store package in GitHub Releases are the artifacts uploaded to TestFlight, published for verification; install store builds through TestFlight (when available to you) or the App Store. TestFlight processing and public App Store publication are separate steps.
-
-Signed source tags, pinned model inputs, checksums and GitHub provenance attestations are available for release verification. They do not prove that an App Store download is byte-for-byte identical to the uploaded file, nor do they establish independent security or model-quality certification. See [build trust and provenance](docs/BUILD_TRUST.md).
-
-## Feedback and support
-
-Have a bug report, an idea for a new filter, or a service you would like to see supported? Open an [issue](https://github.com/skar404/slowth/issues), start a [discussion](https://github.com/skar404/slowth/discussions), or visit [Slowth Support](https://slowth.app/support.html).
-
-For blocking issues, include your Slowth version, OS version, device model, affected service, and whether you were using Safari, a Web app or native app detection. Describe the expected and actual behavior; avoid sharing private messages, credentials or other sensitive information.
-
-Slowth is maintained by Denis Malin as a free, open-source project. Donations are optional. The project plans to fund long-term maintenance through donations and grants, without requiring a subscription.
-
-The published funding proposal requests USD 10,000 for six months of development after funding is received. This is a request, not an awarded grant. It covers usability, model improvement and evaluation, Apple-platform compatibility testing, independent build/release verification, outreach and an experimental Android feasibility prototype. No production Android release or full security audit is promised. See the [budget](BUDGET.md) and [funding manifest](funding.json). For funding and collaboration, contact [denis@malina.page](mailto:denis@malina.page).
+You can also visit [Slowth Support](https://slowth.app/support.html) or write to [denis@malina.page](mailto:denis@malina.page).
 
 ## For developers
 
@@ -172,6 +213,22 @@ Further reading:
 - [Model preparation and project boundaries](scripts/README.md#prepare-model-resources)
 
 This repository contains the app targets, shared resources, build/release tooling and runtime tests. ML tooling, App Store operations and screenshot production are handled by the separate `slowth-dataset`, `slowth-app-store` and `slowth-marketing` projects. App builds use pinned, prepared model exports rather than requiring a training-dataset checkout.
+
+## Releases and verification
+
+Stable versions are published on [GitHub Releases](https://github.com/skar404/slowth/releases) and in the [App Store](https://apps.apple.com/app/id6764140763). Store availability and rollout can vary by platform and region, and TestFlight processing and public App Store publication are separate steps, so the two can briefly show different versions.
+
+App releases on GitHub normally include a universal, Developer ID-signed and notarized macOS ZIP for direct installation. The iOS IPA and Mac App Store package in GitHub Releases are the artifacts uploaded to TestFlight, published for verification; install store builds through TestFlight (when available to you) or the App Store.
+
+Signed source tags, pinned model inputs, checksums and GitHub provenance attestations are available for release verification. They do not prove that an App Store download is byte-for-byte identical to the uploaded file, nor do they establish independent security or model-quality certification. See [build trust and provenance](docs/BUILD_TRUST.md).
+
+## Support the project
+
+Slowth is maintained by Denis Malin as a free, open-source project. One independent developer; no venture capital, growth team or A/B testing department. Donations are optional. The project plans to fund long-term maintenance through donations and grants, without requiring a subscription.
+
+The published funding proposal requests USD 10,000 for six months of development after funding is received. This is a request, not an awarded grant. It covers usability, model improvement and evaluation, Apple-platform compatibility testing, independent build/release verification, outreach and an experimental Android feasibility prototype. No production Android release or full security audit is promised. See the [budget](BUDGET.md) and [funding manifest](funding.json). For funding and collaboration, contact [denis@malina.page](mailto:denis@malina.page).
+
+The cheapest way to help is free: ⭐ the repository, tell someone who keeps losing evenings to Reels, or [report what broke](https://github.com/skar404/slowth/issues/new/choose).
 
 ## License
 

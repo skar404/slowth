@@ -68,6 +68,28 @@ class SnapshotTests(unittest.TestCase):
         self.assertFalse(release.public_path('.github/ISSUE_TEMPLATE/private.yml'))
         self.assertFalse(release.public_path('.github/ISSUE_TEMPLATE/.env'))
 
+    def test_community_files_snapshot_preserves_files_and_index(self):
+        files = {
+            'CONTRIBUTING.md': '# Contributing\n',
+            'SECURITY.md': '# Security policy\n',
+            '.github/PULL_REQUEST_TEMPLATE.md': '## What changed\n',
+            '.github/ISSUE_TEMPLATE/feature_request.yml': 'name: Filter or service request\n',
+            'docs/how-it-works.svg': '<svg xmlns="http://www.w3.org/2000/svg"/>\n',
+        }
+        for name, data in files.items():
+            self.write(name, data)
+        png = b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR'
+        (self.root / 'docs/screens.png').write_bytes(png)
+        self.git('add', *files, 'docs/screens.png')
+        before = (self.root / '.git/index').read_bytes()
+        source, _, _ = release.snapshot(self.root, self.work)
+        for name, data in files.items():
+            self.assertEqual((source / name).read_text(), data)
+        self.assertEqual((source / 'docs/screens.png').read_bytes(), png)
+        self.assertEqual(before, (self.root / '.git/index').read_bytes())
+        self.assertFalse(release.public_path('docs/private-notes.md'))
+        self.assertFalse(release.public_path('.github/FUNDING.yml'))
+
     def test_website_snapshot_preserves_public_assets_and_index(self):
         files = {
             '.github/workflows/website.yml': 'name: Website\n',

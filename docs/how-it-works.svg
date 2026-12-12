@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 318" width="1100" height="318" role="img" aria-labelledby="hiw-title hiw-desc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif">
+  <title id="hiw-title">How Slowth blocks short videos inside native iOS apps</title>
+  <desc id="hiw-desc">Five steps. One: you start a screen broadcast with ReplayKit from Apple's system prompt. Two: each frame is downscaled to 192 by 384 pixels in memory and audio is ignored. Three: a Core ML classifier with 11 classes labels the screen four times a second on the device. Four: a Reel, Short or Story must be seen in 3 of the last 5 frames. Five: Screen Time shields the selected apps for a short rest. Frames are not saved or uploaded, and there is no backend.</desc>
+
+  <rect x="1" y="1" width="1098" height="316" rx="24" fill="#f8f7f2" stroke="#d2d5c9" stroke-width="2"/>
+
+  <g fill="none" stroke="#202820" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M221 138h18m-7-7 7 7-7 7"/>
+    <path d="M435 138h18m-7-7 7 7-7 7"/>
+    <path d="M649 138h18m-7-7 7 7-7 7"/>
+    <path d="M863 138h18m-7-7 7 7-7 7"/>
+  </g>
+
+  <g>
+    <rect x="28" y="30" width="188" height="216" rx="18" fill="#dbe6d0"/>
+    <text x="48" y="66" font-size="12" font-weight="700" letter-spacing="1.3" fill="#545e54">1 · REPLAYKIT</text>
+    <text x="48" y="100" font-size="21" font-weight="700" fill="#202820">Broadcast</text>
+    <text font-size="14.5" fill="#3b453b">
+      <tspan x="48" y="134">You start a screen</tspan>
+      <tspan x="48" y="155">broadcast from</tspan>
+      <tspan x="48" y="176">Apple's prompt. The</tspan>
+      <tspan x="48" y="197">recording indicator</tspan>
+      <tspan x="48" y="218">stays visible.</tspan>
+    </text>
+  </g>
+
+  <g>
+    <rect x="242" y="30" width="188" height="216" rx="18" fill="#dbe6d0"/>
+    <text x="262" y="66" font-size="12" font-weight="700" letter-spacing="1.3" fill="#545e54">2 · IN MEMORY</text>
+    <text x="262" y="100" font-size="21" font-weight="700" fill="#202820">Downscale</text>
+    <text font-size="14.5" fill="#3b453b">
+      <tspan x="262" y="134">Each frame is</tspan>
+      <tspan x="262" y="155">reduced to</tspan>
+      <tspan x="262" y="176">192 × 384 pixels.</tspan>
+      <tspan x="262" y="197">Audio is ignored.</tspan>
+    </text>
+  </g>
+
+  <g>
+    <rect x="456" y="30" width="188" height="216" rx="18" fill="#dbe6d0"/>
+    <text x="476" y="66" font-size="12" font-weight="700" letter-spacing="1.3" fill="#545e54">3 · CORE ML</text>
+    <text x="476" y="100" font-size="21" font-weight="700" fill="#202820">Classify</text>
+    <text font-size="14.5" fill="#3b453b">
+      <tspan x="476" y="134">An 11-class model</tspan>
+      <tspan x="476" y="155">labels the screen</tspan>
+      <tspan x="476" y="176">four times a</tspan>
+      <tspan x="476" y="197">second, on the</tspan>
+      <tspan x="476" y="218">device.</tspan>
+    </text>
+  </g>
+
+  <g>
+    <rect x="670" y="30" width="188" height="216" rx="18" fill="#dbe6d0"/>
+    <text x="690" y="66" font-size="12" font-weight="700" letter-spacing="1.3" fill="#545e54">4 · 3 OF 5</text>
+    <text x="690" y="100" font-size="21" font-weight="700" fill="#202820">Vote</text>
+    <text font-size="14.5" fill="#3b453b">
+      <tspan x="690" y="134">A Reel, Short or</tspan>
+      <tspan x="690" y="155">Story has to show</tspan>
+      <tspan x="690" y="176">in 3 of the last</tspan>
+      <tspan x="690" y="197">5 frames.</tspan>
+    </text>
+  </g>
+
+  <g>
+    <rect x="884" y="30" width="188" height="216" rx="18" fill="#202820"/>
+    <text x="904" y="66" font-size="12" font-weight="700" letter-spacing="1.3" fill="#b9c7ad">5 · SCREEN TIME</text>
+    <text x="904" y="100" font-size="21" font-weight="700" fill="#f8f7f2">Shield</text>
+    <text font-size="14.5" fill="#e3e8dc">
+      <tspan x="904" y="134">The selected apps</tspan>
+      <tspan x="904" y="155">are covered for a</tspan>
+      <tspan x="904" y="176">short rest. Then</tspan>
+      <tspan x="904" y="197">ordinary screens</tspan>
+      <tspan x="904" y="218">are back.</tspan>
+    </text>
+  </g>
+
+  <text x="550" y="286" text-anchor="middle" font-size="14.5" fill="#545e54">Nothing leaves the device: frames are not saved or uploaded, and there is no backend.</text>
+</svg>

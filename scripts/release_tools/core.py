@@ -22,6 +22,8 @@ PUBLIC_DIRS = {
 PUBLIC_FILES = {
     'docs/WEB_APPS.md', 'docs/WEB_BROWSER_REQUEST.md',
     '.github/ISSUE_TEMPLATE/bug_report.yml', '.github/ISSUE_TEMPLATE/config.yml',
+    '.github/ISSUE_TEMPLATE/feature_request.yml', '.github/PULL_REQUEST_TEMPLATE.md',
+    'CONTRIBUTING.md', 'SECURITY.md',
     '.github/workflows/ci.yml', '.github/workflows/release-ci.yml', '.github/workflows/release-tag.yml',
     '.github/workflows/website.yml',
     'docs/BUILD_TRUST.md', 'docs/IPAD_LAYOUT.md', 'docs/IPHONE_DUO.md',
@@ -34,6 +36,7 @@ PUBLIC_FILES = {
     'Configs/Privacy/PauseActivity/PrivacyInfo.xcprivacy',
     'Configs/Slowth.storekit', 'docs/icon.png', 'docs/showcase-00.jpg',
     'docs/showcase-01.jpg', 'docs/showcase-02.jpg',
+    'docs/screens.png', 'docs/how-it-works.svg',
 }
 PRIVATE_PARTS = {
     'Models', 'marketing', 'slowth-dataset', 'slowth-app-store', 'slowth-marketing',
