@@ -22,18 +22,21 @@ PUBLIC_DIRS = {
 PUBLIC_FILES = {
     'docs/WEB_APPS.md', 'docs/WEB_BROWSER_REQUEST.md',
     '.github/ISSUE_TEMPLATE/bug_report.yml', '.github/ISSUE_TEMPLATE/config.yml',
+    '.github/ISSUE_TEMPLATE/feature_request.yml', '.github/PULL_REQUEST_TEMPLATE.md',
+    'CONTRIBUTING.md', 'SECURITY.md',
     '.github/workflows/ci.yml', '.github/workflows/release-ci.yml', '.github/workflows/release-tag.yml',
     '.github/workflows/website.yml',
     'docs/BUILD_TRUST.md', 'docs/IPAD_LAYOUT.md', 'docs/IPHONE_DUO.md',
     'docs/FLAT_MODEL.md', 'docs/IOS_LOCALIZATION.md',
     'Package.swift', 'project.yml', 'README.md', 'BUDGET.md', 'funding.json', 'LICENSE', 'APP_STORE_DESCRIPTION.txt',
     'AGENTS.md', 'APP_STORE_LOCALIZATION.md',
-    'APP_REVIEW_NOTES.md', '.gitignore', 'Configs/Local.xcconfig.example',
+    'APP_REVIEW_NOTES.md', '.gitignore', '.gitattributes', 'Configs/Local.xcconfig.example',
     'Configs/Privacy/Defaults/PrivacyInfo.xcprivacy',
     'Configs/Privacy/DefaultsAndTiming/PrivacyInfo.xcprivacy',
     'Configs/Privacy/PauseActivity/PrivacyInfo.xcprivacy',
     'Configs/Slowth.storekit', 'docs/icon.png', 'docs/showcase-00.jpg',
     'docs/showcase-01.jpg', 'docs/showcase-02.jpg',
+    'docs/screens.png', 'docs/how-it-works.svg',
 }
 PRIVATE_PARTS = {
     'Models', 'marketing', 'slowth-dataset', 'slowth-app-store', 'slowth-marketing',
@@ -41,6 +44,8 @@ PRIVATE_PARTS = {
     'analitics', 'app-store', 'tmp', 'temp', 'sandbox', 'dataset', 'datasets',
     '__pycache__', '.git', '.agents', '.codex', 'DerivedData', 'node_modules', '.build', '.swiftpm',
 }
+# The root .gitattributes may only adjust GitHub language statistics; see check_attributes.
+LINGUIST_STATISTICS = re.compile(r'-?linguist-(?:documentation|vendored|detectable)(?:=(?:true|false))?')
 # Retired tracked artifacts are removed from the release tree, kept on disk.
 RETIRED = ('RealtimeShield/SurfaceDetector.mlpackage/',
            'RealtimeShield/SurfaceDetectorMetadata.json')
@@ -83,11 +88,33 @@ def sha(path):
 def public_path(name):
     p = PurePosixPath(name)
     return (not p.is_absolute() and '..' not in p.parts
-            and not any(x in PRIVATE_PARTS or x.startswith('.env') or x in {'.gitattributes', '.gitmodules'} for x in p.parts)
+            and not any(x in PRIVATE_PARTS or x.startswith('.env') or x == '.gitmodules' for x in p.parts)
+            # Only the root file is public, and check_contents restricts what it may say.
+            and ('.gitattributes' not in p.parts or name == '.gitattributes')
             and not any(x.endswith(('.mlpackage', '.mlmodelc')) for x in p.parts)
             and p.suffix.lower() not in {'.pt', '.pth', '.ckpt', '.pem', '.key', '.p12', '.mobileprovision', '.pyc'}
             and name != 'RealtimeShield/SurfaceDetectorMetadata.json'
             and (name in PUBLIC_FILES or p.parts[0] in PUBLIC_DIRS))
+
+
+def check_attributes(data):
+    """Allow only GitHub Linguist statistics hints, which git itself ignores.
+
+    export-ignore, export-subst, text/eol, filter, diff and merge attributes can
+    change what git checks out or archives, so every other attribute is rejected.
+    """
+    try:
+        lines = data.decode('utf-8').splitlines()
+    except UnicodeDecodeError:
+        lines = None
+    require(lines is not None, '.gitattributes must be UTF-8 text')
+    for line in lines:
+        fields = line.split()
+        if not fields or fields[0].startswith('#'):
+            continue
+        require(len(fields) > 1 and not fields[0].startswith('[')
+                and all(LINGUIST_STATISTICS.fullmatch(field) for field in fields[1:]),
+                f'Only GitHub Linguist statistics attributes are allowed in .gitattributes: {line.strip()}')
 
 
 def check_contents(name, data):
@@ -97,6 +124,8 @@ def check_contents(name, data):
             f'Local user path in {name}')
     if name.endswith(('.json', '.xcstrings', '.storekit')):
         json.loads(data)
+    if name == '.gitattributes':
+        check_attributes(data)
 
 
 def check_staged(root):
