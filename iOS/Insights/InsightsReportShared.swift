@@ -19,27 +19,20 @@ enum InsightsPeriod: String, CaseIterable, Identifiable {
 }
 
 enum InsightsReportKind: String, CaseIterable {
-    /// Total screen time and the selected-apps chart.
-    case top
-    /// By app and By site rows.
-    case lists
-    /// One line for the Apps tab card.
-    case badge
+    /// The whole Insights screen, drawn by the report extension so it can size
+    /// itself to the selected apps and the sites actually used.
+    case screen
 
     static func contextName(_ kind: InsightsReportKind, _ period: InsightsPeriod) -> String {
         "insights.\(kind.rawValue).\(period.rawValue)"
     }
 }
 
-/// Tracked apps and sites, identified inside the report extension only.
+/// Supported sites, identified by domain inside the report extension only.
 enum InsightsTracked {
-    struct App { let id: String; let bundleIDs: Set<String> }
-    static let apps: [App] = [
-        App(id: "youtube", bundleIDs: ["com.google.ios.youtube"]),
-        App(id: "instagram", bundleIDs: ["com.burbn.instagram"]),
-    ]
     static let sites: [(id: String, domain: String)] = [
-        ("youtube", "youtube.com"), ("instagram", "instagram.com"), ("x", "x.com"), ("tiktok", "tiktok.com"),
+        ("youtube", "youtube.com"), ("instagram", "instagram.com"), ("facebook", "facebook.com"),
+        ("x", "x.com"), ("tiktok", "tiktok.com"),
     ]
     static func site(forDomain domain: String) -> String? {
         let host = domain.lowercased()
@@ -48,20 +41,32 @@ enum InsightsTracked {
     }
 }
 
-/// Slowth's own per-site counters for the selected period, written by the host
-/// to the App Group before showing a report so the extension can draw the
-/// By site rows next to Safari time. Contains counts only, never URLs.
+/// Written by the host to the App Group right before it shows the report:
+/// Slowth's own counters for the period and the apps the user selected.
+/// Counts and opaque app tokens only, never URLs or Screen Time data.
 struct InsightsSiteSnapshot: Codable, Equatable {
     /// Same value as `InsightsKey.siteSnapshot` (checked by InsightsTests).
     static let defaultsKey = "insights.siteSnapshot"
+
     struct Counts: Codable, Equatable {
         var shortsHidden = 0
         var feedHidden = 0
         var redirects = 0
         var blockedAttempts = 0
         var webAppSeconds = 0
+        var isEmpty: Bool { shortsHidden + feedHidden + redirects + blockedAttempts + webAppSeconds == 0 }
     }
     var period: String
     var sites: [String: Counts]
+    var daysSinceStart = 1
+    var stopped = 0
+    var rests = 0
+    var feedsHidden = 0
+    var pausesUsed = 0
+    var pausesOffered = 0
+    /// JSON-encoded `[ApplicationToken]`, in the order the app shows them.
+    var appTokens: Data?
+
+    var hasCounts: Bool { stopped + rests + feedsHidden + pausesUsed > 0 || sites.values.contains { !$0.isEmpty } }
 }
 #endif

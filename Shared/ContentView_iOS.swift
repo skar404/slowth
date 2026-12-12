@@ -73,7 +73,8 @@ struct ContentView: View {
     private let openRests: () throws -> [IOSDetectionRest]
     @StateObject private var state = AppState()
     @StateObject private var tipStore = TipStore()
-    @StateObject private var insights = InsightsModel()
+    // Not observed here: Insights updates must not re-render this whole screen.
+    private let insights = InsightsModel.shared
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @AppStorage("iosWelcomeV1Handled") private var welcomeHandled = false
     @AppStorage("shieldNotificationOfferHandled") private var notificationOfferHandled = false

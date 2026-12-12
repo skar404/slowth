@@ -30,12 +30,14 @@ enum AppGroup {
 
         // Nothing is written while Insights is off.
         Insights.record(InsightsMetric.rest)
+        Insights.waitForPendingWrites()
         precondition(Insights.ledger().days.isEmpty)
 
         Insights.enable(now: date(0))
         precondition(Insights.isEnabled && Insights.startedAt == date(0) && Insights.offerHandled)
         Insights.record(InsightsMetric.rest, at: date(0))
         Insights.record([InsightsMetric.stopped("youtube"): 2, "bogus": 5], at: date(0))
+        Insights.waitForPendingWrites()
         var ledger = Insights.ledger()
         precondition(ledger.total(InsightsMetric.rest, days: [InsightsDay.key(date(0))]) == 1)
         precondition(ledger.total(InsightsMetric.stopped("youtube"), days: [InsightsDay.key(date(0))]) == 2)
@@ -59,6 +61,7 @@ enum AppGroup {
         // Concurrent writers never lose increments.
         let first = date(0)
         DispatchQueue.concurrentPerform(iterations: 40) { _ in Insights.record(InsightsMetric.pause, at: first) }
+        Insights.waitForPendingWrites()
         ledger = Insights.ledger()
         precondition(ledger.total(InsightsMetric.pause, days: [InsightsDay.key(date(0))]) == 40)
 
@@ -90,6 +93,7 @@ enum AppGroup {
         Insights.disable(erasingData: true)
         precondition(!Insights.isEnabled && Insights.startedAt == nil)
         Insights.record(InsightsMetric.rest, at: date(5))
+        Insights.waitForPendingWrites()
         precondition(Insights.ledger().days.isEmpty)
         print("Insights checks passed")
     }

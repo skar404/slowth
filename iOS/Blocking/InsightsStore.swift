@@ -156,6 +156,29 @@ final class InsightsDatabase {
             throw error
         }
     }
+
+    func read() throws -> InsightsLedger {
+        guard FileManager.default.fileExists(atPath: url.path) else { return InsightsLedger() }
+        let access = try IOSPauseDatabase.beginHostAccess?() ?? IOSPauseDatabaseAccess()
+        defer { access.finish() }
+        try access.start()
+        var connection: OpaquePointer?
+        guard sqlite3_open_v2(url.path, &connection, SQLITE_OPEN_READONLY | SQLITE_OPEN_FULLMUTEX, nil) == SQLITE_OK,
+              let db = connection else {
+            if let connection { sqlite3_close(connection) }; throw IOSPauseError.storage
+        }
+        defer { access.close(db) }
+        try access.attach(db)
+        sqlite3_busy_timeout(db, 1000)
+        var query: OpaquePointer?
+        // No table yet (first writer still creating it) is an empty ledger.
+        guard sqlite3_prepare_v2(db, "SELECT value FROM insights WHERE id=1", -1, &query, nil) == SQLITE_OK else { return InsightsLedger() }
+        defer { sqlite3_finalize(query) }
+        guard sqlite3_step(query) == SQLITE_ROW, let bytes = sqlite3_column_blob(query, 0) else { return InsightsLedger() }
+        let data = Data(bytes: bytes, count: Int(sqlite3_column_bytes(query, 0)))
+        guard let ledger = try? JSONDecoder().decode(InsightsLedger.self, from: data), ledger.version == 1 else { return InsightsLedger() }
+        return ledger
+    }
 }
 
 enum Insights {
@@ -193,17 +216,32 @@ enum Insights {
         record([metric: count], at: date)
     }
 
+    /// Serial, so writes from one process never contend with each other.
+    private static let writeQueue = DispatchQueue(label: "slowth.insights.write", qos: .utility)
+
     static func record(_ batch: [String: Int], at date: Date = Date()) {
         guard isEnabled, !batch.isEmpty else { return }
         let day = InsightsDay.key(date)
-        _ = try? database().transaction { ledger in
-            for (metric, count) in batch { ledger.add(metric, count: count, day: day) }
-            ledger.prune(now: date)
+        let write = {
+            _ = try? database().transaction { ledger in
+                for (metric, count) in batch { ledger.add(metric, count: count, day: day) }
+                ledger.prune(now: date)
+            }
         }
+        // SQLite may wait up to a second for another process's lock: never on
+        // the UI thread (the host's web apps call this from WebKit on main).
+        // Extensions record from background threads and stay synchronous, so a
+        // count isn't lost if the process is suspended right after.
+        if Thread.isMainThread { writeQueue.async(execute: write) } else { write() }
     }
 
+    #if PAUSE_TESTS
+    static func waitForPendingWrites() { writeQueue.sync {} }
+    #endif
+
+    /// Read-only snapshot: takes no writer lock, so it never blocks counting.
     static func ledger() -> InsightsLedger {
-        (try? database().transaction { $0 }) ?? InsightsLedger()
+        (try? database().read()) ?? InsightsLedger()
     }
 
     // MARK: Host-only lifecycle
@@ -227,6 +265,34 @@ enum Insights {
     static func setOfferHandled() { defaults.set(true, forKey: InsightsKey.offerHandled) }
 
     /// Clears counts and the start date. Pause ledger, leaves and app icons are untouched.
+    #if DEBUG
+    /// Debug-only (launch argument `--seed-insights`): 60 days of plausible
+    /// counters, so the screens and their performance can be checked on a device.
+    static func seedDemoData(now: Date = Date()) {
+        let start = Calendar.current.date(byAdding: .day, value: -59, to: now) ?? now
+        defaults.set(start.timeIntervalSince1970, forKey: InsightsKey.startedAt)
+        defaults.set(true, forKey: InsightsKey.offerHandled)
+        defaults.set(true, forKey: InsightsKey.enabled)
+        defaults.set(true, forKey: InsightsKey.showOnApps)
+        _ = try? database().transaction { ledger in
+            ledger = InsightsLedger()
+            for offset in 0..<60 {
+                guard let date = Calendar.current.date(byAdding: .day, value: -offset, to: now) else { continue }
+                let day = InsightsDay.key(date)
+                let fade = max(1, 60 - offset) / 6 + 1   // older days were heavier
+                ledger.add(InsightsMetric.stopped("youtube"), count: 2 + fade + offset % 3, day: day)
+                ledger.add(InsightsMetric.stopped("instagram"), count: 1 + fade / 2 + offset % 4, day: day)
+                ledger.add(InsightsMetric.rest, count: offset % 3, day: day)
+                ledger.add(InsightsMetric.pause, count: offset % 4 == 0 ? 2 : 1, day: day)
+                ledger.add(InsightsMetric.web("youtube", .shortsHidden), count: 5 + offset % 7, day: day)
+                ledger.add(InsightsMetric.web("instagram", .feedHidden), count: 1 + offset % 2, day: day)
+                ledger.add(InsightsMetric.web("tiktok", .blockedAttempt), count: offset % 5 == 0 ? 1 : 0, day: day)
+                ledger.add(InsightsMetric.webAppSeconds("youtube"), count: 600 + 37 * (offset % 11), day: day)
+            }
+        }
+    }
+    #endif
+
     static func erase(now: Date = Date()) {
         _ = try? database().transaction { $0 = InsightsLedger() }
         defaults.removeObject(forKey: InsightsKey.siteSnapshot)

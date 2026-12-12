@@ -478,6 +478,7 @@ targets:
           - "UnscrollInsightsReport.entitlements"
       - path: iOS/Insights/InsightsReportShared.swift
         buildPhase: sources
+      - path: Shared/ShieldLocalization.swift
       - path: Shared/AppGroup.swift
         buildPhase: sources
     settings:
@@ -661,7 +662,30 @@ targets:
     dependencies:
       - target: UnscrollIOS
 
+  SlowthUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: tests/UI
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).ui-tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: UnscrollIOS
+    dependencies:
+      - target: UnscrollIOS
+
 schemes:
+  Performance UI tests:
+    build:
+      targets:
+        UnscrollIOS: all
+        SlowthUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - SlowthUITests
   Web apps tests:
     build:
       targets:

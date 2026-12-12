@@ -1,6 +1,395 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "No data yet. Slowth is collecting your stats." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد بيانات بعد. يجمع Slowth إحصاءاتك."
+          }
+        },
+        "ar-EG" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مفيش بيانات لسه. Slowth بيجمع إحصائياتك."
+          }
+        },
+        "be" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Даных пакуль няма. Slowth збірае вашу статыстыку."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এখনো কোনো ডেটা নেই। Slowth আপনার পরিসংখ্যান সংগ্রহ করছে।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encara no hi ha dades. Slowth està recollint les teves estadístiques."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatím žádná data. Slowth sbírá vaše přehledy."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen data endnu. Slowth indsamler din indsigt."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Daten. Slowth erfasst deine Einblicke."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν υπάρχουν ακόμα δεδομένα. Το Slowth συλλέγει τα στατιστικά σας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No data yet. Slowth is collecting your stats."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No data yet. Slowth is collecting your stats."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No data yet. Slowth is collecting your stats."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No data yet. Slowth is collecting your stats."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay datos. Slowth está recopilando tus estadísticas."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no hay datos. Slowth está recopilando tus estadísticas."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ei vielä tietoja. Slowth kerää tilastojasi."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wala pang data. Kinokolekta ng Slowth ang iyong mga insight."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune donnée pour l’instant. Slowth collecte vos statistiques."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune donnée pour l’instant. Slowth collecte les données de votre bilan."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "હજી કોઈ ડેટા નથી. Slowth તમારા આંકડા એકત્ર કરી રહ્યું છે."
+          }
+        },
+        "ha" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Babu bayanai tukuna. Slowth yana tattara ƙididdigarka."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אין עדיין נתונים. Slowth אוסף את התובנות שלך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी कोई डेटा नहीं है। Slowth आपकी इनसाइट्स इकट्ठा कर रहा है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Još nema podataka. Slowth prikuplja tvoje uvide."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Még nincs adat. A Slowth gyűjti a statisztikádat."
+          }
+        },
+        "hy" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Տվյալներ դեռ չկան։ Slowth-ը հավաքում է ձեր վիճակագրությունը։"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum ada data. Slowth sedang mengumpulkan wawasan Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora nessun dato. Slowth sta raccogliendo le tue statistiche."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだデータがありません。Slowthがインサイトを収集しています。"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მონაცემები ჯერ არ არის. Slowth აგროვებს თქვენს სტატისტიკას."
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Әзірге дерек жоқ. Slowth статистикаңызды жинап жатыр."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಇನ್ನೂ ಯಾವುದೇ ಡೇಟಾ ಇಲ್ಲ. Slowth ನಿಮ್ಮ ಅಂಕಿಅಂಶಗಳನ್ನು ಸಂಗ್ರಹಿಸುತ್ತಿದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 데이터가 없습니다. Slowth가 인사이트를 수집하고 있습니다."
+          }
+        },
+        "ky" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Азырынча маалымат жок. Slowth статистикаңызды топтоп жатат."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duomenų dar nėra. Slowth renka jūsų įžvalgas."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഇതുവരെ ഡാറ്റയില്ല. Slowth നിങ്ങളുടെ സ്ഥിതിവിവരങ്ങൾ ശേഖരിക്കുന്നു."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अजून डेटा नाही. Slowth तुमची अंतर्दृष्टी गोळा करत आहे."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum ada data. Slowth sedang mengumpul statistik anda."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen data ennå. Slowth samler innsikten din."
+          }
+        },
+        "ne" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अहिलेसम्म कुनै डेटा छैन। Slowth ले तपाईंको अन्तर्दृष्टि सङ्कलन गर्दैछ।"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog geen gegevens. Slowth verzamelt je inzichten."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଡାଟା ନାହିଁ। Slowth ଆପଣଙ୍କ ପରିସଂଖ୍ୟାନ ସଂଗ୍ରହ କରୁଛି।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਹਾਲੇ ਕੋਈ ਡਾਟਾ ਨਹੀਂ। Slowth ਤੁਹਾਡੀਆਂ ਇਨਸਾਈਟਸ ਇਕੱਠੀਆਂ ਕਰ ਰਿਹਾ ਹੈ।"
+          }
+        },
+        "pa-Arab" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حالے کوئی ڈیٹا نہیں۔ Slowth تہاڈے انکڑے اکٹھے کر رہیا اے۔"
+          }
+        },
+        "pcm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No data yet. Slowth dey gather your insights."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak danych. Slowth zbiera Twoje statystyki."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não há dados. O Slowth está coletando suas estatísticas."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda sem dados. O Slowth está a recolher as suas estatísticas."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Încă nu există date. Slowth îți colectează statisticile."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Данных пока нет. Slowth собирает вашу статистику."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatiaľ žiadne dáta. Slowth zbiera vaše prehľady."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podatkov še ni. Slowth zbira vaše vpoglede."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inga data ännu. Slowth samlar in dina insikter."
+          }
+        },
+        "sw" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bado hakuna data. Slowth inakusanya takwimu zako."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இன்னும் தரவு இல்லை. Slowth உங்கள் நுண்ணறிவுகளைச் சேகரிக்கிறது."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఇంకా డేటా లేదు. Slowth మీ గణాంకాలను సేకరిస్తోంది."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยังไม่มีข้อมูล Slowth กำลังเก็บข้อมูลเชิงลึกของคุณ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz veri yok. Slowth içgörülerinizi topluyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Даних поки немає. Slowth збирає вашу статистику."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابھی کوئی ڈیٹا نہیں۔ Slowth آپ کے اعداد و شمار جمع کر رہا ہے۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa có dữ liệu. Slowth đang thu thập thống kê của bạn."
+          }
+        },
+        "yue" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仲未有資料。Slowth 正在收集你嘅統計。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无数据。Slowth 正在收集你的洞察数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚無資料。Slowth 正在收集你的洞察資料。"
+          }
+        }
+      }
+    },
     "60 days" : {
       "extractionState" : "manual",
       "localizations" : {

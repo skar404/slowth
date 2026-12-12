@@ -24,6 +24,7 @@ struct InsightsSummary: Hashable {
     /// Stops this week vs the first full week; nil until a week has been collected.
     var weeklyStopChange: Double?
     var isCollectingFirstWeek: Bool { daysSinceStart < 7 }
+    var hasCounts: Bool { stopped + rests + feedsHidden + pausesUsed > 0 || !sites.isEmpty }
 
     static let pausesPerDay = 3
     /// Web-app services that count toward a mockup "site" row.

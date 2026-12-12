@@ -40,7 +40,7 @@ struct MacContentView: View {
     @State private var versionTapCount = 0
     #endif
     #if os(iOS)
-    @StateObject private var insights = InsightsModel()
+    private let insights = InsightsModel.shared
     @State private var showInsights = false
     @AppStorage("shieldNotificationOfferHandled") private var notificationOfferHandled = false
     @State private var showRealtimeRecordingPrompt = false

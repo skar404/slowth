@@ -19,12 +19,22 @@ final class InsightsModel: ObservableObject {
     @Published private(set) var offerHandled = Insights.offerHandled
     @Published private(set) var summary = InsightsSummary()
     @Published private(set) var weekSummary = InsightsSummary()
-    @Published var period: InsightsPeriod = .week { didSet { reload() } }
+    /// The report extension reads the snapshot when it renders; show it only after it's written.
+    @Published private(set) var snapshotReady = false
+    /// Week only for now; Day / Month / 60 days stay in the code for later.
+    let period: InsightsPeriod = .week
+
+    /// One instance for the whole app. Hold it as a plain `let` in large
+    /// screens so Insights updates don't invalidate their whole body.
+    static let shared = InsightsModel()
 
     private var observer: NSObjectProtocol?
 
-    init() {
+    private init() {
         Insights.markFirstLaunchIfNeeded()
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("--seed-insights") { Insights.seedDemoData() }
+        #endif
         observer = NotificationCenter.default.addObserver(
             forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main
         ) { [weak self] _ in Task { @MainActor in self?.reload() } }
@@ -42,34 +52,57 @@ final class InsightsModel: ObservableObject {
         return now.timeIntervalSince(first) >= 3 * 86_400
     }
 
+    private func update<T: Equatable>(_ path: ReferenceWritableKeyPath<InsightsModel, T>, _ value: T) {
+        if self[keyPath: path] != value { self[keyPath: path] = value }
+    }
+
     func reload() {
-        enabled = Insights.isEnabled
-        startedAt = Insights.startedAt
-        showOnApps = Insights.showOnApps
-        offerHandled = Insights.offerHandled
+        update(\.enabled, Insights.isEnabled)
+        update(\.startedAt, Insights.startedAt)
+        update(\.showOnApps, Insights.showOnApps)
+        update(\.offerHandled, Insights.offerHandled)
         guard enabled, let startedAt else {
-            summary = InsightsSummary(); weekSummary = InsightsSummary(); return
+            update(\.summary, InsightsSummary()); update(\.weekSummary, InsightsSummary()); return
         }
         let period = self.period
+        let appTokens = Self.selectedAppTokens()
         Task.detached(priority: .userInitiated) {
             let ledger = Insights.ledger()
             let now = Date()
             let summary = InsightsSummary(ledger: ledger, startedAt: startedAt, now: now, period: period)
-            let week = InsightsSummary(ledger: ledger, startedAt: startedAt, now: now, period: .week)
-            InsightsModel.writeSiteSnapshot(summary, period: period)
+            let week = period == .week ? summary : InsightsSummary(ledger: ledger, startedAt: startedAt, now: now, period: .week)
+            InsightsModel.writeSnapshot(summary, period: period, appTokens: appTokens)
             await MainActor.run {
                 guard self.period == period else { return }
-                self.summary = summary
-                self.weekSummary = week
+                self.update(\.summary, summary)
+                self.update(\.weekSummary, week)
+                self.update(\.snapshotReady, true)
             }
         }
     }
 
-    nonisolated static func writeSiteSnapshot(_ summary: InsightsSummary, period: InsightsPeriod) {
-        let snapshot = InsightsSiteSnapshot(period: period.rawValue, sites: summary.sites.mapValues {
+    /// The apps the user chose to protect, as opaque tokens for the report.
+    private static func selectedAppTokens() -> Data? {
+        #if canImport(FamilyControls)
+        let tokens = GroupedApps.orderedTokens
+        return tokens.isEmpty ? nil : try? JSONEncoder().encode(tokens)
+        #else
+        return nil
+        #endif
+    }
+
+    nonisolated static func writeSnapshot(_ summary: InsightsSummary, period: InsightsPeriod, appTokens: Data?) {
+        var snapshot = InsightsSiteSnapshot(period: period.rawValue, sites: summary.sites.mapValues {
             .init(shortsHidden: $0.shortsHidden, feedHidden: $0.feedHidden, redirects: $0.redirects,
                   blockedAttempts: $0.blockedAttempts, webAppSeconds: $0.webAppSeconds)
         })
+        snapshot.daysSinceStart = summary.daysSinceStart
+        snapshot.stopped = summary.stopped
+        snapshot.rests = summary.rests
+        snapshot.feedsHidden = summary.feedsHidden
+        snapshot.pausesUsed = summary.pausesUsed
+        snapshot.pausesOffered = summary.pausesOffered
+        snapshot.appTokens = appTokens
         if let data = try? JSONEncoder().encode(snapshot) {
             AppGroup.defaults.set(data, forKey: InsightsKey.siteSnapshot)
         }
@@ -77,8 +110,17 @@ final class InsightsModel: ObservableObject {
 
     func enable() { Insights.enable(); reload() }
     func declineOffer() { Insights.setOfferHandled(); reload() }
-    func disable(erasingData: Bool) { Insights.disable(erasingData: erasingData); reload() }
-    func erase() { Insights.erase(); reload() }
+    func disable(erasingData: Bool) {
+        Insights.disable(erasingData: false)
+        if erasingData { erase() } else { reload() }
+    }
+    /// SQLite work never runs on the main thread.
+    func erase() {
+        Task.detached(priority: .userInitiated) {
+            Insights.erase()
+            await MainActor.run { self.reload() }
+        }
+    }
     func setShowOnApps(_ value: Bool) { Insights.setShowOnApps(value); reload() }
 }
 
@@ -158,19 +200,9 @@ struct InsightsAppsCard: View {
         }
     }
 
-    @ViewBuilder private var badge: some View {
-        #if canImport(FamilyControls)
-        if screenTimeAuthorized && !model.weekSummary.isCollectingFirstWeek, let filter = InsightsFilters.filter(for: .week, startedAt: model.startedAt) {
-            DeviceActivityReport(DeviceActivityReport.Context(InsightsReportKind.contextName(.badge, .week)), filter: filter)
-                .frame(height: 20)
-                .allowsHitTesting(false)
-        } else {
-            counterBadge
-        }
-        #else
-        counterBadge
-        #endif
-    }
+    // Counters only: a Screen Time report here would start the report
+    // extension and a remote view every time the Apps list renders.
+    private var badge: some View { counterBadge }
 
     private var counterBadge: some View {
         Text(model.weekSummary.isCollectingFirstWeek
@@ -266,10 +298,13 @@ enum InsightsFilters {
         switch period {
         case .day: start = calendar.date(byAdding: .day, value: -6, to: today)
         case .sixtyDays: start = calendar.date(byAdding: .day, value: -59, to: today)
-        case .week, .month:
-            // Week and month compare against the first week after turning Insights on.
+        case .week:
+            // This week and the week before it, for the comparison.
+            start = calendar.date(byAdding: .day, value: -13, to: today)
+        case .month:
             guard let startedAt else { return nil }
-            let earliest = calendar.date(byAdding: .day, value: -179, to: today) ?? today
+            // Bounded: the extension walks every app of every day in range.
+            let earliest = calendar.date(byAdding: .day, value: -89, to: today) ?? today
             start = max(calendar.startOfDay(for: startedAt), earliest)
         }
         guard let start, let end = calendar.date(byAdding: .day, value: 1, to: today) else { return nil }
@@ -288,133 +323,106 @@ struct InsightsView: View {
     #endif
 
     var body: some View {
-        Form {
-            Section {
-                Picker(insightsText("Period"), selection: $model.period) {
-                    Text(insightsText("Day")).tag(InsightsPeriod.day)
-                    Text(insightsText("Week")).tag(InsightsPeriod.week)
-                    Text(insightsText("Month")).tag(InsightsPeriod.month)
-                    Text(insightsText("60 days")).tag(InsightsPeriod.sixtyDays)
-                }
-                .pickerStyle(.segmented)
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
-            } header: {
-                Text(sinceText).textCase(nil)
-            }
-
-            if model.summary.isCollectingFirstWeek {
-                Section {
-                    Label(insightsText("Collecting your first week. Comparisons start after 7 days."), systemImage: "hourglass")
-                        .font(.subheadline)
+        content
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .tint(SlowthAppearance.sage)
+            .navigationTitle(insightsText("Insights"))
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    NavigationLink {
+                        InsightsSettingsView(model: model)
+                    } label: {
+                        Image(systemName: "gearshape")
+                    }
+                    .accessibilityLabel(insightsText("Manage Insights"))
                 }
             }
-
-            screenTimeTop
-
-            Section {
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                    stat("\(model.summary.stopped)", insightsText("Shorts & Reels stopped"))
-                    stat("\(model.summary.rests)", insightsText("Rests taken"))
-                    stat("\(model.summary.feedsHidden)", insightsText("Feeds hidden in Safari"))
-                    stat("\(model.summary.pausesUsed) / \(model.summary.pausesOffered)", insightsText("Pauses used"))
-                }
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
-            }
-
-            screenTimeLists
-
-            Section {
-                NavigationLink {
-                    InsightsSettingsView(model: model)
-                } label: {
-                    Label(insightsText("Manage Insights"), systemImage: "gearshape")
-                }
-            } footer: {
-                Text(insightsText("Sites count Safari and Slowth web apps. Stored on this iPhone only."))
-            }
-        }
-        .scrollContentBackground(.hidden)
-        .background(SlowthAppearance.background)
-        .tint(SlowthAppearance.sage)
-        .navigationTitle(insightsText("Insights"))
-        .onAppear { model.reload() }
-        .accessibilityIdentifier("insights.view")
+            .onAppear { model.reload() }
+            .accessibilityIdentifier("insights.view")
     }
 
-    private var sinceText: String {
-        let days = model.summary.daysSinceStart
-        return insightsText("Days since you started: \(days)")
-    }
-
-    @ViewBuilder private var screenTimeTop: some View {
+    @ViewBuilder private var content: some View {
         #if canImport(FamilyControls)
         if screenTimeAuthorized, let filter = InsightsFilters.filter(for: model.period, startedAt: model.startedAt) {
-            Section {
-                DeviceActivityReport(DeviceActivityReport.Context(InsightsReportKind.contextName(.top, model.period)), filter: filter)
-                    .frame(height: 300)
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
+            // One report for the whole screen: it scrolls and sizes itself inside
+            // the extension, so no fixed-height boxes with blank space or clipping.
+            if model.snapshotReady {
+                DeviceActivityReport(DeviceActivityReport.Context(InsightsReportKind.contextName(.screen, model.period)), filter: filter)
+            } else {
+                ProgressView()
             }
         } else {
-            Section {
-                Label(insightsText("Set up Apps to see your screen time here."), systemImage: "hourglass")
-                    .font(.subheadline).foregroundStyle(.secondary)
-            }
-        }
-        #endif
-    }
-
-    @ViewBuilder private var screenTimeLists: some View {
-        #if canImport(FamilyControls)
-        if screenTimeAuthorized, let filter = InsightsFilters.filter(for: model.period, startedAt: model.startedAt) {
-            Section {
-                DeviceActivityReport(DeviceActivityReport.Context(InsightsReportKind.contextName(.lists, model.period)), filter: filter)
-                    .frame(height: 470)
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
-                    // The extension reads the counters snapshot on render.
-                    .id(model.summary)
-            }
-        } else {
-            countersOnlySites
+            countersOnly
         }
         #else
-        countersOnlySites
+        countersOnly
         #endif
     }
 
-    /// Without Screen Time access: Slowth's own per-site counts.
-    @ViewBuilder private var countersOnlySites: some View {
-        let sites = InsightsTracked.sites.filter { model.summary.sites[$0.id] != nil }
-        if !sites.isEmpty {
-            Section(insightsText("By site")) {
-                ForEach(sites, id: \.id) { site in
-                    let counts = model.summary.sites[site.id] ?? .init()
-                    HStack(spacing: 12) {
-                        Image("Service-" + site.id).resizable().frame(width: 28, height: 28)
-                            .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
-                            .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: site.domain)
-                            Text(InsightsFormat.counts(counts)).font(.caption).foregroundStyle(.secondary)
+    /// Without Screen Time access: Slowth's own counts, in the same native list.
+    private var countersOnly: some View {
+        let summary = model.summary
+        return List {
+            Section {
+                Label(insightsText("Set up Apps to see your screen time here."), systemImage: "hourglass")
+                    .foregroundStyle(.secondary)
+            } header: {
+                Text(insightsText("Days since you started: \(summary.daysSinceStart)"))
+            }
+            if summary.hasCounts {
+                Section {
+                    counterRow(summary.stopped, insightsText("Shorts & Reels stopped"), "hand.raised.fill")
+                    counterRow(summary.rests, insightsText("Rests taken"), "leaf.fill")
+                    counterRow(summary.feedsHidden, insightsText("Feeds hidden in Safari"), "eye.slash.fill")
+                    if summary.pausesUsed > 0 {
+                        valueRow(insightsText("Pauses used"), "pause.circle.fill", "\(summary.pausesUsed) / \(summary.pausesOffered)")
+                    }
+                }
+                let sites = InsightsTracked.sites.filter { summary.sites[$0.id] != nil }
+                if !sites.isEmpty {
+                    Section(insightsText("By site")) {
+                        ForEach(sites, id: \.id) { site in
+                            HStack(spacing: 12) {
+                                Image("Service-" + site.id).resizable().frame(width: 30, height: 30)
+                                    .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                                    .accessibilityHidden(true)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(verbatim: site.domain)
+                                    Text(InsightsFormat.counts(summary.sites[site.id] ?? .init()))
+                                        .font(.subheadline).foregroundStyle(.secondary)
+                                }
+                            }
+                            .padding(.vertical, 2)
                         }
                     }
                 }
+            } else {
+                Section {
+                    Label(insightsText("No data yet. Slowth is collecting your stats."), systemImage: "chart.bar")
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Section {} footer: {
+                Text(insightsText("Sites count Safari and Slowth web apps. Stored on this iPhone only."))
             }
         }
+        .listStyle(.insetGrouped)
     }
 
-    private func stat(_ value: String, _ label: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: value).font(.system(.title2, design: .rounded).weight(.bold)).monospacedDigit()
-            Text(label).font(.caption).foregroundStyle(.secondary)
+    @ViewBuilder private func counterRow(_ value: Int, _ title: String, _ symbol: String) -> some View {
+        if value > 0 { valueRow(title, symbol, value.formatted()) }
+    }
+
+    private func valueRow(_ title: String, _ symbol: String, _ value: String) -> some View {
+        LabeledContent {
+            Text(verbatim: value).monospacedDigit()
+        } label: {
+            Label {
+                Text(title)
+            } icon: {
+                Image(systemName: symbol).foregroundStyle(SlowthAppearance.sage)
+            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 14).padding(.vertical, 12)
-        .background(SlowthAppearance.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .accessibilityElement(children: .combine)
     }
 }
 

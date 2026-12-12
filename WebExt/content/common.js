@@ -42,46 +42,6 @@
   }
   try { window.addEventListener("pagehide", flushInsights); } catch (_) {}
 
-  // Counts each hidden element once per page. Throttled: a scan is a few
-  // querySelectorAll calls over selectors the page already matches for CSS.
-  function hiddenCounter() {
-    if (!later || typeof MutationObserver !== "function") return () => {};
-    let selectors = [];
-    let seen = new WeakSet();
-    let scheduled = false;
-    function scan() {
-      scheduled = false;
-      if (!selectors.length || document.visibilityState === "hidden") return;
-      let fresh = 0;
-      for (const selector of selectors) {
-        let nodes;
-        try { nodes = document.querySelectorAll(selector); } catch (_) { continue; }
-        for (const node of nodes) {
-          if (seen.has(node)) continue;
-          seen.add(node);
-          fresh += 1;
-        }
-      }
-      if (fresh) countInsight("shorts", fresh);
-    }
-    const observer = new MutationObserver(() => {
-      if (scheduled || !selectors.length) return;
-      scheduled = true;
-      later(scan, 2000);
-    });
-    const start = () => {
-      const root = document.body || document.documentElement;
-      if (root) observer.observe(root, { childList: true, subtree: true });
-    };
-    if (document.body) start();
-    else document.addEventListener("DOMContentLoaded", start, { once: true });
-    return (next) => {
-      selectors = next;
-      if (!next.length) seen = new WeakSet();
-      else if (!scheduled) { scheduled = true; later(scan, 1000); }
-    };
-  }
-
   function buildHideCss(selectors) {
     if (!Array.isArray(selectors) || !selectors.length) return "";
     // One rule per selector — if a selector is invalid (e.g. nested :has() not
@@ -147,7 +107,6 @@
     const STYLE_ID = "unscroll-" + site + "-style";
     let compiledRedirects = [];
     const updateFilters = ns.feedFilters?.install(site);
-    const updateHiddenCounter = hiddenCounter();
 
     function applyState(state) {
       if (!state) return;
@@ -172,7 +131,6 @@
       if (!selectedRules.length) {
         removeHideStyle(STYLE_ID);
         compiledRedirects = [];
-        updateHiddenCounter([]);
         return;
       }
 
@@ -181,7 +139,6 @@
         selectors = selectors.filter(selector => !selector.includes('[role="tablist"] a[href="/home"]'));
       }
       injectHideStyle(STYLE_ID, buildHideCss(selectors) + "\n" + (settings.shorts ? opts.css || "" : ""));
-      updateHiddenCounter(selectors);
       compiledRedirects = compileRedirects(selectedRules.flatMap(r => r.redirects || []));
       maybeRedirect(compiledRedirects, site);
     }
