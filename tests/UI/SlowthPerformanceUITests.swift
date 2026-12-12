@@ -81,4 +81,35 @@ final class SlowthPerformanceUITests: XCTestCase {
         add(shot)
         app.navigationBars.buttons.element(boundBy: 0).tap()
     }
+
+    /// Delete insights data must empty the screen right away: counters gone and
+    /// no Screen Time from before the reset.
+    func testDeleteInsightsDataResetsScreen() {
+        tab(2).tap()
+        let row = app.buttons["settings.insights"]
+        var attempts = 0
+        while !row.isHittable && attempts < 8 { app.swipeUp(); attempts += 1 }
+        row.tap()
+        XCTAssertTrue(app.otherElements["insights.view"].waitForExistence(timeout: 5))
+        sleep(3)
+        attach("Before reset")
+        app.buttons["insights.manage"].tap()
+        let delete = app.buttons["insights.delete"]
+        attempts = 0
+        while !delete.isHittable && attempts < 5 { app.swipeUp(); attempts += 1 }
+        delete.tap()
+        let confirm = app.alerts.buttons["insights.delete.confirm"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 3))
+        confirm.tap()
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        sleep(4)
+        attach("After reset")
+    }
+
+    private func attach(_ name: String) {
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
 }

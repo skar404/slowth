@@ -21,6 +21,9 @@ final class InsightsModel: ObservableObject {
     @Published private(set) var weekSummary = InsightsSummary()
     /// The report extension reads the snapshot when it renders; show it only after it's written.
     @Published private(set) var snapshotReady = false
+    /// Bumped when the counters change: the report is a remote view that only
+    /// re-renders for a new identity or filter, not when the App Group snapshot changes.
+    @Published private(set) var reportGeneration = 0
     /// Week only for now; Day / Month / 60 days stay in the code for later.
     let period: InsightsPeriod = .week
 
@@ -74,6 +77,7 @@ final class InsightsModel: ObservableObject {
             InsightsModel.writeSnapshot(summary, period: period, appTokens: appTokens)
             await MainActor.run {
                 guard self.period == period else { return }
+                if self.summary != summary { self.reportGeneration += 1 }
                 self.update(\.summary, summary)
                 self.update(\.weekSummary, week)
                 self.update(\.snapshotReady, true)
@@ -299,8 +303,10 @@ enum InsightsFilters {
         case .day: start = calendar.date(byAdding: .day, value: -6, to: today)
         case .sixtyDays: start = calendar.date(byAdding: .day, value: -59, to: today)
         case .week:
-            // This week and the week before it, for the comparison.
-            start = calendar.date(byAdding: .day, value: -13, to: today)
+            // This week and the week before it, for the comparison, but never
+            // before Insights was turned on or last erased.
+            guard let startedAt, let twoWeeks = calendar.date(byAdding: .day, value: -13, to: today) else { return nil }
+            start = max(calendar.startOfDay(for: startedAt), twoWeeks)
         case .month:
             guard let startedAt else { return nil }
             // Bounded: the extension walks every app of every day in range.
@@ -335,6 +341,7 @@ struct InsightsView: View {
                         Image(systemName: "gearshape")
                     }
                     .accessibilityLabel(insightsText("Manage Insights"))
+                    .accessibilityIdentifier("insights.manage")
                 }
             }
             .onAppear { model.reload() }
@@ -348,6 +355,7 @@ struct InsightsView: View {
             // the extension, so no fixed-height boxes with blank space or clipping.
             if model.snapshotReady {
                 DeviceActivityReport(DeviceActivityReport.Context(InsightsReportKind.contextName(.screen, model.period)), filter: filter)
+                    .id(model.reportGeneration)
             } else {
                 ProgressView()
             }
@@ -463,6 +471,7 @@ struct InsightsSettingsView: View {
                                    value: startedAt.formatted(.dateTime.month(.abbreviated).day().locale(L10n.locale)))
                 }
                 Button(insightsText("Delete insights data"), role: .destructive) { confirmDelete = true }
+                    .accessibilityIdentifier("insights.delete")
                     .disabled(model.startedAt == nil)
             } header: {
                 Text(insightsText("Data"))
@@ -477,6 +486,7 @@ struct InsightsSettingsView: View {
         .alert(insightsText("Delete insights data?"), isPresented: $confirmDelete) {
             Button(String(localized: "Cancel"), role: .cancel) {}
             Button(insightsText("Delete"), role: .destructive) { model.erase() }
+                .accessibilityIdentifier("insights.delete.confirm")
         } message: {
             Text(insightsText("All counts and history will be erased from this iPhone. This can't be undone."))
         }
