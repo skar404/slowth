@@ -73,6 +73,7 @@ struct ContentView: View {
     private let openRests: () throws -> [IOSDetectionRest]
     @StateObject private var state = AppState()
     @StateObject private var tipStore = TipStore()
+    @StateObject private var insights = InsightsModel()
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @AppStorage("iosWelcomeV1Handled") private var welcomeHandled = false
     @AppStorage("shieldNotificationOfferHandled") private var notificationOfferHandled = false
@@ -742,6 +743,7 @@ struct ContentView: View {
                         WebAppDataSettingsSection()
                     }
                     AppIconSection()
+                    InsightsSettingsRow(model: insights)
                     helpSection
                     #if DEBUG
                     if debugModeEnabled {
@@ -1177,6 +1179,7 @@ struct ContentView: View {
         let tokens = selectedAppTokens
         let configured = GroupedApps.isEnabled && GroupedApps.selection != nil
         if configured && showsHelp { appsHelpSection }
+        if configured { InsightsAppsCard(model: insights, screenTimeAuthorized: true) }
         if configured && !notificationOfferHandled {
             if #unavailable(iOS 26.5) {
                 Section { ShieldNotificationPermissionView(isInitialOffer: true) }

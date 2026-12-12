@@ -18,7 +18,7 @@ for mode in Release Debug; do
     base=("$module/IOSPauseLedger.swift" "$module/BlockingDatabase.swift" "$module/BlockingRules.swift")
     swiftc "${flags[@]}" "${base[@]}" iOS/IOSShieldPromptPresentation.swift tests/IOSPauses/ShieldPromptPresentationTests.swift -o "$output/shield-prompt"
     "$output/shield-prompt"
-    swiftc "${flags[@]}" "${base[@]}" "$module/InsightsStore.swift" iOS/Insights/InsightsSummary.swift \
+    swiftc "${flags[@]}" "${base[@]}" "$module/InsightsStore.swift" iOS/Insights/InsightsSummary.swift iOS/Insights/InsightsReportShared.swift \
         tests/IOSPauses/InsightsTests.swift -o "$output/insights"
     "$output/insights"
     for suite in Ledger DetectionRest Database; do

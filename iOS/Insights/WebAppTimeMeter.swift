@@ -15,10 +15,10 @@ final class WebAppTimeMeter {
         self.service = service
         let center = NotificationCenter.default
         observers.append(center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.flush(keepRunning: false) }
+            Task { @MainActor in self?.flush(keepRunning: false) }
         })
         observers.append(center.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated {
+            Task { @MainActor in
                 guard let self, self.visible else { return }
                 self.since = Date()
             }

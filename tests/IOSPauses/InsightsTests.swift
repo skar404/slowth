@@ -16,6 +16,8 @@ enum AppGroup {
         calendar.timeZone = TimeZone(identifier: "UTC")!
         func date(_ day: Int) -> Date { Date(timeIntervalSince1970: 1_767_225_600 + Double(day) * 86_400 + 3600) }
 
+        precondition(InsightsKey.siteSnapshot == InsightsSiteSnapshot.defaultsKey)
+
         // Metric allow-list: page-adjacent input must not grow the ledger.
         precondition(InsightsMetric.isValid("stop.youtube"))
         precondition(InsightsMetric.isValid("web.tiktok.blocked"))

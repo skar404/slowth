@@ -138,6 +138,7 @@ class Signing:
             'UnscrollExtensionIOS': 'IOS_PROFILE_SAFARI_BASE64',
             'UnscrollBroadcastIOS': 'IOS_PROFILE_BROADCAST_BASE64',
             'UnscrollDeviceActivityIOS': 'IOS_PROFILE_DEVICE_ACTIVITY_BASE64',
+            'UnscrollInsightsReportIOS': 'IOS_PROFILE_INSIGHTS_REPORT_BASE64',
             'UnscrollShieldConfigIOS': 'IOS_PROFILE_SHIELD_CONFIG_BASE64',
             'UnscrollShieldActionIOS': 'IOS_PROFILE_SHIELD_ACTION_BASE64',
             'UnscrollPauseActivityIOS': 'IOS_PROFILE_PAUSE_ACTIVITY_BASE64',

@@ -40,6 +40,8 @@ struct MacContentView: View {
     @State private var versionTapCount = 0
     #endif
     #if os(iOS)
+    @StateObject private var insights = InsightsModel()
+    @State private var showInsights = false
     @AppStorage("shieldNotificationOfferHandled") private var notificationOfferHandled = false
     @State private var showRealtimeRecordingPrompt = false
     #endif
@@ -186,6 +188,21 @@ struct MacContentView: View {
 
             #if os(iOS)
             AppIconSection()
+            Section {
+                Button { showInsights = true } label: {
+                    Label(String(localized: "Insights", table: "Interface"), systemImage: "chart.bar.xaxis")
+                }
+            }
+            .sheet(isPresented: $showInsights) {
+                NavigationStack {
+                    InsightsRootView(model: insights)
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button(String(localized: "Done", table: "Interface")) { showInsights = false }
+                            }
+                        }
+                }
+            }
             #endif
 
             #if os(iOS) && canImport(FamilyControls)

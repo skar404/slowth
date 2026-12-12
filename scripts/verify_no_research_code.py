@@ -13,7 +13,7 @@ MARKERS = (
     b'CMSensorRecorder', b'CMMotionManager', b'PHPhotoLibrary', b'AVAssetWriter',
 )
 SOURCE_DIRS = ('App', 'Shared', 'Debug', 'iOS', 'RealtimeShield', 'PauseActivityIOS',
-               'Extension', 'ExtensionIOS', 'DeviceActivityIOS', 'ShieldActionIOS', 'ShieldConfigIOS')
+               'Extension', 'ExtensionIOS', 'DeviceActivityIOS', 'InsightsReportIOS', 'ShieldActionIOS', 'ShieldConfigIOS')
 
 
 def verify_sources(root):

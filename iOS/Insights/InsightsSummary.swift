@@ -1,24 +1,9 @@
 #if os(iOS) || PAUSE_TESTS
 import Foundation
 
-enum InsightsPeriod: String, CaseIterable, Identifiable {
-    case day, week, month, sixtyDays
-    var id: String { rawValue }
-
-    /// Number of calendar days the period covers, ending today.
-    var dayCount: Int {
-        switch self {
-        case .day: return 1
-        case .week: return 7
-        case .month: return 30
-        case .sixtyDays: return 60
-        }
-    }
-}
-
 /// Pure aggregation over the counters; no UI or Screen Time types.
-struct InsightsSummary: Equatable {
-    struct Site: Equatable {
+struct InsightsSummary: Hashable {
+    struct Site: Hashable {
         var shortsHidden = 0
         var feedHidden = 0
         var redirects = 0
