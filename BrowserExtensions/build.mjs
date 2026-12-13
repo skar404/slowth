@@ -25,7 +25,7 @@ const target = JSON.parse(fs.readFileSync(path.join(here, targetDir, "target.jso
 const webext = path.resolve(option("--webext") || path.join(here, "..", "WebExt"));
 const dist = path.resolve(option("--out") || path.join(here, "dist", target.name));
 if (!fs.existsSync(path.join(webext, "manifest.json"))) fail("WebExt not found at " + webext);
-// Each port is released on its own (tag <name>-v<version>), independent of the
+// Each port is released on its own (tag <name>-<version>, e.g. chrome-2026.12.1), independent of the
 // app release that versions WebExt/manifest.json.
 if (!/^[1-9]\d{3}\.[1-9]\d?\.[1-9]\d*$/.test(String(target.version))) {
   fail(`${targetDir}/target.json needs a version such as 2026.12.1 (year.month.index, no leading zeros)`);

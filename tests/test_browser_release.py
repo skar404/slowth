@@ -1,4 +1,4 @@
-"""Browser releases (chrome-v*/firefox-v* tags) must never start the app release."""
+"""Browser releases (chrome-<version>/firefox-<version> tags) must never start the app release."""
 from fnmatch import fnmatch
 from pathlib import Path
 import sys
@@ -18,7 +18,7 @@ def tag_patterns(workflow):
 class BrowserReleaseTests(unittest.TestCase):
     def test_browser_and_app_tags_start_different_workflows(self):
         app, browser = tag_patterns('release-tag.yml'), tag_patterns('browser-release.yml')
-        for tag in ['chrome-v2026.12.1', 'firefox-v2026.12.1']:
+        for tag in ['chrome-2026.12.1', 'firefox-2026.12.1']:
             self.assertFalse(any(fnmatch(tag, p) for p in app), tag)
             self.assertTrue(any(fnmatch(tag, p) for p in browser), tag)
             with self.assertRaises(RuntimeError):
@@ -26,6 +26,8 @@ class BrowserReleaseTests(unittest.TestCase):
         for tag in ['v2026.12.3', 'v2026.12.3rc1']:
             self.assertTrue(any(fnmatch(tag, p) for p in app), tag)
             self.assertFalse(any(fnmatch(tag, p) for p in browser), tag)
+        # The old v-prefixed form is not a release tag any more.
+        self.assertFalse(any(fnmatch('chrome-v2026.12.1', p) for p in browser))
 
 
 if __name__ == '__main__':
