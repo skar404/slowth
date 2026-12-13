@@ -1018,5 +1018,173 @@
   "sc609c3768d6d": {
     "source": "This signs you out of all websites in Slowth and deletes their cookies, cache and temporary downloads. Blocking settings, Safari data and files saved to Files stay unchanged.",
     "format": "html"
+  },
+  "s018bb49a9d52": {
+    "source": "Works with",
+    "format": "text"
+  },
+  "sd9c8822469a9": {
+    "source": "The quiet math",
+    "format": "text"
+  },
+  "sa1ca40a2c7b4": {
+    "source": "An hour a day is<br>about 15 days a year.",
+    "format": "html"
+  },
+  "s1612d769870f": {
+    "source": "Short videos make one more always feel small. Over a year, those minutes add up to whole days — time that could go to something else.",
+    "format": "html"
+  },
+  "s6f23b52d2506": {
+    "source": "Daily time on short videos and what it adds up to in a year",
+    "format": "text"
+  },
+  "s86b89955accb": {
+    "source": "Each day",
+    "format": "text"
+  },
+  "s547e37ecfa8e": {
+    "source": "Over a year",
+    "format": "text"
+  },
+  "s79fb787bdec0": {
+    "source": "30 minutes",
+    "format": "text"
+  },
+  "s1ecd23f55590": {
+    "source": "1 hour",
+    "format": "text"
+  },
+  "sb9330ed3b1d3": {
+    "source": "2 hours",
+    "format": "text"
+  },
+  "sa1487be7eecf": {
+    "source": "4 hours",
+    "format": "text"
+  },
+  "sfbab6c6df07e": {
+    "source": "<b>about 7.6 days</b> (182 hours)",
+    "format": "html"
+  },
+  "s0c99e3e6053f": {
+    "source": "<b>about 15.2 days</b> (365 hours)",
+    "format": "html"
+  },
+  "s2be1b4ec5d66": {
+    "source": "<b>about 30.4 days</b> (730 hours)",
+    "format": "html"
+  },
+  "sbf00a7609d43": {
+    "source": "<b>about 60.8 days</b> (1,460 hours)",
+    "format": "html"
+  },
+  "s9c97ad979368": {
+    "source": "Simple arithmetic: minutes per day × 365 ÷ 1,440. These are full 24-hour days, so the share of your waking hours is even larger.",
+    "format": "html"
+  },
+  "sdaf94af23d79": {
+    "source": "Why not just a time limit?",
+    "format": "text"
+  },
+  "s020c58f8f72e": {
+    "source": "A timer counts minutes.<br>Slowth looks at the screen.",
+    "format": "html"
+  },
+  "s597ceaa4b275": {
+    "source": "App Limits in Screen Time are built into iOS and genuinely useful. They work differently: after a set time, the whole app is limited. Here is how the two approaches compare.",
+    "format": "html"
+  },
+  "s333860a670d6": {
+    "source": "Screen Time App Limits compared with Slowth",
+    "format": "text"
+  },
+  "s345519ef7bbf": {
+    "source": "What matters",
+    "format": "text"
+  },
+  "s421b719066e4": {
+    "source": "Screen Time App Limits",
+    "format": "text"
+  },
+  "sd423761149ee": {
+    "source": "Slowth",
+    "format": "text"
+  },
+  "s5e81c74b9ccc": {
+    "source": "Short videos inside an app",
+    "format": "text"
+  },
+  "s4a02df47721f": {
+    "source": "Not distinguished: all time in the app counts the same.",
+    "format": "text"
+  },
+  "s5722e76a556e": {
+    "source": "With monitoring on, Reels, Shorts and Stories are detected and the app is briefly blocked.",
+    "format": "text"
+  },
+  "sb3e048fdb4cb": {
+    "source": "The rest of the app",
+    "format": "text"
+  },
+  "s9fe08f40923d": {
+    "source": "Limited together with everything else once the time is used up.",
+    "format": "text"
+  },
+  "s878c7806bbc5": {
+    "source": "Designed to stay available between detections.",
+    "format": "text"
+  },
+  "s6cd57706e291": {
+    "source": "In a weak moment",
+    "format": "text"
+  },
+  "sefb5c1f5141a": {
+    "source": "“Ignore Limit” is one tap away unless a Screen Time passcode is set.",
+    "format": "text"
+  },
+  "s7142f761f338": {
+    "source": "Three leaves a day for temporary access. Strict Mode can lock your restrictions for 24 hours.",
+    "format": "text"
+  },
+  "s5e1f9dd3928e": {
+    "source": "Websites",
+    "format": "text"
+  },
+  "sa3f9de038c9b": {
+    "source": "Time limits for a whole website.",
+    "format": "text"
+  },
+  "sbff76a4622bf": {
+    "source": "In Safari, hide Shorts and Reels or end the feed while keeping the rest of the site.",
+    "format": "text"
+  },
+  "s65820bb1aacd": {
+    "source": "Price",
+    "format": "text"
+  },
+  "s09eadbc7e93c": {
+    "source": "Included with iOS.",
+    "format": "text"
+  },
+  "s21f26eb1e31c": {
+    "source": "Free and open source. No subscription, no account.",
+    "format": "text"
+  },
+  "s85356d8f552f": {
+    "source": "Slowth uses Apple’s Screen Time to block apps, so the two can work side by side. Recognition can make mistakes, and Strict Mode is a commitment aid, not tamper-proof control.",
+    "format": "html"
+  },
+  "s550e61bc7fa2": {
+    "source": "Guides in English:",
+    "format": "text"
+  },
+  "se5402403d679": {
+    "source": "How to block YouTube Shorts",
+    "format": "text"
+  },
+  "s966d03f78f04": {
+    "source": "How to block Instagram Reels",
+    "format": "text"
   }
 }

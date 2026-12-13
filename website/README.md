@@ -19,6 +19,16 @@ python3 -m http.server 8794 --bind 127.0.0.1
 
 Open http://127.0.0.1:8794/website/. No build step, executable frontend JavaScript, external fonts or analytics are required for the local site. The landing includes descriptive SoftwareApplication and FAQPage JSON-LD. The FAQ schema is generated from its nine visible localized questions and answers, without a separate translation catalog. The redesign was published on 17 November 2026. The production domain uses Cloudflare proxying in front of GitHub Pages, with Full (strict) TLS and Cloudflare HTTP traffic analytics. Cloudflare may inject edge features such as email-address decoding into production responses.
 
+## English guides
+
+`block-youtube-shorts.html` and `block-instagram-reels.html` are English-only how-to pages for the most common searches. They are generated from `localization/templates/guides/` by `render_slowth.py` (stylesheet revisions only — the copy lives in the template), listed in `sitemap.xml`, self-canonical and without an hreflang cluster. Every landing page links to them from the footer with `hreflang="en"`. `check_slowth.py` checks them with `check_guide()`. Copy follows Support and the app’s Safari option labels (`Shared/SharedStore.swift`).
+
+## Landing additions (December 2026)
+
+- Supported-app chips under the hero (brand names, not translated, `translate="no"`).
+- “The quiet math” table: daily minutes → days per year. Pure arithmetic (minutes × 365 ÷ 1,440), no external survey.
+- “Screen Time App Limits vs Slowth” table; on narrow screens rows become cards using `data-label`.
+
 ## Content sources
 
 Copy was checked on 17 November 2026 against the public US App Store listing (`2026.11.1`) and Release paths in Slowth source at `4cbd53e` (build 34). These are separate observations; matching the marketing version does not identify the uploaded binary.
