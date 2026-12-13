@@ -40,6 +40,8 @@ struct DebugToolsView: View {
     @State private var showIconProbe = false
     @State private var showManagedSettings = false
     @State private var actionError: String?
+    @State private var confirmFactoryReset = false
+    @State private var isResetting = false
 
     private var modelSettingsLocked: Bool {
         state.snapshot.broadcastActive || (state.snapshot.isStrictModeActive &&
@@ -161,6 +163,23 @@ struct DebugToolsView: View {
                 }
                 Button("Reset Strict mode") { state.resetStrictModeForDebug() }
                     .disabled(!state.snapshot.isStrictModeActive)
+            }
+            Section {
+                Button(role: .destructive) { confirmFactoryReset = true } label: {
+                    if isResetting { ProgressView() } else { Text("Reset all app settings") }
+                }
+                .disabled(isResetting || state.snapshot.broadcastActive)
+                .accessibilityIdentifier("debug.factoryReset")
+                .confirmationDialog("Reset all app settings?", isPresented: $confirmFactoryReset, titleVisibility: .visible) {
+                    Button("Reset and quit", role: .destructive) {
+                        isResetting = true
+                        Task { await DebugFactoryReset.run() }
+                    }
+                } message: {
+                    Text("Removes Screen Time access, selected apps, pauses, rests, Strict mode, Insights and all settings. The app quits; open it again.")
+                }
+            } footer: {
+                Text(state.snapshot.broadcastActive ? "Stop recording first." : "Like a fresh install, without waiting.")
             }
         }
         .debugFormStyle()
