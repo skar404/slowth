@@ -40,7 +40,7 @@ jobs:
           git fetch --no-tags origin main
           git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD || { echo "::error::$TAG must point at a commit on main"; exit 1; }
       - name: Test browser extension sources
-        run: node --test BrowserExtensions/tests/
+        run: node --test BrowserExtensions/tests/*.test.cjs
       - name: Build the store package
         env:
           TARGET: ${{ steps.tag.outputs.target }}

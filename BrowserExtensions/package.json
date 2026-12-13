@@ -6,6 +6,6 @@
   "scripts": {
     "build:chrome": "node build.mjs chrome",
     "build:firefox": "node build.mjs firefox",
-    "test": "node --test tests/"
+    "test": "node --test tests/*.test.cjs"
   }
 }

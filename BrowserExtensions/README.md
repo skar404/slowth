@@ -16,7 +16,7 @@ BrowserExtensions/
 │   └── local-backend.js      native app stand-in for browsers without one
 ├── Chrome/target.json        how the Chrome package differs from WebExt
 ├── Firefox/                  target.json, host-access page, extra strings, AMO.md
-└── tests/                    node --test tests/
+└── tests/                    node --test tests/*.test.cjs
 ```
 
 ## How a port is built

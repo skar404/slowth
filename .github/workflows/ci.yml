@@ -99,7 +99,7 @@ jobs:
         with:
           node-version: '22.14.0'
       - name: Test browser extension sources
-        run: node --test BrowserExtensions/tests/
+        run: node --test BrowserExtensions/tests/*.test.cjs
       - name: Check public source rules for browser files
         run: |
           python3 - <<'PY'
@@ -127,7 +127,7 @@ jobs:
         with:
           node-version: '22.14.0'
       - name: Test browser extension sources
-        run: node --test BrowserExtensions/tests/
+        run: node --test BrowserExtensions/tests/*.test.cjs
       - name: Check public source rules for browser files
         run: |
           python3 - <<'PY'
