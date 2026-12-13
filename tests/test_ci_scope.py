@@ -15,50 +15,88 @@ def diff(*entries):
     return b''.join(status.encode() + b'\0' + name.encode() + b'\0' for status, name in entries)
 
 
+ALL_SOURCE = {'website': False, 'apps': True, 'chrome': True, 'firefox': True}
+
+
+def jobs(result):
+    return {job for job in ci_scope.JOBS if result[job]}
+
+
 class ScopeTests(unittest.TestCase):
-    def test_website_changes_skip_app_tests_on_pr_and_push(self):
+    def test_website_changes_skip_app_and_browser_jobs_on_pr_and_push(self):
         changes = diff(('M', 'website/ru/index.html'), ('A', 'website/new page.html'),
                        ('D', 'website/old.html'), ('M', 'scripts/render_slowth.py'),
                        ('M', '.github/workflows/website.yml'), ('M', '.github/workflows/ci.yml'),
                        ('M', 'scripts/ci_scope.py'), ('M', 'tests/test_ci_scope.py'))
         for event in ['pull_request', 'push']:
-            self.assertEqual(ci_scope.classify(changes, event), {'readme_only': False, 'website_only': True})
+            self.assertEqual(jobs(ci_scope.classify(changes, event)), {'website'})
 
-    def test_mixed_app_and_release_changes_always_require_full_checks(self):
-        for path in ['Shared/Store.swift', 'WebExt/content.js', 'Localization/locales.json',
-                     '.github/workflows/release-ci.yml', '.github/workflows/release-tag.yml',
-                     'scripts/release_tools/build.py', 'project.yml',
-                     'scripts/future_slowth_app.py', 'README.md', 'website-other/page.html']:
+    def test_each_area_selects_only_the_jobs_it_can_affect(self):
+        cases = {
+            'Shared/Store.swift': {'apps'}, 'iOS/IOSWelcomeView.swift': {'apps'}, 'project.yml': {'apps'},
+            'Localization/locales.json': {'apps'}, '.github/workflows/release-ci.yml': {'apps'},
+            'scripts/release_tools/build.py': {'apps'}, 'README.md': {'apps'},
+            'scripts/future_slowth_app.py': {'apps'}, 'website-other/page.html': {'apps'},
+            'WebExt/content/youtube.js': {'apps', 'chrome', 'firefox'},
+            'WebExt/_locales/ru/messages.json': {'apps', 'chrome', 'firefox'},
+            'BrowserExtensions/Chrome/target.json': {'chrome'},
+            'BrowserExtensions/Firefox/permissions.js': {'firefox'},
+            'BrowserExtensions/build.mjs': {'chrome', 'firefox'},
+            'BrowserExtensions/Standalone/local-backend.js': {'chrome', 'firefox'},
+            'BrowserExtensions/tests/build.test.cjs': {'chrome', 'firefox'},
+            'BrowserExtensions/Edge/target.json': {'chrome', 'firefox'},
+            '.github/workflows/browser-release.yml': {'chrome', 'firefox'},
+        }
+        for path, expected in cases.items():
             with self.subTest(path=path):
-                self.assertFalse(ci_scope.classify(diff(('M', 'website/index.html'), ('M', path)), 'pull_request')['website_only'])
+                self.assertEqual(jobs(ci_scope.classify(diff(('M', path)), 'pull_request')), expected)
+        mixed = diff(('M', 'website/index.html'), ('A', 'BrowserExtensions/Chrome/x.js'), ('D', 'iOS/a.swift'))
+        self.assertEqual(jobs(ci_scope.classify(mixed, 'push')), {'website', 'chrome', 'apps'})
 
     def test_readme_exception_remains_pr_only_and_modification_only(self):
         self.assertTrue(ci_scope.classify(diff(('M', 'README.md')), 'pull_request')['readme_only'])
         for event, status in [('push', 'M'), ('pull_request', 'A'), ('pull_request', 'D')]:
             self.assertFalse(ci_scope.classify(diff((status, 'README.md')), event)['readme_only'])
 
-    def test_uncertain_input_requires_full_checks(self):
+    def test_uncertain_input_requires_every_source_job(self):
         for raw in [b'', b'M\0website/index.html', b'R100\0website/a\0Shared/a\0', diff(('T', 'website/index.html'))]:
-            self.assertEqual(ci_scope.classify(raw, 'pull_request'), {'readme_only': False, 'website_only': False})
-        self.assertFalse(ci_scope.classify(diff(('M', 'website/index.html')), 'workflow_dispatch')['website_only'])
-        self.assertFalse(ci_scope.detect('push', '0' * 40, 'a' * 40)['website_only'])
+            result = ci_scope.classify(raw, 'pull_request')
+            self.assertEqual({job: result[job] for job in ci_scope.JOBS}, ALL_SOURCE)
+            self.assertFalse(result['readme_only'])
+        self.assertEqual(jobs(ci_scope.classify(diff(('M', 'website/index.html')), 'workflow_dispatch')),
+                         {'apps', 'chrome', 'firefox'})
+        self.assertEqual(jobs(ci_scope.detect('push', '0' * 40, 'a' * 40)), {'apps', 'chrome', 'firefox'})
 
-    def test_required_gate_rejects_failed_or_missing_checks(self):
+    def test_required_gate_rejects_failed_missing_or_unexpected_jobs(self):
         workflow = (ROOT / '.github/workflows/ci.yml').read_text()
         gate = workflow.rsplit('        run: |\n', 1)[1]
         gate = '\n'.join(line[10:] for line in gate.splitlines())
-        base = {'SCOPE': 'success', 'SOURCE': 'skipped',
-                'WEBSITE': 'success', 'WEBSITE_ONLY': 'true'}
-        cases = [({}, True), ({'WEBSITE': 'failure'}, False), ({'WEBSITE': 'skipped'}, False),
-                 ({'SCOPE': 'failure'}, False), ({'SOURCE': 'failure'}, False),
-                 ({'SOURCE': 'success'}, False), ({'WEBSITE_ONLY': ''}, False),
-                 ({'WEBSITE_ONLY': 'false', 'WEBSITE': 'skipped', 'SOURCE': 'success'}, True),
-                 ({'WEBSITE_ONLY': 'false', 'WEBSITE': 'success', 'SOURCE': 'success'}, False),
-                 ({'WEBSITE_ONLY': 'false', 'WEBSITE': 'skipped', 'SOURCE': 'skipped'}, False),
-                 ({'WEBSITE_ONLY': 'false', 'WEBSITE': 'skipped', 'SOURCE': 'cancelled'}, False)]
-        for changes, passes in cases:
-            with self.subTest(changes=changes):
-                result = subprocess.run(['/bin/bash', '-e', '-c', gate], env={**base, **changes}, capture_output=True)
+        pairs = {'website': ('WEBSITE_NEEDED', 'WEBSITE'), 'apps': ('APPS_NEEDED', 'SOURCE'),
+                 'chrome': ('CHROME_NEEDED', 'CHROME'), 'firefox': ('FIREFOX_NEEDED', 'FIREFOX')}
+
+        def env(needed, **results):
+            values = {'SCOPE': 'success'}
+            for job, (flag, result) in pairs.items():
+                values[flag] = 'true' if job in needed else 'false'
+                values[result] = 'success' if job in needed else 'skipped'
+            values.update(results)
+            return values
+
+        cases = [
+            (env({'website'}), True), (env({'apps'}), True), (env({'chrome'}), True),
+            (env({'firefox'}), True), (env({'apps', 'chrome', 'firefox'}), True),
+            (env({'website', 'apps', 'chrome', 'firefox'}), True),
+            (env({'chrome'}, SCOPE='failure'), False),
+            (env({'chrome'}, CHROME='failure'), False), (env({'chrome'}, CHROME='skipped'), False),
+            (env({'chrome'}, CHROME='cancelled'), False), (env({'chrome'}, FIREFOX='success'), False),
+            (env({'chrome'}, SOURCE='success'), False), (env({'apps'}, SOURCE='failure'), False),
+            (env({'firefox'}, FIREFOX='failure'), False), (env({'website'}, WEBSITE='failure'), False),
+            (env({'website'}, WEBSITE='skipped'), False), (env({'apps'}, CHROME_NEEDED=''), False),
+            (env(set()), False),
+        ]
+        for values, passes in cases:
+            with self.subTest(values=values):
+                result = subprocess.run(['/bin/bash', '-e', '-c', gate], env=values, capture_output=True)
                 self.assertEqual(result.returncode == 0, passes, result.stdout.decode())
 
     def test_real_git_rename_out_of_website_cannot_skip_app_checks(self):
@@ -76,11 +114,11 @@ class ScopeTests(unittest.TestCase):
             def run_in_repo(*args, **kwargs):
                 return original_run(*args, cwd=tmp, **kwargs)
             with patch.object(ci_scope.subprocess, 'run', side_effect=run_in_repo):
-                self.assertTrue(ci_scope.detect('push', base, head)['website_only'])
+                self.assertEqual(jobs(ci_scope.detect('push', base, head)), {'website'})
                 target = Path(tmp) / 'Shared'; target.mkdir()
                 page.rename(target / 'page.swift')
                 git('add', '-A'); git('commit', '-m', 'move to app'); head = git('rev-parse', 'HEAD')
-                self.assertFalse(ci_scope.detect('pull_request', base, head)['website_only'])
+                self.assertTrue(ci_scope.detect('pull_request', base, head)['apps'])
 
 
 if __name__ == '__main__':

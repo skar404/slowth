@@ -19,7 +19,9 @@ test('Chrome build derives a valid MV3 package from WebExt', () => {
     execFileSync(process.execPath, [path.join(HERE, 'build.mjs'), 'chrome', '--out', out, '--no-zip'], { stdio: 'pipe' });
     const webext = JSON.parse(fs.readFileSync(path.join(REPO, 'WebExt', 'manifest.json'), 'utf8'));
     const manifest = JSON.parse(fs.readFileSync(path.join(out, 'manifest.json'), 'utf8'));
-    assert.equal(manifest.version, webext.version);
+    const version = JSON.parse(fs.readFileSync(path.join(HERE, 'Chrome', 'target.json'), 'utf8')).version;
+    assert.equal(manifest.version, version);
+    assert.ok(fs.readFileSync(path.join(out, 'app.html'), 'utf8').includes(`Slowth v${version}<`));
     assert.deepEqual(manifest.background, { service_worker: 'service-worker.js' });
     assert.ok(!manifest.permissions.includes('nativeMessaging'));
     assert.ok(!manifest.permissions.includes('scripting'));

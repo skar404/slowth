@@ -25,6 +25,11 @@ const target = JSON.parse(fs.readFileSync(path.join(here, targetDir, "target.jso
 const webext = path.resolve(option("--webext") || path.join(here, "..", "WebExt"));
 const dist = path.resolve(option("--out") || path.join(here, "dist", target.name));
 if (!fs.existsSync(path.join(webext, "manifest.json"))) fail("WebExt not found at " + webext);
+// Each port is released on its own (tag <name>-v<version>), independent of the
+// app release that versions WebExt/manifest.json.
+if (!/^[1-9]\d{3}\.[1-9]\d?\.[1-9]\d*$/.test(String(target.version))) {
+  fail(`${targetDir}/target.json needs a version such as 2026.12.1 (year.month.index, no leading zeros)`);
+}
 
 const SKIP = new Set(["tests", ".DS_Store", "manifest.json", "_locales"]);
 const noDsStore = p => path.basename(p) !== ".DS_Store";
@@ -90,10 +95,19 @@ if (target.background?.type === "service_worker") {
 } else if (target.background?.type === "scripts") {
   manifest.background = { scripts };
 }
+const webextVersion = manifest.version;
+manifest.version = target.version;
 if (target.description) manifest.description = target.description;
 manifest.permissions = (manifest.permissions || []).filter(p => !(target.removePermissions || []).includes(p));
 Object.assign(manifest, target.manifest || {});
 fs.writeFileSync(path.join(dist, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
+
+// The popup footer shows the release version; WebExt carries the app's.
+const popup = path.join(dist, manifest.action?.default_popup || "app.html");
+const label = `Slowth v${webextVersion}<`;
+const html = fs.readFileSync(popup, "utf8");
+if (html.split(label).length !== 2) fail(`expected one "${label}" version label in the popup`);
+fs.writeFileSync(popup, html.replace(label, `Slowth v${target.version}<`));
 
 // 5. Every file the manifest names must exist.
 const referenced = [

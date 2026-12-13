@@ -12,8 +12,9 @@ npm run build:firefox                  # dist/slowth-firefox-<version>.zip
 npx web-ext lint -s dist/firefox       # 0 errors; 1 known warning, see reviewer notes
 ```
 
-The version comes from `WebExt/manifest.json`. AMO never accepts the same
-version twice, so every upload needs a new release version.
+The version comes from `Firefox/target.json` and is independent of the app
+release. AMO never accepts the same version twice, so every upload needs a new
+version there and a `firefox-v<version>` tag (see `../README.md`, Releases).
 
 ## Publishing
 

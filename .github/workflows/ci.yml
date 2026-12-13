@@ -18,7 +18,10 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       readme_only: ${{ steps.classify.outputs.readme_only }}
-      website_only: ${{ steps.classify.outputs.website_only }}
+      website: ${{ steps.classify.outputs.website }}
+      apps: ${{ steps.classify.outputs.apps }}
+      chrome: ${{ steps.classify.outputs.chrome }}
+      firefox: ${{ steps.classify.outputs.firefox }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -26,7 +29,7 @@ jobs:
           persist-credentials: false
       - name: Test CI scope classification
         run: python3 -m unittest discover -s tests -p 'test_ci_scope.py' -v
-      - name: Detect website-only changes and README-only PRs
+      - name: Select the jobs the changed paths can affect
         id: classify
         env:
           EVENT: ${{ github.event_name }}
@@ -36,7 +39,7 @@ jobs:
 
   website:
     needs: scope
-    if: needs.scope.outputs.website_only == 'true'
+    if: needs.scope.outputs.website == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -51,9 +54,10 @@ jobs:
           python3 scripts/check_slowth.py --app-locales Localization/locales.json
           python3 scripts/test_slowth_seo.py
 
+  # iOS and macOS apps, including the Safari extension built from WebExt/.
   source:
     needs: scope
-    if: needs.scope.outputs.website_only == 'false'
+    if: needs.scope.outputs.apps == 'true'
     runs-on: xcode-27
     timeout-minutes: 20
     env:
@@ -81,32 +85,97 @@ jobs:
         run: python3 -m unittest discover -s tests -p 'test_*.py' -v
       - name: Check public source, versions and WebExtension
         run: python3 scripts/release.py check
-      - name: Test and build browser extensions
-        run: |
-          node --test BrowserExtensions/tests/
-          node BrowserExtensions/build.mjs chrome --no-zip
-          node BrowserExtensions/build.mjs firefox --no-zip
 
-  # Preserve required "check": website-only changes need the website job;
-  # all other changes need the source job. The hosted WebKit simulator suite
-  # is not part of CI (timing-flaky on hosted runners); run it locally with
+  chrome:
+    needs: scope
+    if: needs.scope.outputs.chrome == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22.14.0'
+      - name: Test browser extension sources
+        run: node --test BrowserExtensions/tests/
+      - name: Check public source rules for browser files
+        run: |
+          python3 - <<'PY'
+          import subprocess, sys
+          sys.path.insert(0, 'scripts')
+          from release_tools import core
+          for name in subprocess.check_output(['git', 'ls-files', 'BrowserExtensions', 'WebExt'], text=True).splitlines():
+              core.require(core.public_path(name), f'Non-public path: {name}')
+              with open(name, 'rb') as file:
+                  core.check_contents(name, file.read())
+          PY
+      - name: Build the Chrome package
+        run: node BrowserExtensions/build.mjs chrome --no-zip
+
+  firefox:
+    needs: scope
+    if: needs.scope.outputs.firefox == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22.14.0'
+      - name: Test browser extension sources
+        run: node --test BrowserExtensions/tests/
+      - name: Check public source rules for browser files
+        run: |
+          python3 - <<'PY'
+          import subprocess, sys
+          sys.path.insert(0, 'scripts')
+          from release_tools import core
+          for name in subprocess.check_output(['git', 'ls-files', 'BrowserExtensions', 'WebExt'], text=True).splitlines():
+              core.require(core.public_path(name), f'Non-public path: {name}')
+              with open(name, 'rb') as file:
+                  core.check_contents(name, file.read())
+          PY
+      - name: Build and lint the Firefox add-on
+        run: |
+          node BrowserExtensions/build.mjs firefox --no-zip
+          npx --yes web-ext@10.10.0 lint -s BrowserExtensions/dist/firefox --output text
+
+  # The single required check. Every job the changed paths can affect must
+  # succeed and every other job must be skipped; unknown input runs all source
+  # jobs (see scripts/ci_scope.py). The hosted WebKit simulator suite is not
+  # part of CI (timing-flaky on hosted runners); run it locally with
   # `bash scripts/test_web_apps.sh --simulator auto`.
   check:
     if: ${{ always() }}
-    needs: [scope, source, website]
+    needs: [scope, website, source, chrome, firefox]
     runs-on: ubuntu-latest
     steps:
       - name: Require all applicable checks
         env:
           SCOPE: ${{ needs.scope.result }}
-          SOURCE: ${{ needs.source.result }}
-          WEBSITE_ONLY: ${{ needs.scope.outputs.website_only }}
+          WEBSITE_NEEDED: ${{ needs.scope.outputs.website }}
           WEBSITE: ${{ needs.website.result }}
+          APPS_NEEDED: ${{ needs.scope.outputs.apps }}
+          SOURCE: ${{ needs.source.result }}
+          CHROME_NEEDED: ${{ needs.scope.outputs.chrome }}
+          CHROME: ${{ needs.chrome.result }}
+          FIREFOX_NEEDED: ${{ needs.scope.outputs.firefox }}
+          FIREFOX: ${{ needs.firefox.result }}
         run: |
-          echo "scope=$SCOPE source=$SOURCE website=$WEBSITE website_only=$WEBSITE_ONLY"
+          echo "scope=$SCOPE website=$WEBSITE_NEEDED/$WEBSITE apps=$APPS_NEEDED/$SOURCE chrome=$CHROME_NEEDED/$CHROME firefox=$FIREFOX_NEEDED/$FIREFOX"
           [[ "$SCOPE" == success ]] || exit 1
-          if [[ "$WEBSITE_ONLY" == true ]]; then
-            [[ "$SOURCE" == skipped && "$WEBSITE" == success ]] || exit 1
-          else
-            [[ "$WEBSITE_ONLY" == false && "$SOURCE" == success && "$WEBSITE" == skipped ]] || exit 1
-          fi
+          required() {
+            if [[ "$1" == true ]]; then [[ "$2" == success ]]
+            elif [[ "$1" == false ]]; then [[ "$2" == skipped ]]
+            else return 1
+            fi
+          }
+          required "$WEBSITE_NEEDED" "$WEBSITE" || exit 1
+          required "$APPS_NEEDED" "$SOURCE" || exit 1
+          required "$CHROME_NEEDED" "$CHROME" || exit 1
+          required "$FIREFOX_NEEDED" "$FIREFOX" || exit 1
+          [[ "$WEBSITE_NEEDED$APPS_NEEDED$CHROME_NEEDED$FIREFOX_NEEDED" == *true* ]] || exit 1

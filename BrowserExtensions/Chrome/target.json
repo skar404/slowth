@@ -1,5 +1,6 @@
 {
   "name": "chrome",
+  "version": "2026.12.1",
   "removePermissions": [
     "nativeMessaging",
     "scripting"

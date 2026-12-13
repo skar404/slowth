@@ -16,7 +16,9 @@ test('Firefox build derives a valid MV3 add-on from WebExt', () => {
     const webext = readJSON(path.join(REPO, 'WebExt', 'manifest.json'));
     const manifest = readJSON(path.join(out, 'manifest.json'));
 
-    assert.equal(manifest.version, webext.version);
+    const version = JSON.parse(fs.readFileSync(path.join(HERE, 'Firefox', 'target.json'), 'utf8')).version;
+    assert.equal(manifest.version, version);
+    assert.ok(fs.readFileSync(path.join(out, 'app.html'), 'utf8').includes(`Slowth v${version}<`));
     assert.deepEqual(manifest.content_scripts, webext.content_scripts);
     assert.deepEqual(manifest.host_permissions, webext.host_permissions);
     assert.ok(!manifest.permissions.includes('nativeMessaging'));

@@ -1,0 +1,63 @@
+name: Browser extension release
+
+# Chrome and Firefox are released on their own, independent of each other and
+# of the iOS/macOS release (plain v* tags, release-tag.yml). Bump the version in
+# BrowserExtensions/<Target>/target.json on main, then push a tag such as
+# chrome-v2026.12.1 or firefox-v2026.12.1. The zip is attached to a GitHub
+# Release and uploaded to the Chrome Web Store / AMO by hand.
+on:
+  push:
+    tags: ['chrome-v*', 'firefox-v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-release-${{ startsWith(github.ref_name, 'chrome-') && 'chrome' || 'firefox' }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.event.created && !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22.14.0'
+      - name: Validate the tag against target.json and main
+        id: tag
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          node BrowserExtensions/release.mjs "$TAG" >> "$GITHUB_OUTPUT"
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD || { echo "::error::$TAG must point at a commit on main"; exit 1; }
+      - name: Test browser extension sources
+        run: node --test BrowserExtensions/tests/
+      - name: Build the store package
+        env:
+          TARGET: ${{ steps.tag.outputs.target }}
+        run: node BrowserExtensions/build.mjs "$TARGET"
+      - name: Lint the Firefox add-on
+        if: steps.tag.outputs.target == 'firefox'
+        run: npx --yes web-ext@10.10.0 lint -s BrowserExtensions/dist/firefox --output text
+      - name: Publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          DIR: ${{ steps.tag.outputs.dir }}
+          VERSION: ${{ steps.tag.outputs.version }}
+          ZIP: ${{ steps.tag.outputs.zip }}
+        run: |
+          sha256sum "$ZIP" | sed 's|  .*/|  |' > "$ZIP.sha256"
+          # --latest=false keeps the app release as the repository's latest release.
+          gh release create "$TAG" "$ZIP" "$ZIP.sha256" --verify-tag --latest=false \
+            --title "Slowth for $DIR $VERSION" \
+            --notes "Slowth for $DIR $VERSION, built from $GITHUB_SHA. Upload the zip to the store by hand (see BrowserExtensions/README.md)."
