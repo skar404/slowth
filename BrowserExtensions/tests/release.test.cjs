@@ -9,7 +9,7 @@ const version = name => require(path.join(__dirname, '..', name, 'target.json'))
 
 test('release tags name a port and its current target.json version', () => {
   for (const [name, dir] of [['chrome', 'Chrome'], ['firefox', 'Firefox']]) {
-    const result = run(`${name}-v${version(dir)}`);
+    const result = run(`${name}-${version(dir)}`);
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stdout, new RegExp(`^target=${name}$`, 'm'));
     assert.match(result.stdout, new RegExp(`^zip=BrowserExtensions/dist/slowth-${name}-`, 'm'));
@@ -17,8 +17,8 @@ test('release tags name a port and its current target.json version', () => {
 });
 
 test('app tags, stale versions and malformed tags are rejected', () => {
-  for (const tag of [`v${version('Chrome')}`, 'chrome-v2000.1.1', 'chrome-v2026.01.1', 'chrome-2026.12.1',
-    'safari-v2026.12.1', 'chrome-v2026.12.1rc1', 'Chrome-v2026.12.1', '']) {
+  for (const tag of [`v${version('Chrome')}`, 'chrome-2000.1.1', 'chrome-2026.01.1', 'chrome-v2026.12.1', `chrome-v${version('Chrome')}`,
+    'safari-2026.12.1', 'chrome-2026.12.1rc1', 'Chrome-2026.12.1', 'chrome/2026.12.1', '']) {
     assert.notEqual(run(tag).status, 0, tag);
   }
 });

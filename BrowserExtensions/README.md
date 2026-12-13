@@ -121,7 +121,8 @@ both browser jobs; app sources run only the apps job.
 1. bump `version` in `<Target>/target.json` on `main` (`year.month.index`, its
    own counter: the first December 2026 release is `2026.12.1`, the next
    `2026.12.2`, the first January one `2027.1.1`);
-2. push a tag `chrome-v<version>` or `firefox-v<version>` on that commit;
+2. push a tag `chrome-<version>` or `firefox-<version>` on that commit, for
+   example `chrome-2026.12.1`;
 3. `.github/workflows/browser-release.yml` checks the tag against
    `target.json` and `main`, runs the tests, builds (and lints Firefox), and
    creates a GitHub Release with the zip and its SHA-256 (never marked as the

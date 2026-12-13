@@ -3,11 +3,11 @@ name: Browser extension release
 # Chrome and Firefox are released on their own, independent of each other and
 # of the iOS/macOS release (plain v* tags, release-tag.yml). Bump the version in
 # BrowserExtensions/<Target>/target.json on main, then push a tag such as
-# chrome-v2026.12.1 or firefox-v2026.12.1. The zip is attached to a GitHub
+# chrome-2026.12.1 or firefox-2026.12.1. The zip is attached to a GitHub
 # Release and uploaded to the Chrome Web Store / AMO by hand.
 on:
   push:
-    tags: ['chrome-v*', 'firefox-v*']
+    tags: ['chrome-[0-9]*', 'firefox-[0-9]*']
 
 permissions:
   contents: read

@@ -14,7 +14,7 @@ npx web-ext lint -s dist/firefox       # 0 errors; 1 known warning, see reviewer
 
 The version comes from `Firefox/target.json` and is independent of the app
 release. AMO never accepts the same version twice, so every upload needs a new
-version there and a `firefox-v<version>` tag (see `../README.md`, Releases).
+version there and a `firefox-<version>` tag (see `../README.md`, Releases).
 
 ## Publishing
 
