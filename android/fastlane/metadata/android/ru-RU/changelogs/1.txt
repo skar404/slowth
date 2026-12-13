@@ -1,0 +1,1 @@
+Первый релиз для Android: блокировка Shorts, Reels и Stories в YouTube, Instagram, Facebook и X, блокировка TikTok целиком, паузы и строгий режим.

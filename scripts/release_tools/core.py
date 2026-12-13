@@ -16,7 +16,7 @@ import tarfile
 ROOT = Path(__file__).resolve().parents[2]
 PUBLIC_DIRS = {
     'Debug', 'App', 'Extension', 'ExtensionIOS', 'DeviceActivityIOS', 'iOS', 'Localization',
-    'PauseActivityIOS', 'RealtimeShield', 'Shared', 'ShieldActionIOS', 'ShieldConfigIOS', 'WebExt', 'BrowserExtensions',
+    'PauseActivityIOS', 'RealtimeShield', 'Shared', 'ShieldActionIOS', 'ShieldConfigIOS', 'WebExt', 'BrowserExtensions', 'android',
     'scripts', 'tests', 'website',
 }
 PUBLIC_FILES = {
@@ -27,6 +27,7 @@ PUBLIC_FILES = {
     '.github/workflows/ci.yml', '.github/workflows/release-ci.yml', '.github/workflows/release-tag.yml',
     '.github/workflows/website.yml',
     '.github/workflows/browser-release.yml',
+    '.github/workflows/android-release.yml',
     'docs/BUILD_TRUST.md', 'docs/IPAD_LAYOUT.md', 'docs/IPHONE_DUO.md',
     'docs/FLAT_MODEL.md', 'docs/IOS_LOCALIZATION.md',
     'Package.swift', 'project.yml', 'README.md', 'BUDGET.md', 'funding.json', 'LICENSE', 'APP_STORE_DESCRIPTION.txt',

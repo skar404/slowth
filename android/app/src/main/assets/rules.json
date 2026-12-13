@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "version": 1,
+  "note": "Bundled detection rules. Unknown keys are ignored. Rules marked unverified still need a dump from a real device (Settings -> version x7 -> Inspector).",
+  "apps": {
+    "com.google.android.youtube": [
+      { "family": "short_video", "viewId": "reel_recycler", "minScreenFraction": 0.5 },
+      { "family": "short_video", "viewId": "reel_player_page_container", "minScreenFraction": 0.5 },
+      { "family": "short_video", "viewId": "reel_watch_player", "minScreenFraction": 0.5 }
+    ],
+    "com.instagram.android": [
+      { "family": "short_video", "viewId": "clips_viewer_view_pager", "minScreenFraction": 0.5 },
+      { "family": "short_video", "viewId": "clips_viewer_container", "minScreenFraction": 0.5 },
+      { "family": "stories", "viewId": "reel_viewer_root", "minScreenFraction": 0.5, "note": "Instagram calls Stories 'reel' internally" },
+      { "family": "stories", "viewId": "reel_viewer_media_container", "minScreenFraction": 0.5 }
+    ],
+    "com.facebook.katana": [
+      { "family": "short_video", "descContains": "Reels", "minScreenFraction": 0.7, "note": "unverified: Litho UI has no stable ids" },
+      { "family": "stories", "descContains": "Story", "minScreenFraction": 0.7, "note": "unverified" }
+    ],
+    "com.twitter.android": [
+      { "family": "short_video", "viewId": "immersive_media_viewer", "minScreenFraction": 0.6, "note": "unverified" },
+      { "family": "short_video", "viewId": "video_player_view", "minScreenFraction": 0.8, "note": "unverified: fullscreen vertical video" }
+    ],
+    "com.zhiliaoapp.musically": [
+      { "family": "whole_app", "action": "home" }
+    ],
+    "com.ss.android.ugc.trill": [
+      { "family": "whole_app", "action": "home" }
+    ]
+  }
+}

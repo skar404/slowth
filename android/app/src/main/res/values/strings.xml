@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Slowth</string>
+    <string name="accessibility_label" translatable="false">Slowth</string>
+    <string name="accessibility_summary">Leaves Reels, Shorts and Stories in YouTube, Instagram, Facebook, X and TikTok.</string>
+    <string name="accessibility_description">Slowth reads the screen layout of YouTube, Instagram, Facebook, X and TikTok only, to recognize Reels, Shorts and Stories, and presses Back when one opens. It does not read other apps, does not store or send what is on screen, and has no analytics.</string>
+
+    <string name="toast_short_video">🦥 Slowth closed short videos in %1$s</string>
+    <string name="toast_stories">🦥 Slowth closed Stories in %1$s</string>
+    <string name="toast_whole_app">🦥 %1$s is blocked by Slowth</string>
+
+    <string name="tagline">Infinite scroll is a bug. This is the patch.</string>
+    <string name="status_on_title">Protection is on</string>
+    <string name="status_on_body">Slowth steps in when Reels, Shorts or Stories open. Everything else in the apps keeps working.</string>
+    <string name="status_off_title">Protection is off</string>
+    <string name="status_off_body">Turn on Slowth in Accessibility settings. Android sometimes turns it off after an update or to save battery.</string>
+    <string name="status_turn_on">Turn on</string>
+    <string name="status_restricted_hint">If the Slowth switch is greyed out: open App info, tap ⋮ in the corner, choose “Allow restricted settings”, then try again. Android does this for apps installed outside an app store.</string>
+    <string name="status_open_app_info">Open App info</string>
+    <plurals name="stats_today">
+        <item quantity="one">Today Slowth stepped in %1$d time</item>
+        <item quantity="other">Today Slowth stepped in %1$d times</item>
+    </plurals>
+
+    <string name="pause_title">Pause</string>
+    <string name="pause_body">Use the apps freely for a while. Blocking comes back on its own.</string>
+    <string name="pause_minutes">%1$d min</string>
+    <string name="pause_active">Paused, %1$s left</string>
+    <string name="pause_end">End pause</string>
+    <string name="pause_forbidden">Strict mode doesn\'t allow pauses.</string>
+
+    <string name="services_title">Apps</string>
+    <string name="service_not_installed">Not installed</string>
+    <string name="service_note_whole_app">Whole app</string>
+    <string name="service_note_beta">Beta</string>
+
+    <string name="content_title">What to block</string>
+    <string name="content_short">Short videos</string>
+    <string name="content_short_desc">Shorts, Reels, vertical video feeds</string>
+    <string name="content_stories">Stories</string>
+    <string name="content_stories_desc">Instagram and Facebook</string>
+
+    <string name="strict_title">Strict mode</string>
+    <string name="strict_body">Locks your choices for 24 hours: you can add restrictions, not remove them. You can cancel within the first minute. Android still lets you turn the service off in system settings, so this is a commitment to yourself, not parental control.</string>
+    <string name="strict_switch">Strict mode for 24 hours</string>
+    <string name="strict_active">On, %1$s left</string>
+    <string name="strict_cancel_until">You can still cancel for %1$d s</string>
+    <string name="strict_allow_pauses">Allow pauses in Strict mode</string>
+    <string name="error_strict">Strict mode is on: you can only add restrictions.</string>
+
+    <string name="rules_title">Rules</string>
+    <string name="rules_version">Rules version %1$d</string>
+    <string name="rules_auto">Update rules automatically</string>
+    <string name="rules_auto_desc">Apps change their layout. Slowth downloads a public rules file from GitHub every 6 hours. Nothing about you is sent.</string>
+    <string name="rules_update_now">Check now</string>
+    <string name="rules_updated">Rules updated</string>
+    <string name="rules_up_to_date">Rules are up to date</string>
+    <string name="rules_failed">Couldn\'t update: %1$s</string>
+    <string name="rules_strict">Rule changes wait until Strict mode ends</string>
+
+    <string name="reliability_title">Keep Slowth running</string>
+    <string name="reliability_body">On some phones (Xiaomi, Samsung, Huawei, Oppo) the system stops background services. Allow Slowth to run without battery restrictions.</string>
+    <string name="reliability_button">Battery settings</string>
+
+    <string name="about_title">About</string>
+    <string name="about_privacy">No account, no analytics, no ads. Slowth only sees the five apps above, and only to recognize the feed. Nothing leaves your phone.</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_source">Source code (GPLv3)</string>
+
+    <string name="debug_enabled">Debug mode on</string>
+    <string name="debug_title">Inspector</string>
+    <string name="debug_body">Arm it, then open the screen in the app within 15 seconds. Blocking is suspended meanwhile. A dump contains the text on that screen: review it before sharing.</string>
+    <string name="debug_arm">Arm inspector (15 s)</string>
+    <string name="debug_not_running">Turn on the service first</string>
+    <string name="debug_armed">Armed. Switch to the app now.</string>
+    <string name="debug_share">Share</string>
+    <string name="debug_delete_all">Delete dumps</string>
+    <string name="debug_off">Turn off debug mode</string>
+    <string name="inspector_not_watched">Inspector: open YouTube, Instagram, Facebook, X or TikTok before the timer ends</string>
+    <string name="inspector_saved">Inspector: saved %1$s</string>
+
+    <string name="disclosure_title">Before you turn it on</string>
+    <string name="disclosure_body">Slowth uses the Android Accessibility service.\n\nWhat it reads: the screen layout (element names and labels) of YouTube, Instagram, Facebook, X and TikTok. Android sends it nothing from other apps.\n\nWhat it does: when Reels, Shorts or Stories open, it presses Back for you. TikTok is closed entirely.\n\nWhat it doesn\'t do: record the screen, store or send what you see, or collect analytics.\n\nSlowth is not an assistive tool for people with disabilities.</string>
+    <string name="disclosure_accept">Agree and open settings</string>
+    <string name="disclosure_decline">Not now</string>
+
+    <string name="duration_hm">%1$d h %2$d min</string>
+    <string name="duration_ms">%1$d:%2$02d</string>
+</resources>

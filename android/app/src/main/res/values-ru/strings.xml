@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_summary">Уводит с Reels, Shorts и Stories в YouTube, Instagram, Facebook, X и TikTok.</string>
+    <string name="accessibility_description">Slowth читает разметку экрана только в YouTube, Instagram, Facebook, X и TikTok, чтобы распознать Reels, Shorts и Stories, и нажимает «Назад», когда они открываются. Другие приложения он не видит, ничего с экрана не сохраняет и не отправляет, аналитики нет.</string>
+
+    <string name="toast_short_video">🦥 Slowth закрыл короткие видео в %1$s</string>
+    <string name="toast_stories">🦥 Slowth закрыл Stories в %1$s</string>
+    <string name="toast_whole_app">🦥 %1$s заблокирован Slowth</string>
+
+    <string name="tagline">Бесконечная лента — это баг. Вот патч.</string>
+    <string name="status_on_title">Защита включена</string>
+    <string name="status_on_body">Slowth вмешивается, когда открываются Reels, Shorts или Stories. Всё остальное в приложениях работает.</string>
+    <string name="status_off_title">Защита выключена</string>
+    <string name="status_off_body">Включите Slowth в настройках специальных возможностей. Android иногда отключает его после обновления или ради экономии батареи.</string>
+    <string name="status_turn_on">Включить</string>
+    <string name="status_restricted_hint">Если переключатель Slowth неактивен: откройте «О приложении», нажмите ⋮ в углу, выберите «Разрешить ограниченные настройки» и попробуйте снова. Android так поступает с приложениями, установленными не из магазина.</string>
+    <string name="status_open_app_info">Открыть «О приложении»</string>
+    <plurals name="stats_today">
+        <item quantity="one">Сегодня Slowth вмешался %1$d раз</item>
+        <item quantity="few">Сегодня Slowth вмешался %1$d раза</item>
+        <item quantity="many">Сегодня Slowth вмешался %1$d раз</item>
+        <item quantity="other">Сегодня Slowth вмешался %1$d раза</item>
+    </plurals>
+
+    <string name="pause_title">Пауза</string>
+    <string name="pause_body">Пользуйтесь приложениями свободно какое-то время. Блокировка вернётся сама.</string>
+    <string name="pause_minutes">%1$d мин</string>
+    <string name="pause_active">Пауза, осталось %1$s</string>
+    <string name="pause_end">Завершить паузу</string>
+    <string name="pause_forbidden">Строгий режим не разрешает паузы.</string>
+
+    <string name="services_title">Приложения</string>
+    <string name="service_not_installed">Не установлено</string>
+    <string name="service_note_whole_app">Всё приложение</string>
+    <string name="service_note_beta">Бета</string>
+
+    <string name="content_title">Что блокировать</string>
+    <string name="content_short">Короткие видео</string>
+    <string name="content_short_desc">Shorts, Reels, вертикальные видеоленты</string>
+    <string name="content_stories">Stories</string>
+    <string name="content_stories_desc">Instagram и Facebook</string>
+
+    <string name="strict_title">Строгий режим</string>
+    <string name="strict_body">Фиксирует выбор на 24 часа: ограничения можно добавлять, но не снимать. Отменить можно в первую минуту. Отключить сервис в системных настройках Android всё равно позволяет, так что это обязательство перед собой, а не родительский контроль.</string>
+    <string name="strict_switch">Строгий режим на 24 часа</string>
+    <string name="strict_active">Включён, осталось %1$s</string>
+    <string name="strict_cancel_until">Отменить можно ещё %1$d с</string>
+    <string name="strict_allow_pauses">Разрешить паузы в строгом режиме</string>
+    <string name="error_strict">Включён строгий режим: можно только добавлять ограничения.</string>
+
+    <string name="rules_title">Правила</string>
+    <string name="rules_version">Версия правил %1$d</string>
+    <string name="rules_auto">Обновлять правила автоматически</string>
+    <string name="rules_auto_desc">Приложения меняют вёрстку. Раз в 6 часов Slowth скачивает публичный файл правил с GitHub. О вас ничего не отправляется.</string>
+    <string name="rules_update_now">Проверить сейчас</string>
+    <string name="rules_updated">Правила обновлены</string>
+    <string name="rules_up_to_date">Правила актуальны</string>
+    <string name="rules_failed">Не удалось обновить: %1$s</string>
+    <string name="rules_strict">Изменения правил ждут окончания строгого режима</string>
+
+    <string name="reliability_title">Чтобы Slowth не выключался</string>
+    <string name="reliability_body">На некоторых телефонах (Xiaomi, Samsung, Huawei, Oppo) система останавливает фоновые сервисы. Разрешите Slowth работать без ограничений батареи.</string>
+    <string name="reliability_button">Настройки батареи</string>
+
+    <string name="about_title">О приложении</string>
+    <string name="about_privacy">Без аккаунта, аналитики и рекламы. Slowth видит только пять приложений выше и только для того, чтобы распознать ленту. Ничего не покидает телефон.</string>
+    <string name="about_version">Версия %1$s</string>
+    <string name="about_source">Исходный код (GPLv3)</string>
+
+    <string name="debug_enabled">Режим отладки включён</string>
+    <string name="debug_title">Инспектор</string>
+    <string name="debug_body">Взведите его и в течение 15 секунд откройте нужный экран в приложении. Блокировка на это время приостановлена. Дамп содержит текст с экрана: проверьте его перед отправкой.</string>
+    <string name="debug_arm">Взвести инспектор (15 с)</string>
+    <string name="debug_not_running">Сначала включите сервис</string>
+    <string name="debug_armed">Взведён. Переключайтесь в приложение.</string>
+    <string name="debug_share">Поделиться</string>
+    <string name="debug_delete_all">Удалить дампы</string>
+    <string name="debug_off">Выключить режим отладки</string>
+    <string name="inspector_not_watched">Инспектор: откройте YouTube, Instagram, Facebook, X или TikTok до конца таймера</string>
+    <string name="inspector_saved">Инспектор: сохранён %1$s</string>
+
+    <string name="disclosure_title">Перед включением</string>
+    <string name="disclosure_body">Slowth использует сервис специальных возможностей Android.\n\nЧто читает: разметку экрана (названия и подписи элементов) в YouTube, Instagram, Facebook, X и TikTok. Из других приложений Android ему ничего не передаёт.\n\nЧто делает: когда открываются Reels, Shorts или Stories, нажимает за вас «Назад». TikTok закрывается целиком.\n\nЧего не делает: не записывает экран, не сохраняет и не отправляет увиденное, не собирает аналитику.\n\nSlowth не является вспомогательным инструментом для людей с ограниченными возможностями.</string>
+    <string name="disclosure_accept">Согласен, открыть настройки</string>
+    <string name="disclosure_decline">Не сейчас</string>
+
+    <string name="duration_hm">%1$d ч %2$d мин</string>
+    <string name="duration_ms">%1$d:%2$02d</string>
+</resources>

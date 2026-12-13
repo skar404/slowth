@@ -1,0 +1,49 @@
+{
+ "package": "com.google.android.youtube",
+ "synthetic": true,
+ "screen": [
+  1080,
+  2400
+ ],
+ "root": {
+  "b": [
+   0,
+   0,
+   1080,
+   2400
+  ],
+  "children": [
+   {
+    "b": [
+     0,
+     200,
+     1080,
+     2200
+    ],
+    "id": "com.google.android.youtube:id/results",
+    "children": [
+     {
+      "b": [
+       0,
+       800,
+       1080,
+       1400
+      ],
+      "id": "com.google.android.youtube:id/reel_shelf",
+      "children": [
+       {
+        "b": [
+         0,
+         820,
+         500,
+         1380
+        ],
+        "id": "com.google.android.youtube:id/reel_watch_player"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

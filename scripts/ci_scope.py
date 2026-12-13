@@ -16,7 +16,9 @@ WEBSITE_FILES = {
 BROWSERS = ('chrome', 'firefox')
 # Inputs of the browser builds: they read nothing else (see BrowserExtensions/build.mjs).
 BROWSER_FILES = {'.github/workflows/browser-release.yml'}
-JOBS = ('website', 'apps', *BROWSERS)
+# The Android app shares no code with the others: android/ reads nothing outside itself.
+ANDROID_FILES = {'.github/workflows/android-release.yml'}
+JOBS = ('website', 'apps', *BROWSERS, 'android')
 
 
 def jobs_for(path):
@@ -31,13 +33,15 @@ def jobs_for(path):
         return {port} if port in BROWSERS else set(BROWSERS)
     if path in BROWSER_FILES:
         return set(BROWSERS)
+    if path.startswith('android/') or path in ANDROID_FILES:
+        return {'android'}
     return {'apps'}
 
 
 def classify(diff, event):
     """Read git --name-status -z --no-renames; unknown/empty input requires every source job."""
     full = {'readme_only': False, 'website': False, 'apps': True,
-            **{browser: True for browser in BROWSERS}}
+            **{browser: True for browser in BROWSERS}, 'android': True}
     if event not in {'pull_request', 'push'} or not diff:
         return full
     fields = diff.split(b'\0')

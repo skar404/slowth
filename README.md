@@ -157,7 +157,7 @@ Strict mode is a voluntary commitment tool, not tamper-proof parental control or
 - **iOS can stop a broadcast.** Slowth cannot silently restart one for you; return to the app and start monitoring again.
 - **Web filters follow site layouts.** Sites can change in ways that require rule updates.
 - **The Mac app is Safari only.** Screen monitoring and native app blocking are iPhone and iPad features.
-- **No Android app.** Android is a proposed research and prototype workstream, not an available product.
+- **Android is an unreleased prototype.** An Android app is in development in [`android/`](android/README.md). It is not yet published, and its detection rules still need checks on real devices.
 
 <details>
 <summary>Native app protection in detail</summary>
@@ -204,6 +204,7 @@ You can also visit [Slowth Support](https://slowth.app/support.html) or write to
 | `Shared/`, `App/`, `iOS/` | SwiftUI host apps, settings and platform integration |
 | `WebExt/`, `Extension/`, `ExtensionIOS/` | Website filters, Safari extension and native messaging |
 | `BrowserExtensions/` | Chrome and Firefox builds of the same extension, kept out of the Xcode project ([details](BrowserExtensions/README.md)) |
+| `android/` | Android prototype: an Accessibility service that leaves Shorts, Reels and Stories; shares no code with the Apple apps ([details](android/README.md)) |
 | `iOS/WebApps/` | Embedded WebKit browser, profiles, permissions and lifecycle |
 | `RealtimeShield/` | ReplayKit processing and on-device Core ML recognition |
 | `iOS/Blocking/` and iOS helper extensions | Screen Time enforcement, pauses and shields |

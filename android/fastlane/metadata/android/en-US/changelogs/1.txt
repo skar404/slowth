@@ -1,0 +1,1 @@
+First Android release: Shorts, Reels and Stories blocking for YouTube, Instagram, Facebook and X, whole-app blocking for TikTok, pauses and Strict mode.
