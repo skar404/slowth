@@ -1175,16 +1175,296 @@
     "source": "Slowth uses Apple’s Screen Time to block apps, so the two can work side by side. Recognition can make mistakes, and Strict Mode is a commitment aid, not tamper-proof control.",
     "format": "html"
   },
-  "s550e61bc7fa2": {
-    "source": "Guides in English:",
-    "format": "text"
-  },
   "se5402403d679": {
     "source": "How to block YouTube Shorts",
     "format": "text"
   },
   "s966d03f78f04": {
     "source": "How to block Instagram Reels",
+    "format": "text"
+  },
+  "s0b47fa57a650": {
+    "source": "What YouTube offers on its own.",
+    "format": "html"
+  },
+  "s834db63ae66f": {
+    "source": "YouTube doesn’t have a setting that turns Shorts off for good. You can hide the Shorts shelf from your home feed for a while or mark videos as “Not interested”, but the Shorts tab stays, and the shelf comes back. Screen Time’s App Limits can’t tell Shorts from other videos either: they limit the whole YouTube app after a set time.",
+    "format": "html"
+  },
+  "s656dd13407fd": {
+    "source": "Slowth takes two different routes: it hides Shorts on the YouTube website in Safari, and it can recognise Shorts inside the YouTube app.",
+    "format": "html"
+  },
+  "s35cb7ce0d96e": {
+    "source": "YouTube app · iPhone &amp; iPad",
+    "format": "html"
+  },
+  "saf08f406154f": {
+    "source": "Block Shorts in the YouTube app.",
+    "format": "html"
+  },
+  "s74c45190b41d": {
+    "source": "Install Slowth, open the <b>Apps</b> tab and allow Screen Time access. This lets iOS block the apps you choose; it does not start a recording.",
+    "format": "html"
+  },
+  "sb43971f38629": {
+    "source": "Choose <b>YouTube</b> in Apple’s Screen Time picker.",
+    "format": "html"
+  },
+  "sc61b08a01547": {
+    "source": "Tap YouTube in Slowth and turn on <b>short videos</b>.",
+    "format": "html"
+  },
+  "s4120fec32f90": {
+    "source": "Tap <b>Start monitoring</b>, choose Slowth in Apple’s broadcast prompt if needed, and confirm. Wait for monitoring to become active before you return to YouTube.",
+    "format": "html"
+  },
+  "s1f7441685c2f": {
+    "source": "When Shorts appear on screen, Screen Time shields the whole YouTube app for a short rest of 5–15 seconds. When you come back, leave that screen — or another rest begins. Between detections, the rest of YouTube is designed to stay available.",
+    "format": "html"
+  },
+  "sf50a503cb8e0": {
+    "source": "<b>Honest limits.</b> Recognition looks at what is on screen. App layouts change, so it can miss content or block an ordinary screen by mistake. It doesn’t remove the Shorts tab. Monitoring uses a screen broadcast you start yourself: iOS shows its recording indicator, and frames are processed in device memory — not saved or uploaded. <a href=\"privacy.html\">Read the privacy policy</a>.",
+    "format": "html"
+  },
+  "sab925a230482": {
+    "source": "When monitoring is off, selected apps are normally blocked altogether, unless you use a pause or soft blocking. <a href=\"support.html#without-recording\">How blocking works without monitoring</a>.",
+    "format": "html"
+  },
+  "sd5b9b95234e9": {
+    "source": "Hide Shorts on youtube.com.",
+    "format": "html"
+  },
+  "sf7df95a6052b": {
+    "source": "The Safari extension needs no Screen Time permission and no screen broadcast. It hides Shorts while the rest of YouTube keeps working.",
+    "format": "html"
+  },
+  "saf4c90af6723": {
+    "source": "Install and open Slowth. In iOS Settings, open <b>Apps → Safari → Extensions → Slowth</b> and turn the extension on. On older iOS versions, Safari is directly in Settings.",
+    "format": "html"
+  },
+  "s86abc570be3b": {
+    "source": "Allow access to YouTube.",
+    "format": "html"
+  },
+  "sa53279435c1e": {
+    "source": "In Slowth’s Safari settings, choose YouTube and pick what to block.",
+    "format": "html"
+  },
+  "sa4ab18695e30": {
+    "source": "Reload any YouTube pages that are already open.",
+    "format": "html"
+  },
+  "s28633bf30ce1": {
+    "source": "Open <b>Safari → Settings → Extensions</b> and turn on Slowth.",
+    "format": "html"
+  },
+  "s1a48fc4413d8": {
+    "source": "Choose your YouTube options in Slowth and reload the page.",
+    "format": "html"
+  },
+  "s22b1880b56fa": {
+    "source": "Besides Shorts, the YouTube options include hiding the home feed, turning off autoplay and hiding suggested videos. If you want a firmer line, you can block the whole site instead. Blocking rules are updated as YouTube changes its layout.",
+    "format": "html"
+  },
+  "s8aeaf9653fd5": {
+    "source": "Make it stick.",
+    "format": "html"
+  },
+  "sbc2c15aaeed8": {
+    "source": "<b>Strict Mode</b> locks your enabled restrictions for 24 hours. The timer survives closing the app and restarting the device, and you can’t weaken restrictions until it ends. It’s a commitment aid, not tamper-proof parental control. <a href=\"support.html#strict\">About Strict Mode</a>.",
+    "format": "html"
+  },
+  "s0dc4f75cca97": {
+    "source": "For the moments you really need YouTube, a <b>leaf</b> gives temporary access. Apps and Safari share three leaves a day on iPhone and iPad. <a href=\"support.html#pauses\">About pauses</a>.",
+    "format": "html"
+  },
+  "s57834408a9f9": {
+    "source": "If Shorts still appear.",
+    "format": "html"
+  },
+  "s88b360c22506": {
+    "source": "<b>In Safari:</b> check that the extension is on, has access to youtube.com and the Shorts option is enabled, then reload. Outside Strict Mode, tap <b>Update rules now</b> and try again.",
+    "format": "html"
+  },
+  "s8e9577b11941": {
+    "source": "<b>In the app:</b> check that monitoring is active and that short videos are turned on for YouTube. iOS can interrupt a screen broadcast; Slowth can’t silently restart it.",
+    "format": "html"
+  },
+  "sb248e29d1246": {
+    "source": "Still not right? <a href=\"support.html#troubleshooting\">See troubleshooting</a> or email <a href=\"mailto:denis@malina.page\">denis@malina.page</a> with your device, OS version and steps.",
+    "format": "html"
+  },
+  "s3dfa471744f5": {
+    "source": "How to Block YouTube Shorts on iPhone, iPad & Mac | Slowth",
+    "format": "text"
+  },
+  "sdfe9e70608d6": {
+    "source": "Block YouTube Shorts inside the YouTube app on iPhone and iPad, and hide Shorts on youtube.com in Safari on iPhone, iPad and Mac. A free, open-source, step-by-step guide.",
+    "format": "text"
+  },
+  "s0f6e0734e7f9": {
+    "source": "Guide · YouTube",
+    "format": "html"
+  },
+  "sd1d50918362d": {
+    "source": "How to block<br>YouTube Shorts.",
+    "format": "html"
+  },
+  "s9942279a5ace": {
+    "source": "Keep YouTube for the videos you came for — tutorials, music, subscriptions — and put a little distance between you and the endless Shorts swipe.",
+    "format": "html"
+  },
+  "s99b7046b0b88": {
+    "source": "Built-in options",
+    "format": "html"
+  },
+  "sac78853805e9": {
+    "source": "YouTube app",
+    "format": "html"
+  },
+  "sa004eee02cca": {
+    "source": "Make it stick",
+    "format": "html"
+  },
+  "scc94cf6110a1": {
+    "source": "Try it on your iPhone.",
+    "format": "html"
+  },
+  "s22a103300b8f": {
+    "source": "Slowth is free and open source. No account, no subscription, no analytics.",
+    "format": "html"
+  },
+  "sc973a98d9bf1": {
+    "source": "Also: <a href=\"block-instagram-reels.html\">How to block Instagram Reels</a> · <a href=\"index.html#faq\">Questions about Slowth</a>",
+    "format": "html"
+  },
+  "s977aee2bfd9a": {
+    "source": "What Instagram offers on its own.",
+    "format": "html"
+  },
+  "s3ee8e3767d39": {
+    "source": "Instagram doesn’t have a switch that removes Reels. Marking a reel as “Not interested” changes recommendations, and Instagram’s time reminders tell you when time is up — but Reels stay one tap away. Screen Time’s App Limits work on the whole Instagram app, messages included.",
+    "format": "html"
+  },
+  "s1501337aac20": {
+    "source": "Slowth takes two different routes: it filters instagram.com in Safari, and it can recognise Reels and Stories inside the Instagram app.",
+    "format": "html"
+  },
+  "s5e1beaef3201": {
+    "source": "Instagram app · iPhone &amp; iPad",
+    "format": "html"
+  },
+  "sc8fc9cd7343e": {
+    "source": "Block Reels in the Instagram app.",
+    "format": "html"
+  },
+  "s6d226418e53a": {
+    "source": "Choose <b>Instagram</b> in Apple’s Screen Time picker.",
+    "format": "html"
+  },
+  "sb6a6024a7c1a": {
+    "source": "Tap Instagram in Slowth and turn on <b>short videos</b>, <b>Stories</b> or both.",
+    "format": "html"
+  },
+  "sd39571abc686": {
+    "source": "Tap <b>Start monitoring</b>, choose Slowth in Apple’s broadcast prompt if needed, and confirm. Wait for monitoring to become active before you return to Instagram.",
+    "format": "html"
+  },
+  "sd1b60e7b1c0d": {
+    "source": "When Reels or Stories you chose to block appear on screen, Screen Time shields the whole Instagram app for a short rest of 5–15 seconds. When you come back, leave that screen — or another rest begins. Between detections, the rest of Instagram is designed to stay available.",
+    "format": "html"
+  },
+  "s2256c007e638": {
+    "source": "<b>Honest limits.</b> Recognition looks at what is on screen. App layouts change, so it can miss content or block an ordinary screen by mistake. It doesn’t remove the Reels tab. Monitoring uses a screen broadcast you start yourself: iOS shows its recording indicator, and frames are processed in device memory — not saved or uploaded. <a href=\"privacy.html\">Read the privacy policy</a>.",
+    "format": "html"
+  },
+  "s6a1913016ec3": {
+    "source": "Filter instagram.com.",
+    "format": "html"
+  },
+  "s8fecca559351": {
+    "source": "The Safari extension needs no Screen Time permission and no screen broadcast. Choose how far it goes:",
+    "format": "html"
+  },
+  "s6441a3363656": {
+    "source": "<b>Reels</b> — hide Reels while the rest of the site keeps working.",
+    "format": "html"
+  },
+  "s0d8a0fc71c6a": {
+    "source": "<b>Block Infinite Feed</b> — stop the endless home feed after a few screens. For Instagram this also covers Explore, Stories and more Reels surfaces.",
+    "format": "html"
+  },
+  "s8bda26eaf23b": {
+    "source": "<b>Stories</b>, <b>Open Following</b> and <b>Hide suggested accounts</b> — finer options for what you see.",
+    "format": "html"
+  },
+  "s17ee0aed363c": {
+    "source": "<b>Block site</b> — show a calm blocked page instead of Instagram.",
+    "format": "html"
+  },
+  "s8719340268a3": {
+    "source": "Allow access to Instagram.",
+    "format": "html"
+  },
+  "sd4d6db0f835f": {
+    "source": "In Slowth’s Safari settings, choose Instagram and pick what to block.",
+    "format": "html"
+  },
+  "sa91707b37695": {
+    "source": "Reload any Instagram pages that are already open.",
+    "format": "html"
+  },
+  "sb172d97511cb": {
+    "source": "Choose your Instagram options in Slowth and reload the page.",
+    "format": "html"
+  },
+  "sc3955bae6011": {
+    "source": "For the moments you really need Instagram, a <b>leaf</b> gives temporary access. Apps and Safari share three leaves a day on iPhone and iPad. <a href=\"support.html#pauses\">About pauses</a>.",
+    "format": "html"
+  },
+  "sec4b7fef1c74": {
+    "source": "If Reels still appear.",
+    "format": "html"
+  },
+  "s31b6bb9fac2b": {
+    "source": "<b>In Safari:</b> check that the extension is on, has access to instagram.com and the right option is enabled, then reload. Outside Strict Mode, tap <b>Update rules now</b> and try again.",
+    "format": "html"
+  },
+  "s0ed3d9bd2b75": {
+    "source": "<b>In the app:</b> check that monitoring is active and that short videos or Stories are turned on for Instagram. iOS can interrupt a screen broadcast; Slowth can’t silently restart it.",
+    "format": "html"
+  },
+  "sacf894b7fd16": {
+    "source": "How to Block Instagram Reels on iPhone, iPad & Mac | Slowth",
+    "format": "text"
+  },
+  "s8752f5a7dac0": {
+    "source": "Block Instagram Reels and Stories inside the Instagram app on iPhone and iPad, and hide Reels or the endless feed on instagram.com in Safari. A free, open-source, step-by-step guide.",
+    "format": "text"
+  },
+  "sa731b5ce28c2": {
+    "source": "Guide · Instagram",
+    "format": "html"
+  },
+  "s98d511fcef1d": {
+    "source": "How to block<br>Instagram Reels.",
+    "format": "html"
+  },
+  "s7c83f07595bf": {
+    "source": "Keep Instagram for messages and the people you follow, and step away from the Reels you didn’t mean to watch.",
+    "format": "html"
+  },
+  "s728dd367436f": {
+    "source": "Instagram app",
+    "format": "html"
+  },
+  "s27629588d693": {
+    "source": "Also: <a href=\"block-youtube-shorts.html\">How to block YouTube Shorts</a> · <a href=\"index.html#faq\">Questions about Slowth</a>",
+    "format": "html"
+  },
+  "s88cbbe8b2324": {
+    "source": "Guides:",
     "format": "text"
   }
 }

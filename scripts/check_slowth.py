@@ -4,28 +4,12 @@ from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
 import argparse, collections, html, json, re, sys, xml.etree.ElementTree as ET
-from render_slowth import SITE, LOCALES, HREFLANG_LOCALES, SOURCE, LEGACY, POLICY, POLICY_KEYS, GUIDES, guide_url, path, url, faq_pairs
+from render_slowth import SITE, LOCALES, HREFLANG_LOCALES, SOURCE, LEGACY, POLICY, POLICY_KEYS, PAGES, path, url, faq_pairs
 
 # ISO 639-1 codes used by this site, independently checked against the locale registry.
 SEARCH_LANGUAGES=set('ar be bn ca cs da de el en es fi fr gu ha he hi hr hu hy id it ja ka kk kn ko ky lt ml mr ms nb ne nl or pa pl pt ro ru sk sl sv sw ta te th tr uk ur vi zh'.split())
 SEARCH_REGIONS={'EG','AU','CA','GB','MX','BR','PT'}
 SEARCH_SCRIPTS={'Arab','Hans','Hant'}
-
-def check_guide(d,name,label):
-    """English-only guides: self-canonical, indexable, no hreflang cluster or scripts."""
-    assert d.select('html')[0]=={'lang':'en','dir':'ltr'},(label,'lang/dir')
-    assert len(d.select('h1'))==1,(label,'H1 count')
-    assert d.select('link',rel='canonical')==[{'rel':'canonical','href':guide_url(name)}],(label,'canonical')
-    assert not d.select('link',rel='alternate'),(label,'unexpected hreflang')
-    assert len(d.select('meta',name='description'))==1,(label,'description')
-    # Cloudflare may inject edge scripts (e.g. email decoding) into production responses.
-    assert not [attrs for attrs,body in d.scripts if not attrs.get('src','').startswith('/cdn-cgi/')],(label,'unexpected script')
-    for meta in d.select('meta'):
-        if meta.get('name','').lower() in {'robots','googlebot','bingbot'}:
-            tokens=set(re.split(r'[\s,]+',meta.get('content','').lower()))
-            assert not tokens & {'noindex','none'},(label,'indexing blocked',meta)
-    for a in d.select('img'):
-        assert 'alt' in a and a.get('width') and a.get('height'),(label,'image accessibility/dimensions')
 
 def check_seo(d,locale,page,label):
     assert d.select('link',rel='canonical')==[{'rel':'canonical','href':url(locale,page)}],(label,'canonical')
@@ -110,7 +94,7 @@ def run():
             # Attributes may only come from trusted source markup.
             assert sorted(re.findall(r'<[^/!][^>]*>',value))==sorted(re.findall(r'<[^/!][^>]*>',row['source'])) or not re.search(r'<(?!/?a\b)[^>]+>',value),(locale,key,'changed markup')
             if not locale.startswith('en') and len(plain(row['source']))>80 and plain(value)==plain(row['source']):warnings.append((locale,key,'untranslated paragraph'))
-        for page in ['index','support','privacy']:
+        for page in PAGES:
             p=SITE/path(locale,page);value=p.read_text();d=Document(value);docs[p.resolve()]=d
             assert len(d.select('h1'))==1,(p,'H1 count')
             assert d.select('html')[0]=={'lang':locale,'dir':LOCALES[locale]['direction']},(p,'lang/dir')
@@ -128,9 +112,6 @@ def run():
                 for section in policy['sections']:
                     for paragraph in [section['heading']]+section['paragraphs']:
                         assert paragraph in body,(p,'original policy changed',paragraph[:50])
-    for name in GUIDES:
-        p=SITE/(name+'.html');d=Document(p.read_text());docs[p.resolve()]=d
-        check_guide(d,name,p)
     for p,d in docs.items():
         for tag,a in d.tags:
             targets=[a[k] for k in ['href','src'] if k in a]
@@ -145,8 +126,8 @@ def run():
                     other=docs.get(dest) or Document(dest.read_text())
                     assert unquote(u.fragment) in other.ids,(p,target,'missing anchor')
     locations=[n.text for n in ET.parse(SITE/'sitemap.xml').iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
-    expected={url(l,p) for l in LOCALES for p in ['index','support','privacy']}|{guide_url(g) for g in GUIDES}
-    assert len(locations)==len(expected)==192+len(GUIDES) and len(set(locations))==len(locations),'Sitemap duplicates/missing pages'
+    expected={url(l,p) for l in LOCALES for p in PAGES}
+    assert len(locations)==len(expected)==len(LOCALES)*len(PAGES) and len(set(locations))==len(locations),'Sitemap duplicates/missing pages'
     assert set(locations)==expected,'Sitemap mismatch'
     assert not warnings,warnings
     print(f'Passed: {len(LOCALES)} locales, {len(docs)} pages, {len(SOURCE)} messages per locale; links, assets, schema, hreflang, original policies and sitemap.')
