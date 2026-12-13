@@ -43192,395 +43192,6 @@
         }
       }
     },
-    "Continue setup" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "متابعة الإعداد"
-          }
-        },
-        "ar-EG" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "متابعة الإعداد"
-          }
-        },
-        "be" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Працягнуць наладжванне"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "সেটআপ চালিয়ে যান"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pokračovat v nastavení"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fortsæt opsætning"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einrichtung fortsetzen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continue setup"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuar la configuración"
-          }
-        },
-        "fil" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ipagpatuloy ang pag-setup"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuer la configuration"
-          }
-        },
-        "ha" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ci gaba da saiti"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "המשך ההגדרה"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "सेटअप जारी रखें"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beállítás folytatása"
-          }
-        },
-        "hy" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Շարունակել կարգավորումը"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lanjutkan pengaturan"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continua la configurazione"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "設定を続ける"
-          }
-        },
-        "ka" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "გააგრძელე დაყენება"
-          }
-        },
-        "kk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Баптауды жалғастыру"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "설정 계속하기"
-          }
-        },
-        "ky" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Жөндөөнү улантуу"
-          }
-        },
-        "lt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tęsti sąranką"
-          }
-        },
-        "mr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "सेटअप सुरू ठेवा"
-          }
-        },
-        "ne" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "सेटअप जारी राख्नुहोस्"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Doorgaan met instellen"
-          }
-        },
-        "pa-Arab" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "سیٹ اپ جاری رکھو"
-          }
-        },
-        "pcm" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continue setup"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kontynuuj konfigurację"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuar configuração"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuar configuração"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuă configurarea"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Продолжить настройку"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fortsätt konfigurera"
-          }
-        },
-        "sw" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Endelea kusanidi"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "அமைப்பைத் தொடரவும்"
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "సెటప్ కొనసాగించండి"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ตั้งค่าต่อ"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kuruluma devam et"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Продовжити налаштування"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "سیٹ اپ جاری رکھیں"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tiếp tục thiết lập"
-          }
-        },
-        "yue" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "繼續設定"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "继续设置"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "繼續設定"
-          }
-        },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continue setup"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continue setup"
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continue setup"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuer la configuration"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuar la configuración"
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continua amb la configuració"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Συνεχίστε τη ρύθμιση"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jatka asennusta"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fortsett oppsettet"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teruskan persediaan"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nastavi postavljanje"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pokračovať v nastavení"
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nadaljuj nastavitev"
-          }
-        },
-        "pa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ਸੈੱਟਅੱਪ ਜਾਰੀ ਰੱਖੋ"
-          }
-        },
-        "gu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "સેટઅપ ચાલુ રાખો"
-          }
-        },
-        "kn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ಸೆಟಪ್ ಮುಂದುವರಿಸಿ"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "സജ്ജീകരണം തുടരുക"
-          }
-        },
-        "or" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ସେଟ୍‌ଅପ୍ ଜାରି ରଖନ୍ତୁ"
-          }
-        }
-      }
-    },
     "Could not confirm pause completion" : {
       "comment" : "Experimental iOS pause interface. Debug only.",
       "extractionState" : "manual",
@@ -94951,6 +94562,1562 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "彈性"
+          }
+        }
+      }
+    },
+    "Block Shorts and Reels in apps" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "احظر Shorts وReels في التطبيقات"
+          }
+        },
+        "ar-EG" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اقفل Shorts وReels في التطبيقات"
+          }
+        },
+        "be" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Блакуйце Shorts і Reels у праграмах"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "অ্যাপে Shorts ও Reels ব্লক করুন"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloqueja Shorts i Reels a les apps"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blokujte Shorts a Reels v aplikacích"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloker Shorts og Reels i apps"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shorts und Reels in Apps blockieren"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αποκλείστε τα Shorts και τα Reels στις εφαρμογές"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block Shorts and Reels in apps"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block Shorts and Reels in apps"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block Shorts and Reels in apps"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block Shorts and Reels in apps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquea Shorts y Reels en las apps"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquea Shorts y Reels en las apps"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estä Shorts ja Reels sovelluksissa"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I-block ang Shorts at Reels sa mga app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquez les Shorts et Reels dans les apps"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquez les Shorts et Reels dans les apps"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "એપ્સમાં Shorts અને Reels બ્લોક કરો"
+          }
+        },
+        "ha" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toshe Shorts da Reels a cikin apps"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חסמו Shorts ו-Reels באפליקציות"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऐप्स में Shorts और Reels ब्लॉक करें"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blokirajte Shorts i Reels u aplikacijama"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shorts és Reels letiltása az appokban"
+          }
+        },
+        "hy" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Արգելափակեք Shorts-ը և Reels-ը հավելվածներում"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blokir Shorts dan Reels di app"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocca Shorts e Reels nelle app"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリの Shorts と Reels をブロック"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დაბლოკეთ Shorts და Reels აპებში"
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Қолданбалардағы Shorts пен Reels-ті бұғаттаңыз"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಆ್ಯಪ್‌ಗಳಲ್ಲಿ Shorts ಮತ್ತು Reels ತಡೆಯಿರಿ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱에서 Shorts와 Reels 차단"
+          }
+        },
+        "ky" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Колдонмолордогу Shorts жана Reels'ти бөгөттөңүз"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blokuokite Shorts ir Reels programose"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ആപ്പുകളിൽ Shorts & Reels തടയുക"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ॲप्समध्ये Shorts आणि Reels ब्लॉक करा"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sekat Shorts dan Reels dalam app"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blokker Shorts og Reels i apper"
+          }
+        },
+        "ne" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एपहरूमा Shorts र Reels ब्लक गर्नुहोस्"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blokkeer Shorts en Reels in apps"
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ଆପ୍‌ରେ Shorts ଓ Reels ବ୍ଲକ୍ କରନ୍ତୁ"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਐਪਾਂ ਵਿੱਚ Shorts ਅਤੇ Reels ਬਲੌਕ ਕਰੋ"
+          }
+        },
+        "pa-Arab" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ایپس وچ Shorts تے Reels بلاک کرو"
+          }
+        },
+        "pcm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block Shorts and Reels for apps"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blokuj Shorts i Reels w aplikacjach"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloqueie Shorts e Reels nos apps"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloqueie Shorts e Reels nas apps"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blochează Shorts și Reels în aplicații"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Блокируйте Shorts и Reels в приложениях"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blokujte Shorts a Reels v apkách"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blokirajte Shorts in Reels v aplikacijah"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blockera Shorts och Reels i appar"
+          }
+        },
+        "sw" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuia Shorts na Reels kwenye programu"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ஆப்ஸில் Shorts & Reels-ஐத் தடுக்கவும்"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "యాప్‌లలో Shorts & Reelsని బ్లాక్ చేయండి"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บล็อก Shorts และ Reels ในแอป"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uygulamalarda Shorts ve Reels'i engelleyin"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Блокуйте Shorts і Reels у застосунках"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ایپس میں Shorts اور Reels بلاک کریں"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chặn Shorts và Reels trong ứng dụng"
+          }
+        },
+        "yue" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "喺 App 入面截停 Shorts 同 Reels"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 App 中拦截 Shorts 和 Reels"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 App 中攔下 Shorts 和 Reels"
+          }
+        }
+      }
+    },
+    "Slowth keeps YouTube and Instagram open, and blocks only short videos and Stories." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبقى YouTube وInstagram متاحين، ويحظر Slowth الفيديوهات القصيرة وStories فقط."
+          }
+        },
+        "ar-EG" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube وInstagram هيفضلوا مفتوحين، وSlowth بيقفل الفيديوهات القصيرة وStories بس."
+          }
+        },
+        "be" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube і Instagram застаюцца даступнымі — Slowth блакуе толькі кароткія відэа і Stories."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube ও Instagram খোলা থাকে, Slowth শুধু ছোট ভিডিও ও Stories ব্লক করে।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube i Instagram continuen oberts: Slowth només bloqueja els vídeos curts i les Stories."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube a Instagram zůstanou dostupné – Slowth blokuje jen krátká videa a Stories."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube og Instagram forbliver åbne – Slowth blokerer kun korte videoer og Stories."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube und Instagram bleiben nutzbar – Slowth blockiert nur kurze Videos und Stories."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το YouTube και το Instagram μένουν ανοιχτά – το Slowth αποκλείει μόνο τα σύντομα βίντεο και τα Stories."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slowth keeps YouTube and Instagram open, and blocks only short videos and Stories."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slowth keeps YouTube and Instagram open, and blocks only short videos and Stories."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slowth keeps YouTube and Instagram open, and blocks only short videos and Stories."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slowth keeps YouTube and Instagram open, and blocks only short videos and Stories."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube e Instagram siguen abiertos: Slowth solo bloquea los vídeos cortos y las Stories."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube e Instagram siguen abiertos: Slowth solo bloquea los videos cortos y las Stories."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube ja Instagram pysyvät käytössä – Slowth estää vain lyhyet videot ja Stories-tarinat."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bukas pa rin ang YouTube at Instagram; maiikling video at Stories lang ang bina-block ng Slowth."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube et Instagram restent accessibles : Slowth bloque seulement les vidéos courtes et les Stories."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube et Instagram restent accessibles : Slowth bloque seulement les vidéos courtes et les Stories."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube અને Instagram ખુલ્લા રહે છે, Slowth ફક્ત ટૂંકા વિડિયો અને Stories બ્લોક કરે છે."
+          }
+        },
+        "ha" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube da Instagram suna nan a buɗe; Slowth yana toshe gajerun bidiyo da Stories kawai."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube ו-Instagram נשארים פתוחים – Slowth חוסם רק סרטונים קצרים ו-Stories."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube और Instagram खुले रहते हैं, Slowth सिर्फ़ छोटे वीडियो और Stories ब्लॉक करता है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube i Instagram ostaju dostupni – Slowth blokira samo kratke videozapise i Stories."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A YouTube és az Instagram elérhető marad – a Slowth csak a rövid videókat és a Storykat tiltja le."
+          }
+        },
+        "hy" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube-ը և Instagram-ը մնում են հասանելի․ Slowth-ն արգելափակում է միայն կարճ տեսանյութերն ու Stories-ը։"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube dan Instagram tetap terbuka, Slowth hanya memblokir video pendek dan Stories."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube e Instagram restano aperti: Slowth blocca solo i video brevi e le Storie."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube と Instagram はそのまま使えます。Slowth がブロックするのはショート動画とストーリーズだけです。"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube და Instagram ხელმისაწვდომი რჩება – Slowth მხოლოდ მოკლე ვიდეოებსა და Stories-ს ბლოკავს."
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube мен Instagram ашық қалады – Slowth тек қысқа бейнелер мен Stories-ті бұғаттайды."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube ಮತ್ತು Instagram ತೆರೆದೇ ಇರುತ್ತವೆ; Slowth ಕಿರು ವೀಡಿಯೊಗಳು ಮತ್ತು Stories ಮಾತ್ರ ತಡೆಯುತ್ತದೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube와 Instagram은 그대로 쓸 수 있고, Slowth는 짧은 동영상과 스토리만 차단합니다."
+          }
+        },
+        "ky" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube менен Instagram ачык калат – Slowth кыска видеолорду жана Stories'ти гана бөгөттөйт."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube ir Instagram lieka pasiekiami – Slowth blokuoja tik trumpus vaizdo įrašus ir Stories."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube-ഉം Instagram-ഉം തുറന്നിരിക്കും; ചെറു വീഡിയോകളും Stories-ഉം മാത്രമേ Slowth തടയൂ."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube आणि Instagram सुरू राहतात, Slowth फक्त छोटे व्हिडिओ आणि Stories ब्लॉक करते."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube dan Instagram kekal terbuka, Slowth hanya menyekat video pendek dan Stories."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube og Instagram forblir åpne – Slowth blokkerer bare korte videoer og Stories."
+          }
+        },
+        "ne" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube र Instagram खुला रहन्छन्, Slowth ले छोटा भिडियो र Stories मात्र ब्लक गर्छ।"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube en Instagram blijven open; Slowth blokkeert alleen korte video’s en Stories."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube ଓ Instagram ଖୋଲା ରହେ, Slowth କେବଳ ଛୋଟ ଭିଡିଓ ଓ Stories ବ୍ଲକ୍ କରେ।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube ਅਤੇ Instagram ਖੁੱਲ੍ਹੇ ਰਹਿੰਦੇ ਹਨ, Slowth ਸਿਰਫ਼ ਛੋਟੀਆਂ ਵੀਡੀਓ ਅਤੇ Stories ਬਲੌਕ ਕਰਦਾ ਹੈ।"
+          }
+        },
+        "pa-Arab" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube تے Instagram کھلے رہندے نیں، Slowth صرف چھوٹیاں ویڈیوز تے Stories بلاک کردا اے۔"
+          }
+        },
+        "pcm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slowth go leave YouTube and Instagram open, e go block only short videos and Stories."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube i Instagram pozostają dostępne – Slowth blokuje tylko krótkie filmy i Stories."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O YouTube e o Instagram continuam abertos: o Slowth bloqueia só vídeos curtos e Stories."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O YouTube e o Instagram continuam abertos: o Slowth bloqueia apenas vídeos curtos e Stories."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube și Instagram rămân deschise – Slowth blochează doar videoclipurile scurte și Stories."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube и Instagram остаются доступными — Slowth блокирует только короткие видео и Stories."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube a Instagram zostanú dostupné – Slowth blokuje len krátke videá a Stories."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube in Instagram ostaneta dostopna – Slowth blokira le kratke videe in Stories."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube och Instagram förblir öppna – Slowth blockerar bara korta videor och Stories."
+          }
+        },
+        "sw" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube na Instagram hubaki wazi; Slowth huzuia video fupi na Stories pekee."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube, Instagram திறந்தே இருக்கும்; Slowth குறும் வீடியோக்களையும் Stories-ஐயும் மட்டுமே தடுக்கும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube, Instagram తెరిచే ఉంటాయి; Slowth చిన్న వీడియోలు, Storiesని మాత్రమే బ్లాక్ చేస్తుంది."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube และ Instagram ยังเปิดใช้ได้ Slowth บล็อกเฉพาะวิดีโอสั้นและ Stories"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube ve Instagram açık kalır; Slowth yalnızca kısa videoları ve Hikayeleri engeller."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube та Instagram лишаються доступними — Slowth блокує лише короткі відео та Stories."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube اور Instagram کھلے رہتے ہیں، Slowth صرف مختصر ویڈیوز اور Stories بلاک کرتا ہے۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube và Instagram vẫn mở, Slowth chỉ chặn video ngắn và Stories."
+          }
+        },
+        "yue" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube 同 Instagram 照用得，Slowth 淨係截停短片同限時動態。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube 和 Instagram 照常可用，Slowth 只拦截短视频和快拍。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YouTube 和 Instagram 照常可用，Slowth 只會攔下短影片和限時動態。"
+          }
+        }
+      }
+    },
+    "Use Safari instead" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استخدم Safari بدلاً من ذلك"
+          }
+        },
+        "ar-EG" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استخدم Safari بدالها"
+          }
+        },
+        "be" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выкарыстаць Safari"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এর বদলে Safari ব্যবহার করুন"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fes servir Safari"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Použít Safari"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brug Safari i stedet"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lieber Safari nutzen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Χρήση Safari"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Safari instead"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Safari instead"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Safari instead"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Safari instead"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar Safari en su lugar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar Safari en su lugar"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Käytä Safaria"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari na lang ang gamitin"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser Safari à la place"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser Safari à la place"
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "તેના બદલે Safari વાપરો"
+          }
+        },
+        "ha" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yi amfani da Safari maimakon haka"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "להשתמש ב-Safari במקום"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसके बजाय Safari इस्तेमाल करें"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koristi Safari"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inkább a Safarit használom"
+          }
+        },
+        "hy" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Օգտագործել Safari"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gunakan Safari saja"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa Safari invece"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "代わりに Safari を使う"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari-ის გამოყენება"
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari пайдалану"
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ಬದಲಿಗೆ Safari ಬಳಸಿ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대신 Safari 사용"
+          }
+        },
+        "ky" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari колдонуу"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naudoti Safari"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "പകരം Safari ഉപയോഗിക്കുക"
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "त्याऐवजी Safari वापरा"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guna Safari sahaja"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bruk Safari i stedet"
+          }
+        },
+        "ne" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बरु Safari प्रयोग गर्नुहोस्"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebruik Safari"
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ଏହା ବଦଳରେ Safari ବ୍ୟବହାର କରନ୍ତୁ"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਇਸਦੀ ਥਾਂ Safari ਵਰਤੋ"
+          }
+        },
+        "pa-Arab" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس دی تھاں Safari ورتو"
+          }
+        },
+        "pcm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Safari instead"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Użyj Safari"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar o Safari"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar o Safari"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folosește Safari"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовать Safari"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Použiť Safari"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uporabi Safari"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Använd Safari i stället"
+          }
+        },
+        "sw" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tumia Safari badala yake"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "பதிலாக Safari-ஐப் பயன்படுத்தவும்"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "బదులుగా Safari ఉపయోగించండి"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใช้ Safari แทน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bunun yerine Safari'yi kullan"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Використати Safari"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس کے بجائے Safari استعمال کریں"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng Safari thay thế"
+          }
+        },
+        "yue" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "改用 Safari"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "改用 Safari"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "改用 Safari"
+          }
+        }
+      }
+    },
+    "Needs Screen Time access. Nothing leaves your device." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتطلب الوصول إلى مدة استخدام الجهاز. لا شيء يغادر جهازك."
+          }
+        },
+        "ar-EG" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "محتاج إذن لمدة استخدام الجهاز. ولا حاجة بتخرج من جهازك."
+          }
+        },
+        "be" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Патрэбны доступ да Экраннага часу. Даныя не пакідаюць прыладу."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "স্ক্রিন টাইম অ্যাক্সেস দরকার। কিছুই আপনার ডিভাইসের বাইরে যায় না।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cal accés a Temps d’ús. Res no surt del dispositiu."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyžaduje přístup k Času u obrazovky. Nic neopouští vaše zařízení."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kræver adgang til Skærmtid. Intet forlader din enhed."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benötigt Zugriff auf Bildschirmzeit. Nichts verlässt dein Gerät."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Απαιτεί πρόσβαση στον Χρόνο επί οθόνης. Τίποτα δεν φεύγει από τη συσκευή σας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs Screen Time access. Nothing leaves your device."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs Screen Time access. Nothing leaves your device."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs Screen Time access. Nothing leaves your device."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs Screen Time access. Nothing leaves your device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesita acceso a Tiempo de uso. Nada sale de tu dispositivo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesita acceso a Tiempo en pantalla. Nada sale de tu dispositivo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaatii Ruutuaika-käyttöoikeuden. Mitään ei lähetetä laitteelta."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kailangan ng access sa Screen Time. Walang lumalabas sa device mo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nécessite l’accès à Temps d’écran. Rien ne quitte votre appareil."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nécessite l’accès à Temps d’écran. Rien ne quitte votre appareil."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Time ઍક્સેસ જરૂરી છે. કંઈ પણ તમારા ડિવાઇસની બહાર જતું નથી."
+          }
+        },
+        "ha" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ana buƙatar izinin Lokacin allo. Babu abin da ke barin na'urarka."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נדרשת גישה לזמן מסך. שום דבר לא יוצא מהמכשיר."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्क्रीन टाइम की अनुमति चाहिए। कुछ भी आपके डिवाइस से बाहर नहीं जाता।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potreban je pristup Vremenu uporabe zaslona. Ništa ne napušta vaš uređaj."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Képernyőidő-hozzáférés szükséges. Semmi sem hagyja el az eszközt."
+          }
+        },
+        "hy" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Անհրաժեշտ է Էկրանի ժամանակի հասանելիություն։ Ոչինչ չի լքում ձեր սարքը։"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perlu akses Durasi Layar. Tidak ada yang keluar dari perangkat Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richiede l’accesso a Tempo di utilizzo. Nulla lascia il tuo dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スクリーンタイムへのアクセスが必要です。データが端末の外に出ることはありません。"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "საჭიროა ეკრანის დროზე წვდომა. არაფერი ტოვებს თქვენს მოწყობილობას."
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экран уақытына рұқсат қажет. Ешнәрсе құрылғыдан шықпайды."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Time ಪ್ರವೇಶ ಅಗತ್ಯ. ಯಾವುದೂ ನಿಮ್ಮ ಸಾಧನದಿಂದ ಹೊರಹೋಗುವುದಿಲ್ಲ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스크린 타임 접근 권한이 필요합니다. 어떤 데이터도 기기 밖으로 나가지 않습니다."
+          }
+        },
+        "ky" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экран убактысына уруксат керек. Эч нерсе түзмөктөн чыкпайт."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reikia prieigos prie Ekrano laiko. Niekas nepalieka jūsų įrenginio."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Time ആക്സസ് ആവശ്യമാണ്. ഒന്നും നിങ്ങളുടെ ഉപകരണം വിട്ടുപോകില്ല."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्क्रीन टाइम प्रवेश आवश्यक आहे. काहीही तुमच्या डिव्हाइसबाहेर जात नाही."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memerlukan akses Masa Skrin. Tiada apa-apa meninggalkan peranti anda."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krever tilgang til Skjermtid. Ingenting forlater enheten din."
+          }
+        },
+        "ne" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्क्रिन टाइम पहुँच चाहिन्छ। केही पनि तपाईंको डिभाइसबाहिर जाँदैन।"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vereist toegang tot Schermtijd. Er verlaat niets je apparaat."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Time ଆକ୍ସେସ୍ ଦରକାର। କିଛି ବି ଆପଣଙ୍କ ଡିଭାଇସ୍ ବାହାରକୁ ଯାଏ ନାହିଁ।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Time ਪਹੁੰਚ ਦੀ ਲੋੜ ਹੈ। ਕੁਝ ਵੀ ਤੁਹਾਡੇ ਡੀਵਾਈਸ ਤੋਂ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦਾ।"
+          }
+        },
+        "pa-Arab" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سکرین ٹائم رسائی دی لوڑ اے۔ کجھ وی تہاڈے ڈیوائس توں باہر نہیں جاندا۔"
+          }
+        },
+        "pcm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E need Screen Time access. Nothing go comot from your device."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wymaga dostępu do Czasu przed ekranem. Nic nie opuszcza Twojego urządzenia."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precisa de acesso ao Tempo de Uso. Nada sai do seu dispositivo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precisa de acesso ao Tempo de ecrã. Nada sai do seu dispositivo."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesită acces la Timp de utilizare. Nimic nu părăsește dispozitivul."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужен доступ к Экранному времени. Данные не покидают устройство."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyžaduje prístup k Času pred obrazovkou. Nič neopúšťa vaše zariadenie."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potreben je dostop do Časa uporabe naprave. Nič ne zapusti vaše naprave."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kräver åtkomst till Skärmtid. Inget lämnar din enhet."
+          }
+        },
+        "sw" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inahitaji ruhusa ya Muda wa Kifaa. Hakuna kinachotoka kwenye kifaa chako."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "திரை நேர அணுகல் தேவை. எதுவும் உங்கள் சாதனத்தை விட்டு வெளியேறாது."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "స్క్రీన్ సమయం యాక్సెస్ అవసరం. ఏదీ మీ పరికరం దాటి వెళ్లదు."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ต้องได้รับสิทธิ์เข้าถึงเวลาหน้าจอ ไม่มีข้อมูลใดออกจากอุปกรณ์ของคุณ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekran Süresi erişimi gerekir. Hiçbir veri cihazınızdan çıkmaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потрібен доступ до Часу екрана. Дані не залишають пристрій."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اسکرین ٹائم تک رسائی درکار ہے۔ کچھ بھی آپ کے ڈیوائس سے باہر نہیں جاتا۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cần quyền truy cập Screen Time. Không có gì rời khỏi thiết bị của bạn."
+          }
+        },
+        "yue" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要存取螢幕使用時間。所有資料都唔會離開你部機。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要访问屏幕使用时间。所有数据都不会离开你的设备。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要存取螢幕使用時間。所有資料都不會離開你的裝置。"
           }
         }
       }

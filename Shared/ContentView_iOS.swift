@@ -683,14 +683,12 @@ struct ContentView: View {
                         realtimeShieldSection(showsHelp: !(isDuo && hasFeatureHeader))
                     } else {
                         screenTimeAccessSection
-                        appProtectionPreviewSection
                     }
                     #else
                     if FamilyControlsAuth.isAuthorized(familyControlsAuthorization.authorizationStatus) || previewingRest {
                         realtimeShieldSection(showsHelp: !(isDuo && hasFeatureHeader))
                     } else {
                         screenTimeAccessSection
-                        appProtectionPreviewSection
                     }
                     #endif
                     #endif
@@ -1075,14 +1073,18 @@ struct ContentView: View {
 
     private var screenTimeAccessSection: some View {
         Section {
-            VStack(alignment: .leading, spacing: 14) {
-                Image(systemName: "leaf.fill")
-                    .font(.title2)
-                    .foregroundStyle(SlowthAppearance.sage)
+            VStack(spacing: 10) {
+                Image("SlothPhonePreview")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 96, height: 96)
+                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                     .accessibilityHidden(true)
-                Text(String(localized: "Continue setup", table: "Interface"))
+                Text(String(localized: "Block Shorts and Reels in apps", table: "Interface"))
                     .font(.title2.bold())
-                Text(String(localized: "Choose at least one app to start recording.", table: "Interface"))
+                    .padding(.top, 6)
+                    .accessibilityAddTraits(.isHeader)
+                Text(String(localized: "Slowth keeps YouTube and Instagram open, and blocks only short videos and Stories.", table: "Interface"))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Button(action: openWelcome) {
@@ -1092,21 +1094,33 @@ struct ContentView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .buttonBorderShape(.capsule)
+                .padding(.top, 10)
                 .accessibilityIdentifier("welcome.setup")
+                Button(action: openSafariInstead) {
+                    Text(String(localized: "Use Safari instead", table: "Interface"))
+                        .font(.subheadline.weight(.semibold))
+                        .frame(minHeight: 44)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityIdentifier("apps.useSafari")
             }
-            .padding(.vertical, 12)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .padding(.top, 16)
+            .padding(.bottom, 4)
             .id("broadcast")
+        } footer: {
+            Text(String(localized: "Needs Screen Time access. Nothing leaves your device.", table: "Interface"))
         }
     }
 
-    private var appProtectionPreviewSection: some View {
-        Section {
-            Button(action: openWelcome) {
-                Label(String(localized: "Selected apps", table: "Interface"), systemImage: "square.stack.3d.up")
-            }
-        } footer: {
-            Text(String(localized: "Screen Time is needed for app protection. You choose apps and settings after allowing access.", table: "Interface"))
+    /// Same destination as the welcome sheet's Safari button, without the sheet.
+    private func openSafariInstead() {
+        if #available(iOS 18.4, *) {
+            selectedSection = 1
+            selectedDuoSection = 1
         }
+        webHelp = .safariExtension
     }
 
     #if DEBUG && targetEnvironment(simulator)
