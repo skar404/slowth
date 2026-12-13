@@ -5,19 +5,21 @@ private func pauseButtonTitle(_ seconds: Int) -> String {
     switch seconds {
     case 60: return String(localized: "Pause for 1 minute", table: "Interface")
     case 30: return String(localized: "Pause for 30 seconds", table: "Interface")
+    case 300: return String(localized: "Pause for 5 minutes", table: "Interface")
     default: return String(localized: "Pause for 3 minutes", table: "Interface")
     }
 }
 
-struct PauseDurationSettings: View {
+struct PauseDurationSettings<Extra: View>: View {
     let strict: Bool
-    @State private var seconds = 60
+    @ViewBuilder var extra: () -> Extra
+    @State private var seconds = IOSPauseLedger.defaultPauseSeconds
     @State private var readable = false
     @State private var error: String?
 
     var body: some View {
         Section {
-            Picker(String(localized: "Pause duration", table: "Interface"), selection: Binding(
+            Picker(String(localized: "Pause length", table: "Interface"), selection: Binding(
                 get: { seconds },
                 set: { value in
                     do {
@@ -38,6 +40,9 @@ struct PauseDurationSettings: View {
             }
             .disabled(!readable || strict)
             if let error { Text(error).font(.footnote).foregroundStyle(.orange) }
+            extra()
+        } header: {
+            Text(String(localized: "Pauses", table: "Interface"))
         } footer: {
             Text(String(localized: "Applies to new pauses in apps and Safari.", table: "Interface"))
         }
@@ -52,6 +57,10 @@ struct PauseDurationSettings: View {
             }
         }
     }
+}
+
+extension PauseDurationSettings where Extra == EmptyView {
+    init(strict: Bool) { self.init(strict: strict) { EmptyView() } }
 }
 
 @MainActor private final class PausePanelModel: ObservableObject {
@@ -580,7 +589,7 @@ struct ShieldPauseButton: View {
     @Environment(\.scenePhase) private var scenePhase
     let target: String
     let onStarted: () -> Void
-    @State private var seconds = 60
+    @State private var seconds = IOSPauseLedger.defaultPauseSeconds
     @State private var available = false
     @State private var starting = false
     @State private var error: String?
@@ -649,7 +658,7 @@ struct ShieldPauseButton: View {
     private func refresh() {
         guard !starting else { return }
         available = IOSPauseCoordinator.canStartApplicationPause(target: target)
-        seconds = (try? IOSPauseCoordinator.presentationSnapshot().pauseSeconds) ?? 60
+        seconds = (try? IOSPauseCoordinator.presentationSnapshot().pauseSeconds) ?? IOSPauseLedger.defaultPauseSeconds
     }
 }
 

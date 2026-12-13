@@ -94,30 +94,32 @@ struct AppIconSection: View {
         return Button {
             changeIcon(to: choice)
         } label: {
-            VStack(spacing: 5) {
+            VStack(spacing: 6) {
                 Image(choice.rawValue + "Preview")
                     .resizable()
                     .scaledToFit()
                     .frame(maxWidth: 60)
                     .clipShape(RoundedRectangle(cornerRadius: 13))
-                    .opacity(locked ? 0.55 : 1)
-                    .overlay(alignment: .bottomTrailing) {
+                    .opacity(locked ? 0.45 : 1)
+                    .padding(3)
+                    .overlay {
                         if selected {
-                            Image(systemName: "checkmark.circle.fill")
-                                .font(.system(size: 18, weight: .bold))
-                                .symbolRenderingMode(.palette)
-                                .foregroundStyle(.white, SlowthAppearance.sage)
-                                .background(.white, in: Circle())
+                            RoundedRectangle(cornerRadius: 16)
+                                .stroke(SlowthAppearance.sage, lineWidth: 3)
                         }
                     }
-                if locked {
-                    HStack(spacing: 3) {
-                        Image(systemName: "lock.fill")
+                HStack(spacing: 3) {
+                    if choice == .original {
+                        Text(choice.title)
+                    } else {
+                        Image(systemName: locked ? "lock.fill" : "leaf.fill")
                         Text(choice.requiredLeaves.formatted())
                     }
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(.secondary)
                 }
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(locked ? .secondary : .primary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
             }
             .frame(maxWidth: .infinity, minHeight: 44)
             .contentShape(Rectangle())

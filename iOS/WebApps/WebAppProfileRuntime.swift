@@ -188,6 +188,17 @@ final class WebAppProfileRuntime: NSObject, ObservableObject, WKWebExtensionCont
         try await task.value
     }
 
+    /// Cached pages and images only: cookies and site storage (sign-ins) stay.
+    static func clearCaches() async {
+        let types: Set<String> = [WKWebsiteDataTypeDiskCache, WKWebsiteDataTypeMemoryCache,
+                                  WKWebsiteDataTypeFetchCache, WKWebsiteDataTypeOfflineWebApplicationCache]
+        for profile in WebAppProfile.allCases {
+            let store = profiles[profile]?.dataStore ?? WKWebsiteDataStore(forIdentifier: profile.identifier)
+            await store.removeData(ofTypes: types, modifiedSince: .distantPast)
+        }
+        await WKWebsiteDataStore.default().removeData(ofTypes: types, modifiedSince: .distantPast)
+    }
+
     func clearData() async {
         // Stop every page first, including the other Meta session, to prevent cookie recreation.
         for browser in sessions.values {

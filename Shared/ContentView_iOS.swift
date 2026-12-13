@@ -115,7 +115,6 @@ struct ContentView: View {
     private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
     @State private var webHelp: WebAppsHelpTopic?
     @State private var showAbout = false
-    @State private var showContribution = false
     @State private var showSupportSheet = false
     @State private var showRealtimeBlockingBeta = false
     @State private var showRealtimeRecordingPrompt = false
@@ -275,23 +274,6 @@ struct ContentView: View {
         .sheet(isPresented: $showAppsPrivacy, onDismiss: finishSheetDismissal) {
             ScreenRecordingSafetySheet()
                 .compactSheetDetents(isCompact: horizontalSizeClass == .compact)
-        }
-        .sheet(isPresented: $showContribution, onDismiss: finishSheetDismissal) {
-            NavigationStack {
-                ScrollView {
-                    contributionContent
-                        .frame(maxWidth: 560, alignment: .leading)
-                        .padding(24)
-                        .frame(maxWidth: .infinity)
-                }
-                .navigationTitle("Help improve Slowth")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { showContribution = false }
-                    }
-                }
-            }
         }
         .sheet(isPresented: $showSupportSheet, onDismiss: finishSheetDismissal) {
             SupportSheet(tipStore: tipStore)
@@ -691,6 +673,7 @@ struct ContentView: View {
             Form {
                 Group {
                 if section == 0 {
+                    strictModeBanner
                     if (isPad || isDuo) && !hasFeatureHeader { heroSection }
                     #if canImport(FamilyControls)
                     #if DEBUG && targetEnvironment(simulator)
@@ -712,36 +695,35 @@ struct ContentView: View {
                     #endif
                     #endif
                 } else {
-                    if !isPad && !isDuo { heroSection }
-                    strictModeSection
-                        .disabled(state.groupSelectionRestSeconds > 0)
+                    strictModeBanner
+                    AppIconSection()
                     PauseDurationSettings(strict: disabledByStrict)
+                        .disabled(state.groupSelectionRestSeconds > 0)
+                    strictModeSection
                         .disabled(state.groupSelectionRestSeconds > 0)
                     #if canImport(FamilyControls)
                     if #unavailable(iOS 26.5) {
-                        Section { ShieldNotificationPermissionView() }
+                        Section {
+                            ShieldNotificationPermissionView()
+                        } header: {
+                            Text(String(localized: "Notifications", table: "Interface"))
+                        }
                     }
                     #endif
-                    Section {
-                        Button { webHelp = .safariExtension } label: {
-                            Label(String(localized: "Enable in Safari"), systemImage: "safari")
-                        }
-                        PausePanel(safari: true, embedded: true, compact: true, sharedBackground: true)
-                            .listRowInsets(EdgeInsets())
-                    } header: {
-                        Text(verbatim: "Safari")
-                    }
+                    InsightsSettingsRow(model: insights)
                     if #unavailable(iOS 18.4) {
+                        // No Web apps here: Safari setup stays in Settings.
+                        Section {
+                            Button { webHelp = .safariExtension } label: {
+                                Label(String(localized: "Enable in Safari"), systemImage: "safari")
+                            }
+                        } header: {
+                            Text(verbatim: "Safari")
+                        }
                         SafariSiteSettingsSections(state: state, expandedService: $expandedSafariService)
                     }
-                    SafariRulesUpdateSection(state: state)
-                        .disabled(state.groupSelectionRestSeconds > 0)
-                    if #available(iOS 18.4, *) {
-                        WebAppDataSettingsSection()
-                    }
-                    AppIconSection()
-                    InsightsSettingsRow(model: insights)
-                    helpSection
+                    SettingsAdvancedSection(state: state)
+                    aboutSection
                     #if DEBUG
                     if debugModeEnabled {
                         debugSection
@@ -765,6 +747,11 @@ struct ContentView: View {
             #if DEBUG && targetEnvironment(simulator)
             .task {
                 let arguments = ProcessInfo.processInfo.arguments
+                if section == 2, arguments.contains("--preview-settings-bottom") {
+                    try? await Task.sleep(nanoseconds: 600_000_000)
+                    proxy.scrollTo("settings.about", anchor: .bottom)
+                    return
+                }
                 guard ScreenshotPresentation.activeProtection, section == 0 else { return }
                 let target = arguments.contains("--screenshot-app-detail") ? screenshotExpandedApp :
                     (arguments.contains("--screenshot-scroll-service") ? expandedService : nil)
@@ -883,7 +870,7 @@ struct ContentView: View {
     private var isReadyForReview: Bool {
         guard webAppsRouter.service == nil, selectedSection != 1, restToShow == nil, welcomeHandled, !showWelcome, !welcomeDismissing, !pendingWelcomeSafari, !pendingRecordingPrompt,
               state.lastError == nil, !state.refreshing,
-              webAppSettingsService == nil, webHelp == nil, !showAbout, !showAppsPrivacy, !showContribution, !showSupportSheet, !showRealtimeBlockingBeta,
+              webAppSettingsService == nil, webHelp == nil, !showAbout, !showAppsPrivacy, !showSupportSheet, !showRealtimeBlockingBeta,
               !showRealtimeRecordingPrompt, !showPauseOnlyPrompt, !showStrictModeConfirmation else { return false }
         #if canImport(FamilyControls)
         guard !isAuthorizingFamilyControls, !showGroupedPicker, !showYouTubePicker, appRemoval == nil else { return false }
@@ -956,7 +943,7 @@ struct ContentView: View {
     private func dismissSheetsForIncomingRoute() {
         pendingWelcomeSafari = false
         let hasSheet = restToShow != nil || showWelcome || showRealtimeRecordingPrompt ||
-            showPauseOnlyPrompt || webAppSettingsService != nil || webHelp != nil || showAbout || showAppsPrivacy || showContribution ||
+            showPauseOnlyPrompt || webAppSettingsService != nil || webHelp != nil || showAbout || showAppsPrivacy ||
             showSupportSheet || showRealtimeBlockingBeta || showGroupedPicker || showYouTubePicker || appRemoval != nil
         if hasSheet { shieldPrompt.beginDismissal() }
         restToShow = nil
@@ -967,7 +954,6 @@ struct ContentView: View {
         webHelp = nil
         showAbout = false
         showAppsPrivacy = false
-        showContribution = false
         showSupportSheet = false
         showRealtimeBlockingBeta = false
         showGroupedPicker = false
@@ -1020,7 +1006,7 @@ struct ContentView: View {
     }
 
     private var presentationIsIdle: Bool {
-        guard !webAppsRouter.isDismissing, !shieldPrompt.waitingForDismissal, restToShow == nil, !showWelcome, !welcomeDismissing, webAppSettingsService == nil, webHelp == nil, !showAbout, !showAppsPrivacy, !showContribution,
+        guard !webAppsRouter.isDismissing, !shieldPrompt.waitingForDismissal, restToShow == nil, !showWelcome, !welcomeDismissing, webAppSettingsService == nil, webHelp == nil, !showAbout, !showAppsPrivacy,
               !showSupportSheet, !showRealtimeBlockingBeta, !showRealtimeRecordingPrompt, !showPauseOnlyPrompt,
               !showStrictModeConfirmation, state.lastError == nil else { return false }
         #if canImport(FamilyControls)
@@ -1227,89 +1213,64 @@ struct ContentView: View {
                         else { state.setStrictMode(false) }
                     }
                 )) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(String(localized: "Strict mode", table: "Interface"))
-                        if state.snapshot.canCancelStrictMode(at: context.date),
-                           let deadline = state.snapshot.strictModeCancellationUntil {
-                            HStack {
-                                Text(String(localized: "Cancel"))
-                                Text(deadline, style: .timer).monospacedDigit()
-                            }.font(.caption).foregroundStyle(.secondary)
+                    Label {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(String(localized: "Strict mode", table: "Interface"))
+                            if state.snapshot.canCancelStrictMode(at: context.date),
+                               let deadline = state.snapshot.strictModeCancellationUntil {
+                                HStack {
+                                    Text(String(localized: "Cancel"))
+                                    Text(deadline, style: .timer).monospacedDigit()
+                                }.font(.caption).foregroundStyle(.secondary)
+                            }
                         }
+                    } icon: {
+                        Image(systemName: "lock")
+                            .foregroundStyle(SlowthAppearance.pause)
                     }
                 }
                 .tint(isPad ? .green : SlowthAppearance.sage)
                 .disabled(disabledByStrict && !state.snapshot.canCancelStrictMode(at: context.date))
             }
-            Toggle(String(localized: "Allow pauses in Strict mode", table: "Interface"), isOn: Binding(
+            Toggle(String(localized: "Allow pauses", table: "Interface"), isOn: Binding(
                 get: { SharedStore.pausesAllowedInStrictMode },
                 set: { state.setPausesAllowedInStrictMode($0) }
             ))
             .tint(isPad ? .green : SlowthAppearance.sage)
             .disabled(disabledByStrict && !SharedStore.pausesAllowedInStrictMode)
-            if let until = state.snapshot.strictModeUntil, disabledByStrict {
-                Text(String(localized: "Locked until \(L10n.dateTime(until))"))
-                    .font(.footnote).foregroundStyle(.secondary)
-            }
+        } header: {
+            Text(String(localized: "Strict mode", table: "Interface"))
         } footer: {
-            Text(String(localized: "Enabled restrictions are locked for 24 hours.", table: "Interface")) + Text(verbatim: " ") + Text(AppLocalization.string("You can turn Strict mode off during the first minute."))
+            Text(String(localized: "Locks your restrictions for 24 hours. You can undo it in the first minute.", table: "Interface"))
         }
     }
 
-    private var contributionContent: some View {
-            VStack(alignment: .leading, spacing: 16) {
-                Label {
-                    Text(String(localized: "Help improve in-app blocking"))
-                        .font(.title3.weight(.semibold))
-                } icon: {
-                    Image(systemName: "heart.text.clipboard")
-                        .foregroundStyle(.tint)
-                }
-
-                Text(AppLocalization.string("Slowth may miss content or block a regular app screen by mistake. If this happens, you can report it using Send feedback below."))
-
-                Link(destination: realtimeBlockingFeedbackURL) {
-                    Label(String(localized: "Send feedback"), systemImage: "envelope")
-                        .font(.subheadline.weight(.semibold))
-                        .frame(maxWidth: .infinity, minHeight: 32)
-                }
-                .buttonStyle(.borderedProminent)
-                .accessibilityIdentifier("contribution.feedback")
+    /// Shown on Apps and Settings while Strict mode holds the lock.
+    @ViewBuilder
+    private var strictModeBanner: some View {
+        if disabledByStrict, let until = state.snapshot.strictModeUntil {
+            Section {
+                StrictModeBanner(until: until)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
             }
-            .font(.subheadline)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.vertical, 10)
+        }
     }
 
     private var heroSection: some View {
         Section {
-            Group {
-                if !isPad && !isDuo {
-                    VStack(spacing: 10) {
-                        let layout = dynamicTypeSize.isAccessibilitySize
-                            ? AnyLayout(VStackLayout(spacing: 10))
-                            : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
-                        layout {
-                            featureCards(compact: false, flexible: true, includeSupport: false)
-                        }
-                        if FeatureFlags.tipsEnabled { phoneSupportCard }
-                    }
-                    .padding(.vertical, 12)
-                } else {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        Group {
-                            if isDuo {
-                                HStack(spacing: 12) { featureCards(compact: true) }
-                                    .frame(width: 720)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            } else {
-                                HStack(spacing: 12) { featureCards(compact: false) }
-                            }
-                        }
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 12)
+            ScrollView(.horizontal, showsIndicators: false) {
+                Group {
+                    if isDuo {
+                        HStack(spacing: 12) { featureCards(compact: true) }
+                            .frame(width: 720)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        HStack(spacing: 12) { featureCards(compact: false) }
                     }
                 }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
             }
             .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
@@ -1319,16 +1280,6 @@ struct ContentView: View {
 
     @ViewBuilder
     private func featureCards(compact: Bool, flexible: Bool = false, includeSupport: Bool = true) -> some View {
-        IOSFeatureCard(
-            title: String(localized: "Help improve"),
-            subtitle: String(localized: "In-app blocking") + " 👉👈",
-            icon: "heart.text.clipboard",
-            gradient: [Color(red: 0.12, green: 0.65, blue: 0.57),
-                       Color(red: 0.08, green: 0.43, blue: 0.49)],
-            action: { showContribution = true }, compact: compact, flexible: flexible
-        )
-        .accessibilityIdentifier("contribution.card")
-
         howItWorksFeatureCard(compact: compact, flexible: flexible)
         if includeSupport && FeatureFlags.tipsEnabled {
             IOSFeatureCard(
@@ -1384,71 +1335,64 @@ struct ContentView: View {
         }
     }
 
-    private var phoneSupportCard: some View {
-        Button { showSupportSheet = true } label: {
-            HStack(spacing: 10) {
-                Image(systemName: "heart.fill")
-                    .font(.body)
-                Text(String(localized: "Tip the developer"))
-                    .font(.subheadline.weight(.semibold))
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.forward")
-                    .font(.caption.weight(.semibold))
-            }
-            .foregroundStyle(.white)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-            .background(LinearGradient(
-                colors: [Color(red: 0.95, green: 0.42, blue: 0.55), Color(red: 0.85, green: 0.20, blue: 0.45)],
-                startPoint: .leading, endPoint: .trailing))
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("support.card")
-    }
-
-    private var helpSection: some View {
+    private var aboutSection: some View {
         Section {
-            Link(destination: AppReviewCoordinator.reviewURL) {
-                HStack {
-                    Text(String(localized: "Rate Slowth"))
-                    Spacer()
-                    Image(systemName: "star")
-                        .foregroundStyle(.secondary)
-                }
+            Button { showAppsPrivacy = true } label: {
+                settingsLinkRow(String(localized: "Privacy & screen recording", table: "Interface"))
             }
-            Group {
-                Link(destination: feedbackURL) {
-                    HStack {
-                        Text(String(localized: "Send feedback"))
-                        Spacer()
-                        Image(systemName: "envelope")
-                            .foregroundStyle(.secondary)
-                    }
-                }
+            .tint(.primary)
+            .accessibilityIdentifier("settings.privacy")
+            Link(destination: feedbackURL) {
+                settingsLinkRow(String(localized: "Send feedback"))
             }
-
+            .tint(.primary)
+            .accessibilityIdentifier("settings.feedback")
+            if FeatureFlags.tipsEnabled {
+                Button { showSupportSheet = true } label: {
+                    settingsLinkRow(String(localized: "Support Slowth"), accent: "heart.fill")
+                }
+                .tint(.primary)
+                .accessibilityIdentifier("support.card")
+            }
         } header: {
-            Text(String(localized: "Feedback & Support"))
+            Text(String(localized: "About", table: "Interface"))
         } footer: {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(spacing: 4) {
                 #if DEBUG
                 Button(action: appVersionTapped) {
-                    Text(appVersion)
+                    Text(verbatim: "Slowth " + appVersion)
                 }
                 .buttonStyle(.plain)
-                #else
-                Text(appVersion)
-                #endif
                 if let evidence = BuildProvenance.current {
                     Link(destination: evidence.runURL) {
                         Text(verbatim: "CI · \(evidence.shortCommit)")
                     }
                 }
+                #else
+                Text(verbatim: "Slowth " + appVersion)
+                #endif
             }
+            .frame(maxWidth: .infinity)
+            .padding(.top, 8)
         }
+        .id("settings.about")
+    }
+
+    private func settingsLinkRow(_ title: String, accent: String? = nil) -> some View {
+        HStack {
+            Text(title).foregroundStyle(.primary)
+            Spacer()
+            if let accent {
+                Image(systemName: accent)
+                    .foregroundStyle(Color(red: 0.85, green: 0.20, blue: 0.45))
+                    .accessibilityHidden(true)
+            }
+            Image(systemName: "chevron.forward")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
+        }
+        .contentShape(Rectangle())
     }
 
     #if DEBUG
@@ -1472,8 +1416,7 @@ struct ContentView: View {
     }
 
     private var deviceInfo: String {
-        let device = UIDevice.current
-        return "\(device.systemName) \(device.systemVersion), \(device.model)"
+        DeviceModel.feedbackLine(hasHinge: hasDeviceHinge)
     }
 
     private var feedbackURL: URL {
@@ -1852,15 +1795,6 @@ private extension ContentView {
         .allowsHitTesting(false)
     }
 
-    var contributionPreview: some View {
-        NavigationStack {
-            ScrollView {
-                contributionContent.padding(24)
-            }
-            .navigationTitle("Help improve Slowth")
-            .navigationBarTitleDisplayMode(.inline)
-        }
-    }
 }
 
 #Preview("Apps · iPhone") {
@@ -1881,9 +1815,6 @@ private extension ContentView {
 #Preview("Main · iPad", traits: .fixedLayout(width: 1194, height: 834)) {
     ContentView(previewSection: 0).previewLayout
         .environment(\.horizontalSizeClass, .regular)
-}
-#Preview("Contribute") {
-    ContentView(previewSection: 2).contributionPreview
 }
 #Preview("Support · iOS") {
     SupportSheet(tipStore: TipStore())

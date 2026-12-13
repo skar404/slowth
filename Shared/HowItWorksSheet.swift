@@ -34,7 +34,7 @@ struct HowItWorksSheet: View {
                                        icon: "lock.fill", tint: .orange) {
                             Text(AppLocalization.string("For 24 hours, enabled restrictions cannot be turned off. You can add restrictions, but cannot enable whole-site blocking. The timer survives restarts and force-quits."))
                             #if os(iOS)
-                            guideItem(title: String(localized: "Allow pauses in Strict mode", table: "Interface"),
+                            guideItem(title: String(localized: "Allow pauses", table: "Interface"),
                                       text: String(localized: "Enable this before Strict mode if you want temporary access during its 24-hour lock.", table: "Interface"))
                             #endif
                         }
@@ -149,10 +149,11 @@ struct HowItWorksSheet: View {
         HowItWorksCard(title: String(localized: "Pauses today", table: "Interface"), icon: "leaf", tint: .green) {
             Text(String(localized: "Experimental: apps and Safari share 3 pauses. Recording is not required. iOS may delay restoring restrictions.", table: "Interface"))
             guideItem(title: String(localized: "Settings", table: "Interface") + " → "
-                        + String(localized: "Pause duration", table: "Interface"),
+                        + String(localized: "Pause length", table: "Interface"),
                       text: String(localized: "30 sec", table: "Interface") + " · "
                         + String(format: String(localized: "%lld min", table: "Interface"), 1)
-                        + " · " + String(format: String(localized: "%lld min", table: "Interface"), 3))
+                        + " · " + String(format: String(localized: "%lld min", table: "Interface"), 3)
+                        + " · " + String(format: String(localized: "%lld min", table: "Interface"), 5))
             Text(String(localized: "Applies to new pauses in apps and Safari.", table: "Interface"))
             guideItem(title: String(localized: "Saved leaves", table: "Interface"),
                       text: String(localized: "Unused leaves are saved after each day as a reward.", table: "Interface"))

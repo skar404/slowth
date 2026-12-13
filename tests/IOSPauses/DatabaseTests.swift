@@ -16,7 +16,7 @@ import SQLite3
             let result = try value()
             precondition(result)
         }
-        try check(database.read().pauseSeconds == 60)
+        try check(database.read().pauseSeconds == 180)
         precondition(!FileManager.default.fileExists(atPath: url.path))
         try database.transaction { $0.revision = 120 }
 

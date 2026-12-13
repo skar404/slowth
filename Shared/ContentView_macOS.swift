@@ -541,8 +541,7 @@ struct MacContentView: View {
 
     private var deviceInfo: String {
         #if os(iOS)
-        let device = UIDevice.current
-        return "\(device.systemName) \(device.systemVersion), \(device.model)"
+        return DeviceModel.feedbackLine()
         #elseif os(macOS)
         let v = ProcessInfo.processInfo.operatingSystemVersion
         return "macOS \(v.majorVersion).\(v.minorVersion).\(v.patchVersion)"

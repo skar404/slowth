@@ -263,30 +263,140 @@ private struct UnsupportedWebAppScreen: View {
     }
 }
 
+/// Bytes Slowth's web apps keep on disk: each profile's WebKit store plus shared caches.
 @available(iOS 18.4, *)
-struct WebAppDataSettingsSection: View {
+struct WebAppDataUsage: Equatable {
+    static let warningBytes: Int64 = 150 * 1_000_000
+
+    var profiles: [WebAppProfile: Int64] = [:]
+    var other: Int64 = 0
+    var total: Int64 { profiles.values.reduce(other, +) }
+
+    static func measure() async -> WebAppDataUsage {
+        await Task.detached(priority: .utility) { scan() }.value
+    }
+
+    private static func scan() -> WebAppDataUsage {
+        let fm = FileManager.default
+        guard let library = fm.urls(for: .libraryDirectory, in: .userDomainMask).first else { return .init() }
+        let ids = Dictionary(uniqueKeysWithValues: WebAppProfile.allCases.map { ($0.identifier.uuidString.lowercased(), $0) })
+        var usage = WebAppDataUsage()
+        let keys: [URLResourceKey] = [.isRegularFileKey, .totalFileAllocatedSizeKey, .fileAllocatedSizeKey]
+        for root in ["WebKit", "Caches"] {
+            let base = library.appendingPathComponent(root, isDirectory: true)
+            guard let walker = fm.enumerator(at: base, includingPropertiesForKeys: keys, options: [], errorHandler: { _, _ in true }) else { continue }
+            for case let url as URL in walker {
+                guard let values = try? url.resourceValues(forKeys: Set(keys)), values.isRegularFile == true else { continue }
+                let bytes = Int64(values.totalFileAllocatedSize ?? values.fileAllocatedSize ?? 0)
+                // Per-profile stores live in a folder named after the profile's identifier.
+                let relative = url.path.dropFirst(base.path.count).lowercased()
+                if let profile = relative.split(separator: "/").lazy.compactMap({ ids[String($0)] }).first {
+                    usage.profiles[profile, default: 0] += bytes
+                } else {
+                    usage.other += bytes
+                }
+            }
+        }
+        return usage
+    }
+
+    static func format(_ bytes: Int64) -> String {
+        let formatter = ByteCountFormatter()
+        formatter.countStyle = .file
+        formatter.allowsNonnumericFormatting = false
+        return formatter.string(fromByteCount: bytes)
+    }
+}
+
+/// Settings → Advanced row: current size, orange once web apps grow large.
+@available(iOS 18.4, *)
+struct WebAppDataSettingsRow: View {
+    @State private var usage: WebAppDataUsage?
+    @State private var refreshID = 0
+
+    var body: some View {
+        NavigationLink {
+            WebAppDataScreen(usage: $usage, onChange: { refreshID += 1 })
+        } label: {
+            HStack {
+                Text(String(localized: "Web apps data", table: "WebApps"))
+                Spacer()
+                if let usage {
+                    Text(WebAppDataUsage.format(usage.total))
+                        .foregroundStyle(usage.total > WebAppDataUsage.warningBytes ? SlowthAppearance.pause : .secondary)
+                        .monospacedDigit()
+                }
+            }
+        }
+        .accessibilityIdentifier("settings.webAppsData")
+        .task(id: refreshID) { usage = await WebAppDataUsage.measure() }
+    }
+}
+
+@available(iOS 18.4, *)
+struct WebAppDataScreen: View {
+    @Binding var usage: WebAppDataUsage?
+    let onChange: () -> Void
     @AppStorage("webapps.profile-migration-v2-acknowledged") private var migrationAcknowledged = false
     @State private var confirmClear = false
     @State private var clearing = false
+    @State private var clearingCache = false
     @State private var clearError = false
 
     var body: some View {
-        Section {
+        Form {
             if !migrationAcknowledged {
-                Text(String(localized: "Web apps now use separate profiles. Please sign in again once. Instagram and Facebook share Meta; your old sign-ins have not been deleted.", table: "WebApps"))
-                Button(String(localized: "Got it", table: "WebApps")) { migrationAcknowledged = true }
-            }
-            Button(role: .destructive) { confirmClear = true } label: {
-                HStack {
-                    Label(String(localized: "Clear all website data", table: "WebApps"), systemImage: "trash")
-                    Spacer()
-                    if clearing { ProgressView() }
+                Section {
+                    Text(String(localized: "Web apps now use separate profiles. Please sign in again once. Instagram and Facebook share Meta; your old sign-ins have not been deleted.", table: "WebApps"))
+                    Button(String(localized: "Got it", table: "WebApps")) { migrationAcknowledged = true }
                 }
             }
-            .disabled(clearing)
-        } header: {
-            Text(String(localized: "Web apps", table: "WebApps"))
+            Section {
+                if let usage {
+                    ForEach(WebAppProfile.allCases.filter { (usage.profiles[$0] ?? 0) > 0 }
+                        .sorted { (usage.profiles[$0] ?? 0) > (usage.profiles[$1] ?? 0) }, id: \.self) { profile in
+                        sizeRow(profile.title, usage.profiles[profile] ?? 0)
+                    }
+                    if usage.other > 0 {
+                        sizeRow(String(localized: "Shared cache", table: "WebApps"), usage.other)
+                    }
+                    LabeledContent(String(localized: "Total", table: "WebApps")) {
+                        Text(WebAppDataUsage.format(usage.total)).monospacedDigit()
+                    }
+                    .fontWeight(.semibold)
+                } else {
+                    HStack { Spacer(); ProgressView(); Spacer() }
+                }
+            }
+            Section {
+                Button { clearCache() } label: {
+                    HStack {
+                        Label(String(localized: "Clear cache", table: "WebApps"), systemImage: "arrow.counterclockwise")
+                        Spacer()
+                        if clearingCache { ProgressView() }
+                    }
+                }
+                .disabled(clearingCache || clearing)
+                .accessibilityIdentifier("webAppsData.clearCache")
+            } footer: {
+                Text(String(localized: "Removes cached pages and images. You stay signed in.", table: "WebApps"))
+            }
+            Section {
+                Button(role: .destructive) { confirmClear = true } label: {
+                    HStack {
+                        Label(String(localized: "Clear all website data", table: "WebApps"), systemImage: "trash")
+                        Spacer()
+                        if clearing { ProgressView() }
+                    }
+                }
+                .disabled(clearing || clearingCache)
+            } footer: {
+                Text(String(localized: "Signs you out of every web app.", table: "WebApps"))
+            }
         }
+        .navigationTitle(String(localized: "Web apps data", table: "WebApps"))
+        .navigationBarTitleDisplayMode(.inline)
+        .task { usage = await WebAppDataUsage.measure() }
         .confirmationDialog(String(localized: "Clear all website data?", table: "WebApps"), isPresented: $confirmClear, titleVisibility: .visible) {
             Button(String(localized: "Clear all website data", table: "WebApps"), role: .destructive) {
                 clearing = true
@@ -294,6 +404,7 @@ struct WebAppDataSettingsSection: View {
                     do { try await WebAppProfileRuntime.clearAllData() }
                     catch { clearError = true }
                     clearing = false
+                    await remeasure()
                 }
             }
             Button(String(localized: "Cancel"), role: .cancel) {}
@@ -303,5 +414,27 @@ struct WebAppDataSettingsSection: View {
         .alert(String(localized: "Could not clear all website data. Please try again.", table: "WebApps"), isPresented: $clearError) {
             Button(String(localized: "OK"), role: .cancel) {}
         }
+    }
+
+    private func sizeRow(_ title: String, _ bytes: Int64) -> some View {
+        LabeledContent {
+            Text(WebAppDataUsage.format(bytes)).monospacedDigit()
+        } label: {
+            Text(verbatim: title)
+        }
+    }
+
+    private func clearCache() {
+        clearingCache = true
+        Task { @MainActor in
+            await WebAppProfileRuntime.clearCaches()
+            clearingCache = false
+            await remeasure()
+        }
+    }
+
+    @MainActor private func remeasure() async {
+        usage = await WebAppDataUsage.measure()
+        onChange()
     }
 }

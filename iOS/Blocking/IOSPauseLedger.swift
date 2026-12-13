@@ -214,12 +214,18 @@ struct IOSPauseLedger: Codable {
     var leafRewards: LeafRewards?
     var selectedPauseMinutes: Int? // Legacy preference, decoded without changing active leases.
     var selectedPauseSeconds: Int?
-    static let pauseSecondOptions = [30, 60, 180]
+    static let pauseSecondOptions = [30, 60, 180, 300]
+    static let defaultPauseSeconds = 180
     var pauseSeconds: Int {
         if let value = selectedPauseSeconds {
-            return Self.pauseSecondOptions.contains(value) ? value : 60
+            return Self.pauseSecondOptions.contains(value) ? value : Self.defaultPauseSeconds
         }
-        return selectedPauseMinutes == 3 ? 180 : 60
+        switch selectedPauseMinutes {
+        case 1?: return 60
+        case 3?: return 180
+        case 5?: return 300
+        default: return Self.defaultPauseSeconds
+        }
     }
 
     mutating func setPauseSeconds(_ seconds: Int, strict: Bool) throws {
