@@ -9,8 +9,8 @@ import re
 import subprocess
 import xml.etree.ElementTree as ET
 
-from check_slowth import Document, check_seo
-from render_slowth import BASE, LOCALES, url
+from check_slowth import Document, check_seo, check_guide
+from render_slowth import BASE, GUIDES, LOCALES, guide_url, url
 
 
 def fetch(target):
@@ -32,13 +32,14 @@ def fetch(target):
 
 def main():
     expected={url(locale,page) for locale in LOCALES for page in ['index','support','privacy']}
+    guides={guide_url(name):name for name in GUIDES}
     sitemap=ET.fromstring(fetch(BASE+'sitemap.xml'))
     locations=[node.text for node in sitemap.iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
-    assert len(locations)==len(expected) and set(locations)==expected,'Live sitemap mismatch'
+    assert len(locations)==len(expected)+len(guides) and set(locations)==expected|set(guides),'Live sitemap mismatch'
     robots=RobotFileParser()
     robots.parse(fetch(BASE+'robots.txt').splitlines())
     assert BASE+'sitemap.xml' in (robots.site_maps() or []),'Missing Sitemap directive'
-    for target in expected:
+    for target in expected|set(guides):
         assert robots.can_fetch('Googlebot',target),(target,'Googlebot disallowed')
     def check(item):
         locale,page=item;target=url(locale,page)
@@ -47,6 +48,7 @@ def main():
     items=[(locale,page) for locale in LOCALES for page in ['index','support','privacy']]
     with ThreadPoolExecutor(max_workers=6) as pool:
         checked=list(pool.map(check,items))
+        checked+=list(pool.map(lambda item:(check_guide(Document(fetch(item[0])),item[1],item[0]),item[0])[1],guides.items()))
     print(f'Passed live audit: {len(checked)} HTTP 200 pages; canonical, hreflang, robots, SoftwareApplication, FAQPage and sitemap.')
     print('This checks HTTP responses, not Google indexing or access from verified Googlebot IPs.')
 
