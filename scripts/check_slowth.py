@@ -18,7 +18,8 @@ def check_guide(d,name,label):
     assert d.select('link',rel='canonical')==[{'rel':'canonical','href':guide_url(name)}],(label,'canonical')
     assert not d.select('link',rel='alternate'),(label,'unexpected hreflang')
     assert len(d.select('meta',name='description'))==1,(label,'description')
-    assert not d.scripts,(label,'unexpected script')
+    # Cloudflare may inject edge scripts (e.g. email decoding) into production responses.
+    assert not [attrs for attrs,body in d.scripts if not attrs.get('src','').startswith('/cdn-cgi/')],(label,'unexpected script')
     for meta in d.select('meta'):
         if meta.get('name','').lower() in {'robots','googlebot','bingbot'}:
             tokens=set(re.split(r'[\s,]+',meta.get('content','').lower()))
