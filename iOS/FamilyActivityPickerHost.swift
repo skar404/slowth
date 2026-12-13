@@ -12,8 +12,11 @@ struct FamilyActivityPickerWrapper: View {
     var onDone: ((FamilyActivitySelection) -> Void)?
     var onCancel: (() -> Void)?
 
+    /// Unchecked apps stay protected, so the limit counts the union with the saved list.
+    private var resultingApplicationCount: Int { GroupedApps.adding(selection.applicationTokens).count }
+
     private var exceedsApplicationLimit: Bool {
-        allowsMultiple && !BlockingRules.supportsApplicationCount(selection.applicationTokens.count)
+        allowsMultiple && !BlockingRules.supportsApplicationCount(resultingApplicationCount)
     }
 
     private var invalidGroupSelection: Bool {
@@ -42,9 +45,16 @@ struct FamilyActivityPickerWrapper: View {
                                 .font(.footnote)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .accessibilityIdentifier("apps.selection.limit")
-                            Text(verbatim: "\(selection.applicationTokens.count) / \(BlockingRules.maximumSelectedApplications)")
+                            Text(verbatim: "\(resultingApplicationCount) / \(BlockingRules.maximumSelectedApplications)")
                                 .font(.footnote.monospacedDigit())
                                 .foregroundStyle(exceedsApplicationLimit ? Color.red : Color.secondary)
+                        }
+                        if allowsMultiple {
+                            Label(String(localized: "Apps you pick are added to your list. Unchecking an app here doesn't remove it — use Remove in Slowth.", table: "Interface"),
+                                  systemImage: "plus.circle")
+                                .font(.footnote)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityIdentifier("apps.selection.addOnly")
                         }
                         Text(invalidGroupSelection ? String(localized: "Could not expand this category. Select individual apps.", table: "Interface") : allowsMultiple ? String(localized: "Choose apps or categories. Only apps are saved; websites are ignored. Reselect a category after installing new apps.", table: "Interface") : appName.map {
                             String(format: String(localized: "Tap Search below, enter %@, and select the app.", table: "Interface"), $0)
@@ -57,7 +67,7 @@ struct FamilyActivityPickerWrapper: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(.regularMaterial)
                 }
-                .navigationTitle(allowsMultiple ? String(localized: "Selected apps", table: "Interface") : appName.map {
+                .navigationTitle(allowsMultiple ? String(localized: "Add apps", table: "Interface") : appName.map {
                     String(format: String(localized: "Choose %@", table: "Interface"), $0)
                 } ?? String(localized: "Block apps"))
                 .navigationBarTitleDisplayMode(.inline)
@@ -66,7 +76,7 @@ struct FamilyActivityPickerWrapper: View {
                         Button(String(localized: "Cancel")) { onCancel?() }
                     }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button(String(localized: "Done")) { onDone?(selection) }
+                        Button(allowsMultiple ? String(localized: "Add", table: "Interface") : String(localized: "Done")) { onDone?(selection) }
                             .disabled(invalidGroupSelection || exceedsApplicationLimit || selectionLockSeconds > 0)
                     }
                 }

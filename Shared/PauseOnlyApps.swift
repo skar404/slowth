@@ -178,6 +178,54 @@ enum GroupedApps {
         value.set(settings)
         try saveConfiguration(value)
     }
+    static func addedDate(for token: ApplicationToken) -> Date? { configuration?.settings(for: token).added }
+    /// The picker only adds: apps unchecked there stay protected.
+    static func adding(_ picked: Set<ApplicationToken>) -> Set<ApplicationToken> {
+        (savedSelection?.applicationTokens ?? []).union(picked)
+    }
+    /// Called only under the coordinator lock. Keeps dates already recorded.
+    static func stampAdded(_ tokens: Set<ApplicationToken>, at date: Date) throws {
+        try migrateSettings()
+        guard let value = configuration else { throw SharedStoreError.invalidValue }
+        let stamped = value.stampingAdded(tokens, at: date)
+        if stamped.apps != value.apps { try saveConfiguration(stamped) }
+    }
+    /// Apps selected before Add/Remove count from the first launch that knows dates.
+    /// Metadata only: never migrates legacy settings or touches enforcement.
+    static func stampMissingAddedDates(at date: Date) throws {
+        guard let value = configuration, let tokens = savedSelection?.applicationTokens else { return }
+        let stamped = value.stampingAdded(tokens, at: date)
+        if stamped.apps != value.apps { try saveConfiguration(stamped) }
+    }
+    /// Every app Slowth has seen through Screen Time, protected or not. Removed
+    /// apps stay here so Choose apps can move them back with one tap.
+    static let libraryKey = "groupedApps.library.v1"
+    static var library: Set<ApplicationToken> {
+        guard let data = AppGroup.defaults.data(forKey: libraryKey),
+              let value = try? JSONDecoder().decode(FamilyActivitySelection.self, from: data) else { return [] }
+        return value.applicationTokens
+    }
+    static func remember(_ tokens: Set<ApplicationToken>) throws {
+        let known = library
+        guard !tokens.isSubset(of: known) else { return }
+        var value = FamilyActivitySelection()
+        value.applicationTokens = known.union(tokens)
+        AppGroup.defaults.set(try JSONEncoder().encode(value), forKey: libraryKey)
+        AppGroup.defaults.synchronize()
+    }
+    /// Known apps that are not protected now, in a stable order.
+    static var availableTokens: [ApplicationToken] {
+        sorted(library.subtracting(savedSelection?.applicationTokens ?? []))
+    }
+    /// Drops a removed app's rules so re-adding it starts from safe defaults.
+    static func forget(_ token: ApplicationToken) throws {
+        if let value = configuration { try saveConfiguration(value.removing(token)) }
+        let remaining = exceptions.filter { $0.token != token }
+        if remaining.count != exceptions.count {
+            AppGroup.defaults.set(try JSONEncoder().encode(remaining), forKey: exceptionsKey)
+            AppGroup.defaults.synchronize()
+        }
+    }
     static var softTokens: Set<ApplicationToken> {
         Set((selection?.applicationTokens ?? []).filter { settings(for: $0).soft })
     }
@@ -266,8 +314,9 @@ enum GroupedApps {
         value.applicationTokens = savedSelection?.applicationTokens ?? []
         return value
     }
-    static var orderedTokens: [ApplicationToken] {
-        Array(savedSelection?.applicationTokens ?? []).sorted {
+    static var orderedTokens: [ApplicationToken] { sorted(savedSelection?.applicationTokens ?? []) }
+    private static func sorted(_ tokens: Set<ApplicationToken>) -> [ApplicationToken] {
+        Array(tokens).sorted {
             (try? JSONEncoder().encode($0).base64EncodedString()) ?? "" < (try? JSONEncoder().encode($1).base64EncodedString()) ?? ""
         }
     }

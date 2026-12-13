@@ -44,6 +44,32 @@ enum SharedStore {
         let corrected = FamilyActivitySelection(applicationTokens: ["app-0", "app-170"])
         AppGroup.defaults.set(try JSONEncoder().encode(corrected), forKey: GroupedApps.key)
         assert(GroupedApps.selection?.applicationTokens == corrected.applicationTokens)
-        print("PASS: 50-app boundary, oversized persisted lists remain editable, correction restores readiness")
+        // The picker only adds: unchecked apps stay, new ones get a date once.
+        let picked: Set<String> = ["app-170", "new"]
+        assert(GroupedApps.adding(picked) == ["app-0", "app-170", "new"])
+        AppGroup.defaults.set(try JSONEncoder().encode(FamilyActivitySelection(applicationTokens: GroupedApps.adding(picked))),
+                              forKey: GroupedApps.key)
+        let day = Date(timeIntervalSince1970: 86_400)
+        try GroupedApps.stampAdded(["new"], at: day)
+        assert(GroupedApps.addedDate(for: "new") == day && GroupedApps.addedDate(for: "app-0") == nil)
+        try GroupedApps.stampMissingAddedDates(at: day.addingTimeInterval(60))
+        assert(GroupedApps.configuration != nil, "Stamping needs migrated settings and never creates them")
+        assert(GroupedApps.addedDate(for: "new") == day)
+        assert(GroupedApps.addedDate(for: "app-0") == day.addingTimeInterval(60))
+        // Known apps outside the list are offered by Choose apps, protected ones are not.
+        try GroupedApps.remember(["new", "app-0"])
+        assert(GroupedApps.availableTokens.isEmpty)
+        // Removing forgets the app's rules; re-adding starts from safe defaults.
+        try GroupedApps.setSettings(.init(token: "new", shortVideos: false, added: day))
+        try GroupedApps.forget("new")
+        assert(GroupedApps.settings(for: "new").shortVideos && GroupedApps.addedDate(for: "new") == nil)
+        AppGroup.defaults.set(try JSONEncoder().encode(FamilyActivitySelection(applicationTokens: ["app-0", "app-170"])),
+                              forKey: GroupedApps.key)
+        assert(GroupedApps.availableTokens == ["new"], "A removed app waits in Choose apps")
+        try GroupedApps.remember(["new"])
+        assert(GroupedApps.library == ["new", "app-0"], "Remembering is idempotent")
+        AppGroup.defaults.set(try JSONEncoder().encode(FamilyActivitySelection()), forKey: GroupedApps.key)
+        assert(GroupedApps.selection == nil, "Removing the last app leaves nothing to enforce")
+        print("PASS: 50-app boundary, oversized persisted lists remain editable, correction restores readiness, add-only union, added dates, removal")
     }
 }

@@ -136,7 +136,7 @@ struct ContentView: View {
     @State private var showFamilyIconProbe = ProcessInfo.processInfo.arguments.contains("--probe-family-icons")
     #endif
     @State private var showGroupedPicker = false
-    @State private var groupedSelection = FamilyActivitySelection()
+    @State private var appRemoval: AppRemovalRequest?
     @State private var youtubeSelection = FamilyActivitySelection()
     #endif
 
@@ -346,14 +346,10 @@ struct ContentView: View {
         .sheet(isPresented: $showCategoryProbe) { FamilyCategoryProbeSheet() }
         #endif
         .sheet(isPresented: $showGroupedPicker, onDismiss: finishSheetDismissal) {
-            FamilyActivityPickerWrapper(selection: groupedSelection, allowsMultiple: true,
-                selectionLockSeconds: state.groupSelectionRestSeconds,
-                onDone: { selection in
-                    state.lastError = nil
-                    state.saveGroupedSelection(selection)
-                    if state.lastError == nil { showGroupedPicker = false }
-                }, onCancel: { showGroupedPicker = false })
+            AddAppsSheet(state: state) { showGroupedPicker = false }
+                .tint(SlowthAppearance.sage)
         }
+        .removeAppSheet($appRemoval, state: state, onDismiss: finishSheetDismissal)
         .sheet(isPresented: $showYouTubePicker, onDismiss: finishSheetDismissal) {
             FamilyActivityPickerWrapper(
                 selection: youtubeSelection,
@@ -890,7 +886,7 @@ struct ContentView: View {
               webAppSettingsService == nil, webHelp == nil, !showAbout, !showAppsPrivacy, !showContribution, !showSupportSheet, !showRealtimeBlockingBeta,
               !showRealtimeRecordingPrompt, !showPauseOnlyPrompt, !showStrictModeConfirmation else { return false }
         #if canImport(FamilyControls)
-        guard !isAuthorizingFamilyControls, !showGroupedPicker, !showYouTubePicker else { return false }
+        guard !isAuthorizingFamilyControls, !showGroupedPicker, !showYouTubePicker, appRemoval == nil else { return false }
         #endif
         return true
     }
@@ -961,7 +957,7 @@ struct ContentView: View {
         pendingWelcomeSafari = false
         let hasSheet = restToShow != nil || showWelcome || showRealtimeRecordingPrompt ||
             showPauseOnlyPrompt || webAppSettingsService != nil || webHelp != nil || showAbout || showAppsPrivacy || showContribution ||
-            showSupportSheet || showRealtimeBlockingBeta || showGroupedPicker || showYouTubePicker
+            showSupportSheet || showRealtimeBlockingBeta || showGroupedPicker || showYouTubePicker || appRemoval != nil
         if hasSheet { shieldPrompt.beginDismissal() }
         restToShow = nil
         closeWelcome()
@@ -976,6 +972,7 @@ struct ContentView: View {
         showRealtimeBlockingBeta = false
         showGroupedPicker = false
         showYouTubePicker = false
+        appRemoval = nil
         showStrictModeConfirmation = false
     }
 
@@ -1027,7 +1024,7 @@ struct ContentView: View {
               !showSupportSheet, !showRealtimeBlockingBeta, !showRealtimeRecordingPrompt, !showPauseOnlyPrompt,
               !showStrictModeConfirmation, state.lastError == nil else { return false }
         #if canImport(FamilyControls)
-        guard !isAuthorizingFamilyControls, !showGroupedPicker, !showYouTubePicker else { return false }
+        guard !isAuthorizingFamilyControls, !showGroupedPicker, !showYouTubePicker, appRemoval == nil else { return false }
         #endif
         return true
     }
@@ -1147,7 +1144,7 @@ struct ContentView: View {
             }
         }
         if ProcessInfo.processInfo.arguments.contains("--screenshot-empty-apps") {
-            GroupedAppSelectionSection(state: state, tokens: [], onChoose: {})
+            GroupedAppSelectionSection(state: state, tokens: [], removal: .constant(nil), onChoose: {})
         } else {
             Section {
                 ForEach($screenshotApps, id: \.token) { $app in
@@ -1167,7 +1164,7 @@ struct ContentView: View {
                     }
                     .id(app.token)
                 }
-                Button(String(localized: "Edit apps", table: "Interface")) {}
+                Text(String(localized: "Edit apps", table: "Interface"))
             } header: { Text(String(localized: "Selected apps", table: "Interface")) }
         }
     }
@@ -1204,8 +1201,8 @@ struct ContentView: View {
                 .listRowSeparator(.hidden)
             }
         }
-        GroupedAppSelectionSection(state: state, tokens: tokens) {
-            groupedSelection = GroupedApps.pickerSelection
+        GroupedAppSelectionSection(state: state, tokens: tokens, removal: $appRemoval) {
+            state.lastError = nil
             showGroupedPicker = true
         }
         .id(configured || state.snapshot.broadcastActive ? "selectedApps" : "broadcast")
@@ -1903,6 +1900,7 @@ private struct AppBlockingDisclosure<Token: Hashable & Codable, RowLabel: View>:
     @Binding var expandedToken: Token?
     let strict: Bool
     let restSeconds: Int
+    var onRemove: (() -> Void)? = nil
     @ViewBuilder let label: (AppBlockingRuleSummary) -> RowLabel
 
     var body: some View {
@@ -1936,6 +1934,19 @@ private struct AppBlockingDisclosure<Token: Hashable & Codable, RowLabel: View>:
             }
             .disabled(strict && !settings.soft)
             .accessibilityIdentifier("apps.rule.soft")
+            if let onRemove {
+                VStack(alignment: .leading, spacing: 4) {
+                    Button(String(localized: "Remove…", table: "Interface"), action: onRemove)
+                        .foregroundStyle(strict ? Color.secondary : Color.primary)
+                        .disabled(strict)
+                        .accessibilityIdentifier("apps.rule.remove")
+                    if strict {
+                        Text(String(localized: "In Strict mode apps can't be removed.", table: "Interface"))
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
         } label: {
             label(AppBlockingRuleSummary(settings: settings))
         }
@@ -1980,14 +1991,45 @@ private struct AppBlockingRuleSummary: View {
 struct GroupedAppSelectionSection: View {
     @ObservedObject var state: AppState
     let tokens: [ApplicationToken]
+    @Binding var removal: AppRemovalRequest?
     let onChoose: () -> Void
     @State private var expandedToken: ApplicationToken?
+
+    /// Adding tightens protection, so only an unfinished detection rest blocks it.
+    private var addDisabled: Bool { state.groupSelectionRestSeconds > 0 }
 
     var body: some View {
         selectionSection
             .onChange(of: tokens) { selection in
                 if let expandedToken, !selection.contains(expandedToken) { self.expandedToken = nil }
             }
+    }
+
+    private func requestRemoval(_ token: ApplicationToken) {
+        guard !state.snapshot.isStrictModeActive, state.groupSelectionRestSeconds == 0 else { return }
+        removal = AppRemovalRequest(token: token)
+    }
+
+    /// A plain row that opens Slowth's own Choose apps screen; Screen Time's
+    /// picker is one more tap away there.
+    private var editAppsButton: some View {
+        Button(action: onChoose) {
+            HStack {
+                Text(String(localized: "Edit apps", table: "Interface"))
+                Spacer()
+                if addDisabled {
+                    Text(String(localized: "Pause", table: "Interface"))
+                    Text(Duration.seconds(state.groupSelectionRestSeconds).formatted(.time(pattern: .minuteSecond)))
+                        .monospacedDigit()
+                } else {
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
+            }
+        }
+        .disabled(addDisabled)
+        .accessibilityIdentifier("apps.group.choose")
     }
 
     @ViewBuilder
@@ -2000,9 +2042,16 @@ struct GroupedAppSelectionSection: View {
                     .accessibilityIdentifier("apps.selection.limit")
                 Text(verbatim: "\(tokens.count) / \(BlockingRules.maximumSelectedApplications)")
                     .font(.footnote.monospacedDigit())
-                Button(String(localized: "Edit apps", table: "Interface"), action: onChoose)
-                    .disabled(state.snapshot.isStrictModeActive || state.groupSelectionRestSeconds > 0)
-                    .accessibilityIdentifier("apps.group.choose")
+                // Legacy oversized lists can only shrink, one deliberate removal at a time.
+                ForEach(tokens, id: \.self) { token in
+                    Label(token).labelStyle(.titleAndIcon)
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            if !state.snapshot.isStrictModeActive {
+                                Button(String(localized: "Remove…", table: "Interface")) { requestRemoval(token) }
+                                    .tint(.gray)
+                            }
+                        }
+                }
             } header: {
                 Text(String(localized: "Selected apps", table: "Interface"))
             }
@@ -2011,16 +2060,11 @@ struct GroupedAppSelectionSection: View {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(String(localized: "Choose at least one app to enable blocking.", table: "Interface"))
                         .foregroundStyle(.secondary)
-                    Button(action: onChoose) {
-                        Label(String(localized: "Choose apps", table: "Interface"), systemImage: "plus")
-                            .foregroundStyle(Color(uiColor: .systemBackground))
-                            .frame(maxWidth: .infinity, minHeight: 32)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(state.snapshot.isStrictModeActive || state.groupSelectionRestSeconds > 0)
-                    .accessibilityIdentifier("apps.group.choose")
                 }
                 .padding(.vertical, 8)
+                editAppsButton
+            } header: {
+                Text(String(localized: "Selected apps", table: "Interface"))
             }
         } else {
             Section {
@@ -2029,26 +2073,24 @@ struct GroupedAppSelectionSection: View {
                         get: { GroupedApps.settings(for: token) },
                         set: { state.setAppBlockingSettings($0) }
                     ), expandedToken: $expandedToken, strict: state.snapshot.isStrictModeActive,
-                       restSeconds: state.groupSelectionRestSeconds) { rules in
+                       restSeconds: state.groupSelectionRestSeconds,
+                       onRemove: { requestRemoval(token) }) { rules in
                         AppBlockingSummaryRow(title: Label(token).labelStyle(.titleAndIcon), rules: rules)
                     }
-                }
-                Button(action: onChoose) {
-                    HStack {
-                        Text(String(localized: "Edit apps", table: "Interface"))
-                        Spacer()
-                        if state.groupSelectionRestSeconds > 0 {
-                            Text(String(localized: "Pause", table: "Interface"))
-                            Text(Duration.seconds(state.groupSelectionRestSeconds).formatted(.time(pattern: .minuteSecond)))
-                                .monospacedDigit()
-                        } else { Image(systemName: "plus.forwardslash.minus") }
+                    // Grey, not destructive red: removal is a considered step, not a gesture.
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        if !state.snapshot.isStrictModeActive && state.groupSelectionRestSeconds == 0 {
+                            Button(String(localized: "Remove…", table: "Interface")) { requestRemoval(token) }
+                                .tint(.gray)
+                                .accessibilityIdentifier("apps.row.remove")
+                        }
                     }
                 }
-                .disabled(state.snapshot.isStrictModeActive || state.groupSelectionRestSeconds > 0)
-                .accessibilityIdentifier("apps.group.choose")
+                editAppsButton
             } header: {
                 Text(String(localized: "Selected apps", table: "Interface"))
-
+            } footer: {
+                Text(String(localized: "Adding is instant. Removing takes a moment on purpose.", table: "Interface"))
             }
         }
     }
