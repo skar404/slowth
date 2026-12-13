@@ -1,0 +1,11 @@
+{
+  "firefoxPermissionsBody": {
+    "message": "Slowth нужен доступ к сайтам, которые он фильтрует (YouTube, Instagram, TikTok, Facebook, X, Threads, Reddit, LinkedIn). Ничего не собирается и никуда не отправляется."
+  },
+  "firefoxPermissionsGrant": {
+    "message": "Разрешить доступ"
+  },
+  "firefoxPermissionsDone": {
+    "message": "Готово. Откройте Slowth на панели инструментов и выберите, что скрывать."
+  }
+}

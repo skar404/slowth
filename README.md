@@ -188,6 +188,7 @@ You can also visit [Slowth Support](https://slowth.app/support.html) or write to
 | --- | --- |
 | `Shared/`, `App/`, `iOS/` | SwiftUI host apps, settings and platform integration |
 | `WebExt/`, `Extension/`, `ExtensionIOS/` | Website filters, Safari extension and native messaging |
+| `BrowserExtensions/` | Chrome build of the same extension, kept out of the Xcode project ([details](BrowserExtensions/README.md)) |
 | `iOS/WebApps/` | Embedded WebKit browser, profiles, permissions and lifecycle |
 | `RealtimeShield/` | ReplayKit processing and on-device Core ML recognition |
 | `iOS/Blocking/` and iOS helper extensions | Screen Time enforcement, pauses and shields |

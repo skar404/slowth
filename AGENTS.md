@@ -6,4 +6,5 @@
 - Increment the build number for each new build intended for upload to App Store Connect, including replacement builds of the same marketing version. Ordinary local builds do not need an increment.
 - Keep `CURRENT_PROJECT_VERSION` identical for the host apps and every extension. Update the base setting and all target overrides in `project.yml`; choose a number greater than every current value and any higher uploaded value known in the conversation.
 - Keep `MARKETING_VERSION`, `WebExt/manifest.json`'s `version`, and the version label in `WebExt/app.html` synchronized.
+- Browser ports in `BrowserExtensions/` are released independently of the apps and of each other: each has its own `version` in `BrowserExtensions/<Target>/target.json` (same `year.month.index` format, its own counter) and is released by a `chrome-v<version>` / `firefox-v<version>` tag on `main`. App releases never change those versions, and a port release never changes the app's.
 - Regenerate the Xcode project with `xcodegen generate` and verify the resulting version/build settings.
