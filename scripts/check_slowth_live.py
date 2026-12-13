@@ -10,7 +10,7 @@ import subprocess
 import xml.etree.ElementTree as ET
 
 from check_slowth import Document, check_seo
-from render_slowth import BASE, LOCALES, url
+from render_slowth import BASE, LOCALES, PAGES, url
 
 
 def fetch(target):
@@ -31,7 +31,7 @@ def fetch(target):
 
 
 def main():
-    expected={url(locale,page) for locale in LOCALES for page in ['index','support','privacy']}
+    expected={url(locale,page) for locale in LOCALES for page in PAGES}
     sitemap=ET.fromstring(fetch(BASE+'sitemap.xml'))
     locations=[node.text for node in sitemap.iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
     assert len(locations)==len(expected) and set(locations)==expected,'Live sitemap mismatch'
@@ -44,7 +44,7 @@ def main():
         locale,page=item;target=url(locale,page)
         check_seo(Document(fetch(target)),locale,page,target)
         return target
-    items=[(locale,page) for locale in LOCALES for page in ['index','support','privacy']]
+    items=[(locale,page) for locale in LOCALES for page in PAGES]
     with ThreadPoolExecutor(max_workers=6) as pool:
         checked=list(pool.map(check,items))
     print(f'Passed live audit: {len(checked)} HTTP 200 pages; canonical, hreflang, robots, SoftwareApplication, FAQPage and sitemap.')

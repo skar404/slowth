@@ -19,6 +19,16 @@ python3 -m http.server 8794 --bind 127.0.0.1
 
 Open http://127.0.0.1:8794/website/. No build step, executable frontend JavaScript, external fonts or analytics are required for the local site. The landing includes descriptive SoftwareApplication and FAQPage JSON-LD. The FAQ schema is generated from its nine visible localized questions and answers, without a separate translation catalog. The redesign was published on 17 November 2026. The production domain uses Cloudflare proxying in front of GitHub Pages, with Full (strict) TLS and Cloudflare HTTP traffic analytics. Cloudflare may inject edge features such as email-address decoding into production responses.
 
+## How-to guides
+
+`block-youtube-shorts.html` and `block-instagram-reels.html` (`/{locale}/…` outside English) are localized page types like Support and Privacy: `PAGES` in `render_slowth.py` lists them, templates live in `localization/templates/guides/`, strings are in `source.json` and every catalog, and each page has a self-canonical URL and an hreflang cluster. App control names in the guides follow the app’s own `Localization/Localizable.xcstrings` labels. The landing footer links to the guide in the same language.
+
+## Landing additions (December 2026)
+
+- Supported-app chips under the hero (brand names, not translated, `translate="no"`).
+- “The quiet math” table: daily minutes → days per year. Pure arithmetic (minutes × 365 ÷ 1,440), no external survey.
+- “Screen Time App Limits vs Slowth” table; on narrow screens rows become cards using `data-label`.
+
 ## Content sources
 
 Copy was checked on 17 November 2026 against the public US App Store listing (`2026.11.1`) and Release paths in Slowth source at `4cbd53e` (build 34). These are separate observations; matching the marketing version does not identify the uploaded binary.
@@ -52,13 +62,13 @@ Historical image URLs remain intact, but the page no longer loads the old iPhone
 - Preview at 375, 768 and 1440 CSS pixels; inspect navigation, screenshots, FAQ disclosures, focus and overflow. Check all policy languages, especially Arabic RTL.
 - Measure cold navigation consistently; a cached Resource Timing entry with zero bytes is not an empty resource. Safari versions without `layout-shift` observation cannot supply CLS.
 
-Run `python3 scripts/test_slowth_seo.py` for SEO regression cases. After deployment, `python3 scripts/check_slowth_live.py` reads all 192 production pages, the sitemap and robots.txt, checking HTTP status, indexing directives, canonical/hreflang and SoftwareApplication. This does not prove Googlebot access or indexing.
+Run `python3 scripts/test_slowth_seo.py` for SEO regression cases. After deployment, `python3 scripts/check_slowth_live.py` reads all 320 production pages, the sitemap and robots.txt, checking HTTP status, indexing directives, canonical/hreflang and SoftwareApplication. This does not prove Googlebot access or indexing.
 
 See `REVIEW.md` for the current review result and remaining browser checks.
 
 ## Localization
 
-The locale registry matches all **64 `appLanguages` entries** in the app’s `Localization/locales.json`, including regional variants. Each has a landing page, Support and Privacy: **192 canonical pages**. The contribution form in `test-cases/` is a separate tool and is unchanged.
+The locale registry matches all **64 `appLanguages` entries** in the app’s `Localization/locales.json`, including regional variants. Each has a landing page, Support, Privacy and two how-to guides: **320 canonical pages**. The contribution form in `test-cases/` is a separate tool and is unchanged.
 
 English retains `/`, `/support.html` and `/privacy.html`. Other landing pages use `/{locale}/`. Existing Arabic, German, Mexican Spanish, French, Hindi and Japanese privacy URLs remain stable; the switcher and hreflang point to those original paths.
 

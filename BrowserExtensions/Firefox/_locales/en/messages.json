@@ -1,0 +1,11 @@
+{
+  "firefoxPermissionsBody": {
+    "message": "Slowth needs access to the sites it filters (YouTube, Instagram, TikTok, Facebook, X, Threads, Reddit, LinkedIn). Nothing is collected or sent anywhere."
+  },
+  "firefoxPermissionsGrant": {
+    "message": "Allow access"
+  },
+  "firefoxPermissionsDone": {
+    "message": "All set. Open Slowth from the toolbar to choose what to hide."
+  }
+}

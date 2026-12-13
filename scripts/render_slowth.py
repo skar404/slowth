@@ -17,6 +17,9 @@ STYLE_REVISIONS = {
  for name in ('studio.css', 'style.css', 'privacy.css')
 }
 POLICY=json.loads((SITE/'privacy-content.json').read_text())
+# How-to guides are localized like the other page types.
+GUIDES=['block-youtube-shorts','block-instagram-reels']
+PAGES=['index','support','privacy']+GUIDES
 
 class FAQParser(HTMLParser):
  """Extract visible question/answer text from the rendered FAQ, in display order."""
@@ -82,7 +85,7 @@ def legacy_messages(locale,messages):
 def render(locale,page,messages):
  current=path(locale,page);prefix='../' if '/' in current else ''
  if page=='privacy':messages=legacy_messages(locale,messages)
- template=(L10N/'templates'/(page+'.html')).read_text()
+ template=(L10N/'templates'/('guides/' if page in GUIDES else '')/(page+'.html')).read_text()
  if page=='index':
   schema=json.loads((L10N/'schema.json').read_text())
   def tr(v):
@@ -104,6 +107,8 @@ def render(locale,page,messages):
   if base in ['index.html','support.html','privacy.html']:
    target={'index.html':'index','support.html':'support','privacy.html':'privacy'}[base]
    value=rel(current,path(locale,target))+(sep+anchor if sep else '')
+  elif base[:-5] in GUIDES and base.endswith('.html'):
+   value=rel(current,path(locale,base[:-5]))+(sep+anchor if sep else '')
   elif base.startswith('privacy-') and base.endswith('.html'):
    value=rel(current,base)+(sep+anchor if sep else '')
   elif base in STYLE_REVISIONS:value=prefix+base+'?v='+STYLE_REVISIONS[base]
@@ -136,12 +141,12 @@ def render(locale,page,messages):
  return result
 
 def main():
- parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--check',action='store_true');parser.add_argument('--page',choices=['index','support','privacy']);parser.add_argument('--locales',nargs='+');args=parser.parse_args()
+ parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--check',action='store_true');parser.add_argument('--page',choices=PAGES);parser.add_argument('--locales',nargs='+');args=parser.parse_args()
  count=0;paths=[]
  for locale in args.locales or LOCALES:
   messages=json.loads((L10N/'messages'/f'{locale}.json').read_text())
   assert messages.keys()==SOURCE.keys(),f'Missing or obsolete translations: {locale}'
-  for page in [args.page] if args.page else ['index','support','privacy']:
+  for page in [args.page] if args.page else PAGES:
    content=render(locale,page,messages);name=path(locale,page);target=SITE/name
    if args.check:assert target.read_text()==content,f'Regenerate {name}'
    else:target.parent.mkdir(parents=True,exist_ok=True);target.write_text(content)
@@ -160,7 +165,7 @@ def main():
   if args.check:assert target.read_text()==content,'Regenerate shortcut translations'
   else:target.write_text(content)
   # hreflang clusters are in HTML; sitemap lists canonical URLs without duplicating clusters.
-  sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('  <url><loc>'+url(l,p)+'</loc></url>\n' for l in LOCALES for p in ['index','support','privacy'])+'</urlset>\n'
+  sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('  <url><loc>'+url(l,p)+'</loc></url>\n' for l in LOCALES for p in PAGES)+'</urlset>\n'
   target=SITE/'sitemap.xml'
   if args.check:assert target.read_text()==sitemap,'Regenerate sitemap'
   else:target.write_text(sitemap)

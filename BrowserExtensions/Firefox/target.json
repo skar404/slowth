@@ -1,0 +1,49 @@
+{
+  "name": "firefox",
+  "version": "2026.12.2",
+  "removePermissions": [
+    "nativeMessaging",
+    "scripting"
+  ],
+  "manifest": {
+    "browser_specific_settings": {
+      "gecko": {
+        "id": "slowth@malina.page",
+        "strict_min_version": "142.0",
+        "data_collection_permissions": {
+          "required": [
+            "none"
+          ]
+        }
+      }
+    }
+  },
+  "files": {
+    "local-backend.js": "Standalone/local-backend.js",
+    "permissions.js": "Firefox/permissions.js",
+    "permissions.html": "Firefox/permissions.html",
+    "permissions-page.js": "Firefox/permissions-page.js"
+  },
+  "locales": {
+    "replace": [
+      {
+        "key": "extensionDescription",
+        "from": "Safari",
+        "to": "Firefox"
+      }
+    ],
+    "messages": "_locales"
+  },
+  "background": {
+    "type": "scripts",
+    "inject": [
+      {
+        "file": "local-backend.js",
+        "after": "config.js"
+      }
+    ],
+    "append": [
+      "permissions.js"
+    ]
+  }
+}

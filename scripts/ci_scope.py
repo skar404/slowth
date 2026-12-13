@@ -8,26 +8,48 @@ WEBSITE_FILES = {
     'scripts/render_slowth.py', 'scripts/check_slowth.py',
     'scripts/check_slowth_live.py', 'scripts/test_slowth_seo.py',
     'scripts/render_privacy.py', '.github/workflows/website.yml',
-    # Routing changes are covered by scope tests and the required website job.
+    # Routing changes are covered by the scope job's own tests and the required website job.
     '.github/workflows/ci.yml', 'scripts/ci_scope.py', 'tests/test_ci_scope.py',
 }
 
 
+BROWSERS = ('chrome', 'firefox')
+# Inputs of the browser builds: they read nothing else (see BrowserExtensions/build.mjs).
+BROWSER_FILES = {'.github/workflows/browser-release.yml'}
+JOBS = ('website', 'apps', *BROWSERS)
+
+
+def jobs_for(path):
+    """Jobs whose result a changed path can affect. Unknown paths reach the apps job."""
+    if path.startswith('website/') or path in WEBSITE_FILES:
+        return {'website'}
+    if path.startswith('WebExt/'):
+        # Shared extension code: bundled into Safari and built into every browser port.
+        return {'apps', *BROWSERS}
+    if path.startswith('BrowserExtensions/'):
+        port = path.split('/')[1].lower()
+        return {port} if port in BROWSERS else set(BROWSERS)
+    if path in BROWSER_FILES:
+        return set(BROWSERS)
+    return {'apps'}
+
+
 def classify(diff, event):
-    """Read git --name-status -z --no-renames; unknown/empty input requires full CI."""
-    result = {'readme_only': False, 'website_only': False}
+    """Read git --name-status -z --no-renames; unknown/empty input requires every source job."""
+    full = {'readme_only': False, 'website': False, 'apps': True,
+            **{browser: True for browser in BROWSERS}}
     if event not in {'pull_request', 'push'} or not diff:
-        return result
+        return full
     fields = diff.split(b'\0')
     if fields[-1] != b'' or (len(fields) - 1) % 2:
-        return result
+        return full
     entries = list(zip(fields[:-1:2], fields[1:-1:2]))
     if any(status not in {b'A', b'M', b'D'} for status, _ in entries):
-        return result
-    if event == 'pull_request' and entries == [(b'M', b'README.md')]:
-        result['readme_only'] = True
+        return full
+    result = {'readme_only': event == 'pull_request' and entries == [(b'M', b'README.md')]}
     paths = [path.decode('utf-8', errors='surrogateescape') for _, path in entries]
-    result['website_only'] = all(path.startswith('website/') or path in WEBSITE_FILES for path in paths)
+    needed = set().union(*(jobs_for(path) for path in paths))
+    result.update({job: job in needed for job in JOBS})
     return result
 
 

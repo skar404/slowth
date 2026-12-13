@@ -4,7 +4,7 @@ from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
 import argparse, collections, html, json, re, sys, xml.etree.ElementTree as ET
-from render_slowth import SITE, LOCALES, HREFLANG_LOCALES, SOURCE, LEGACY, POLICY, POLICY_KEYS, path, url, faq_pairs
+from render_slowth import SITE, LOCALES, HREFLANG_LOCALES, SOURCE, LEGACY, POLICY, POLICY_KEYS, PAGES, path, url, faq_pairs
 
 # ISO 639-1 codes used by this site, independently checked against the locale registry.
 SEARCH_LANGUAGES=set('ar be bn ca cs da de el en es fi fr gu ha he hi hr hu hy id it ja ka kk kn ko ky lt ml mr ms nb ne nl or pa pl pt ro ru sk sl sv sw ta te th tr uk ur vi zh'.split())
@@ -94,7 +94,7 @@ def run():
             # Attributes may only come from trusted source markup.
             assert sorted(re.findall(r'<[^/!][^>]*>',value))==sorted(re.findall(r'<[^/!][^>]*>',row['source'])) or not re.search(r'<(?!/?a\b)[^>]+>',value),(locale,key,'changed markup')
             if not locale.startswith('en') and len(plain(row['source']))>80 and plain(value)==plain(row['source']):warnings.append((locale,key,'untranslated paragraph'))
-        for page in ['index','support','privacy']:
+        for page in PAGES:
             p=SITE/path(locale,page);value=p.read_text();d=Document(value);docs[p.resolve()]=d
             assert len(d.select('h1'))==1,(p,'H1 count')
             assert d.select('html')[0]=={'lang':locale,'dir':LOCALES[locale]['direction']},(p,'lang/dir')
@@ -126,8 +126,9 @@ def run():
                     other=docs.get(dest) or Document(dest.read_text())
                     assert unquote(u.fragment) in other.ids,(p,target,'missing anchor')
     locations=[n.text for n in ET.parse(SITE/'sitemap.xml').iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
-    assert len(locations)==192 and len(set(locations))==192,'Sitemap duplicates/missing pages'
-    assert set(locations)=={url(l,p) for l in LOCALES for p in ['index','support','privacy']},'Sitemap mismatch'
+    expected={url(l,p) for l in LOCALES for p in PAGES}
+    assert len(locations)==len(expected)==len(LOCALES)*len(PAGES) and len(set(locations))==len(locations),'Sitemap duplicates/missing pages'
+    assert set(locations)==expected,'Sitemap mismatch'
     assert not warnings,warnings
     print(f'Passed: {len(LOCALES)} locales, {len(docs)} pages, {len(SOURCE)} messages per locale; links, assets, schema, hreflang, original policies and sitemap.')
 if __name__=='__main__':run()
