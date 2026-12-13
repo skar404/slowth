@@ -81,6 +81,10 @@ jobs:
         run: python3 -m unittest discover -s tests -p 'test_*.py' -v
       - name: Check public source, versions and WebExtension
         run: python3 scripts/release.py check
+      - name: Test and build browser extensions
+        run: |
+          node --test BrowserExtensions/tests/
+          node BrowserExtensions/build.mjs chrome --no-zip
 
   # Preserve required "check": website-only changes need the website job;
   # all other changes need the source job. The hosted WebKit simulator suite

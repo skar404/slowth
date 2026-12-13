@@ -1,0 +1,92 @@
+{
+  "name": "chrome",
+  "removePermissions": [
+    "nativeMessaging",
+    "scripting"
+  ],
+  "manifest": {
+    "minimum_chrome_version": "111"
+  },
+  "files": {
+    "local-backend.js": "Standalone/local-backend.js"
+  },
+  "locales": {
+    "supported": [
+      "ar",
+      "am",
+      "bg",
+      "bn",
+      "ca",
+      "cs",
+      "da",
+      "de",
+      "el",
+      "en",
+      "en_AU",
+      "en_GB",
+      "en_US",
+      "es",
+      "es_419",
+      "et",
+      "fa",
+      "fi",
+      "fil",
+      "fr",
+      "gu",
+      "he",
+      "hi",
+      "hr",
+      "hu",
+      "id",
+      "it",
+      "ja",
+      "kn",
+      "ko",
+      "lt",
+      "lv",
+      "ml",
+      "mr",
+      "ms",
+      "nl",
+      "no",
+      "pl",
+      "pt_BR",
+      "pt_PT",
+      "ro",
+      "ru",
+      "sk",
+      "sl",
+      "sr",
+      "sv",
+      "sw",
+      "ta",
+      "te",
+      "th",
+      "tr",
+      "uk",
+      "vi",
+      "zh_CN",
+      "zh_TW"
+    ],
+    "aliases": {
+      "es_MX": "es_419",
+      "nb": "no"
+    },
+    "replace": [
+      {
+        "key": "extensionDescription",
+        "from": "Safari",
+        "to": "Chrome"
+      }
+    ]
+  },
+  "background": {
+    "type": "service_worker",
+    "inject": [
+      {
+        "file": "local-backend.js",
+        "after": "config.js"
+      }
+    ]
+  }
+}

@@ -16,7 +16,7 @@ import tarfile
 ROOT = Path(__file__).resolve().parents[2]
 PUBLIC_DIRS = {
     'Debug', 'App', 'Extension', 'ExtensionIOS', 'DeviceActivityIOS', 'iOS', 'Localization',
-    'PauseActivityIOS', 'RealtimeShield', 'Shared', 'ShieldActionIOS', 'ShieldConfigIOS', 'WebExt',
+    'PauseActivityIOS', 'RealtimeShield', 'Shared', 'ShieldActionIOS', 'ShieldConfigIOS', 'WebExt', 'BrowserExtensions',
     'scripts', 'tests', 'website',
 }
 PUBLIC_FILES = {

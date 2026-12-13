@@ -1,0 +1,10 @@
+{
+  "name": "slowth-browser-extensions",
+  "private": true,
+  "description": "Slowth browser ports (Chrome, …) built from the shared WebExt sources",
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "build:chrome": "node build.mjs chrome",
+    "test": "node --test tests/"
+  }
+}
