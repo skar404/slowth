@@ -11,6 +11,8 @@ struct WebAppsLauncher: View {
     let showHelp: (WebAppsHelpTopic) -> Void
     let showSettings: (WebAppService) -> Void
     @AppStorage("webapps.hidden-services") private var hiddenServices = ""
+    @AppStorage("webapps.levels-seen") private var levelsSeen = false
+    @State private var toggles = SharedStore.snapshot().toggles
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.openURL) private var openURL
@@ -23,14 +25,10 @@ struct WebAppsLauncher: View {
     var body: some View {
         GeometryReader { geometry in
             VStack(spacing: 0) {
-                if showsHelpCards {
-                    helpCards
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 8)
-                }
-
                 ScrollView {
+                    if showsHelpCards {
+                        intro
+                    }
                     if #available(iOS 18.4, *) {
                         let services = WebAppService.allCases.filter { editMode.isEditing || !hidden.contains($0.id) }
                         if services.isEmpty {
@@ -49,6 +47,14 @@ struct WebAppsLauncher: View {
                             }
                             .padding(.horizontal, 16)
                             .padding(.vertical, 24)
+                            if !levelsSeen && !editMode.isEditing {
+                                Text(String(localized: "Touch and hold a site to change what's blocked.", table: "WebApps"))
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
+                                    .multilineTextAlignment(.center)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.horizontal, 28)
+                            }
                         }
                     } else {
                         Text(String(localized: "Web apps require iOS 18.4 or later. You can still use the Slowth extension in Safari.", table: "WebApps"))
@@ -59,16 +65,55 @@ struct WebAppsLauncher: View {
                 .accessibilityIdentifier("webapps.launcher")
             }
         }
+        .onReceive(NotificationCenter.default.publisher(for: .slowthWebSettingsChanged)) { _ in
+            toggles = SharedStore.snapshot().toggles
+        }
+        .onAppear { toggles = SharedStore.snapshot().toggles }
     }
 
-    private var helpCards: some View {
-        let compact = verticalSizeClass == .compact
-        let layout = dynamicTypeSize.isAccessibilitySize && !compact
-            ? AnyLayout(VStackLayout(spacing: 10))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
-        return layout {
-            WebAppsHelpCards(compact: compact, showHelp: showHelp)
+    /// What this tab does, and Safari as one compact row instead of two cards.
+    private var intro: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(String(localized: "Open a site here, and Slowth hides the endless parts.", table: "WebApps"))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 4)
+            Button { showHelp(.safariExtension) } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "safari")
+                        .font(.title2)
+                        .foregroundStyle(SlowthAppearance.sage)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(String(localized: "Use Slowth in Safari too", table: "WebApps"))
+                            .foregroundStyle(.primary)
+                        Text(String(localized: "Same blocking levels", table: "WebApps"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 8)
+                    HStack(spacing: 3) {
+                        Text(String(localized: "Set up", table: "WebApps"))
+                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+                    }
+                    .fontWeight(.semibold)
+                    .foregroundStyle(SlowthAppearance.sage)
+                }
+                .padding(.horizontal, 16)
+                .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+                .background(SlowthAppearance.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("webapps.help.safari")
         }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+    }
+
+    private func level(_ service: WebAppService) -> WebBlockingLevel.Match {
+        WebBlockingLevel.match(enabled: WebBlockingLevel.enabledFlags(toggles[service.id], site: service.id), site: service.id)
     }
 
     @ViewBuilder
@@ -76,7 +121,7 @@ struct WebAppsLauncher: View {
     private func tile(_ service: WebAppService) -> some View {
         let isHidden = hidden.contains(service.id)
         let label = WebAppIconLabel(service: service, editing: editMode.isEditing, hidden: isHidden,
-                                    running: router.backgroundServices.contains(service))
+                                    running: router.backgroundServices.contains(service), level: level(service))
         if editMode.isEditing {
             Button { showSettings(service) } label: { label }
             .buttonStyle(.plain)
@@ -99,7 +144,7 @@ struct WebAppsLauncher: View {
                 .offset(x: -27, y: -17)
             }
         } else {
-            Button { WebAppsRouter.shared.open(service) } label: { label }
+            Button { WebAppOpenGate.shared.open(service) } label: { label }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("webapps.open." + service.id)
                 .contextMenu { actions(for: service) }
@@ -163,6 +208,7 @@ private struct WebAppIconLabel: View {
     let editing: Bool
     let hidden: Bool
     var running = false
+    var level: WebBlockingLevel.Match?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -195,12 +241,23 @@ private struct WebAppIconLabel: View {
             Text(verbatim: service.title)
                 .font(.footnote)
                 .multilineTextAlignment(.center)
+            if let level {
+                // What's blocked here; also a hint that it can be changed.
+                Text(level.chipTitle)
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(level.chipColor)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 1)
+                    .background(level.chipColor.opacity(0.14), in: Capsule())
+                    .padding(.top, -3)
+            }
         }
         .foregroundStyle(.primary)
         .opacity(hidden ? 0.5 : 1)
         .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
-        .accessibilityValue(running ? String(localized: "Active in background", table: "WebApps") : "")
+        .accessibilityValue([level?.chipTitle, running ? String(localized: "Active in background", table: "WebApps") : nil]
+            .compactMap { $0 }.joined(separator: ", "))
     }
 }
 
@@ -209,6 +266,7 @@ struct WebAppsPresentation: ViewModifier {
     @ObservedObject private var router = WebAppsRouter.shared
     @State private var presentedService: WebAppService?
     @State private var unsupportedWebsite = false
+    @ObservedObject private var gate = WebAppOpenGate.shared
     func body(content: Content) -> some View {
         content
             .onOpenURL { url in
@@ -219,11 +277,25 @@ struct WebAppsPresentation: ViewModifier {
                     return
                 }
                 if ["https", "http"].contains(url.scheme ?? "") {
-                    unsupportedWebsite = !router.openWebsite(url)
+                    if let service = WebAppService.containing(url) {
+                        unsupportedWebsite = !gate.open(service, url: url)
+                    } else {
+                        unsupportedWebsite = !router.openWebsite(url)
+                    }
                     return
                 }
                 guard let service = WebAppService(shortcut: url) else { return }
-                router.open(service)
+                gate.open(service)
+            }
+            // The site opens from onDismiss: a cover can't present while this sheet is still leaving.
+            .sheet(item: $gate.request, onDismiss: { gate.finish() }) { request in
+                WebAppUnblockedPrompt(request: request, onTurnOn: {
+                    gate.turnOnBlocking(request.service)
+                    gate.decide(request)
+                }, onContinue: {
+                    gate.decide(request)
+                })
+                .tint(SlowthAppearance.sage)
             }
             .alert(String(localized: "Website not in the catalog", table: "WebApps"), isPresented: $unsupportedWebsite) {
                 Button(String(localized: "OK"), role: .cancel) {}

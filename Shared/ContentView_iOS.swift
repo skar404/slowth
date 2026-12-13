@@ -1147,10 +1147,12 @@ struct ContentView: View {
                                 .accessibilityHidden(true)
                             AppBlockingSummaryRow(title: Text(app.token), rules: rules)
                         }
+                        .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
                     }
                     .id(app.token)
                 }
                 Text(String(localized: "Edit apps", table: "Interface"))
+                    .foregroundStyle(SlowthAppearance.sage)
             } header: { Text(String(localized: "Selected apps", table: "Interface")) }
         }
     }
@@ -1867,8 +1869,11 @@ private struct AppBlockingDisclosure<Token: Hashable & Codable, RowLabel: View>:
             .accessibilityIdentifier("apps.rule.soft")
             if let onRemove {
                 VStack(alignment: .leading, spacing: 4) {
+                    // Deliberately quiet: small grey text, and only the text itself is tappable, not the row.
                     Button(String(localized: "Remove…", table: "Interface"), action: onRemove)
-                        .foregroundStyle(strict ? Color.secondary : Color.primary)
+                        .font(.footnote)
+                        .foregroundStyle(.tertiary)
+                        .buttonStyle(.borderless)
                         .disabled(strict)
                         .accessibilityIdentifier("apps.rule.remove")
                     if strict {
@@ -1885,13 +1890,21 @@ private struct AppBlockingDisclosure<Token: Hashable & Codable, RowLabel: View>:
     }
 }
 
+/// App name with its blocked content as tags; tags move under the name when they don't fit.
 private struct AppBlockingSummaryRow<Title: View>: View {
     let title: Title
     let rules: AppBlockingRuleSummary
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            title
-            rules
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                title.lineLimit(1)
+                Spacer(minLength: 8)
+                rules
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                title
+                rules
+            }
         }
         .padding(.vertical, 4)
     }
@@ -1905,14 +1918,30 @@ private struct AppBlockingRuleSummary: View {
         shortVideos = settings.shortVideos; stories = settings.stories; soft = settings.soft
     }
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            if shortVideos { Text(String(localized: "Short videos (Shorts / Reels)", table: "Interface")) }
-            if stories { Text(String(localized: "Stories", table: "Interface")) }
-            if !shortVideos && !stories { Text(String(localized: "Content blocking off", table: "Interface")) }
-            if soft { Text(String(localized: "Soft blocking", table: "Interface")) }
+        HStack(spacing: 6) {
+            // A brand-like word everyone recognises; deliberately not translated.
+            if shortVideos { RuleTag("Reels", color: SlowthAppearance.sage) }
+            if stories { RuleTag(String(localized: "Stories", table: "Interface"), color: SlowthAppearance.sage) }
+            if !shortVideos && !stories { RuleTag(String(localized: "Off"), color: .secondary) }
+            // Soft lets the app open briefly, so it reads as a mode, not as something blocked.
+            if soft { RuleTag(String(localized: "Soft", table: "Interface"), color: SlowthAppearance.pause) }
         }
-        .font(.caption)
-        .foregroundStyle(.secondary)
+        .fixedSize()
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct RuleTag: View {
+    let text: String
+    let color: Color
+    init(_ text: String, color: Color) { self.text = text; self.color = color }
+    var body: some View {
+        Text(text)
+            .font(.caption.weight(.medium))
+            .foregroundStyle(color)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 3)
+            .background(color.opacity(0.14), in: Capsule())
     }
 }
 
@@ -1947,15 +1976,12 @@ struct GroupedAppSelectionSection: View {
         Button(action: onChoose) {
             HStack {
                 Text(String(localized: "Edit apps", table: "Interface"))
+                    .foregroundStyle(addDisabled ? Color.secondary : SlowthAppearance.sage)
                 Spacer()
                 if addDisabled {
                     Text(String(localized: "Pause", table: "Interface"))
                     Text(Duration.seconds(state.groupSelectionRestSeconds).formatted(.time(pattern: .minuteSecond)))
                         .monospacedDigit()
-                } else {
-                    Image(systemName: "chevron.right")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.tertiary)
                 }
             }
         }
@@ -2006,7 +2032,12 @@ struct GroupedAppSelectionSection: View {
                     ), expandedToken: $expandedToken, strict: state.snapshot.isStrictModeActive,
                        restSeconds: state.groupSelectionRestSeconds,
                        onRemove: { requestRemoval(token) }) { rules in
-                        AppBlockingSummaryRow(title: Label(token).labelStyle(.titleAndIcon), rules: rules)
+                        HStack(spacing: 12) {
+                            Label(token).labelStyle(.iconOnly)
+                            AppBlockingSummaryRow(title: Label(token).labelStyle(.titleOnly), rules: rules)
+                        }
+                        // Full-width separator, under the icon too (iOS would start it at the first text: a tag).
+                        .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
                     }
                     // Grey, not destructive red: removal is a considered step, not a gesture.
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
