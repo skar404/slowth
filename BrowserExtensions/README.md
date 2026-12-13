@@ -15,6 +15,7 @@ BrowserExtensions/
 ├── Standalone/
 │   └── local-backend.js      native app stand-in for browsers without one
 ├── Chrome/target.json        how the Chrome package differs from WebExt
+├── Firefox/                  target.json, host-access page, extra strings, AMO.md
 └── tests/                    node --test tests/
 ```
 
@@ -70,3 +71,36 @@ Differences from Safari: settings live only in that Chrome profile (no sync
 with the apps); Strict mode locks the popup, but the extension can still be
 turned off in `chrome://extensions`; no Insights; locales Chrome does not
 accept are dropped.
+
+## Firefox
+
+```sh
+cd BrowserExtensions
+npm test
+npm run build:firefox       # dist/firefox/ and dist/slowth-firefox-<version>.zip
+npx web-ext lint -s dist/firefox
+```
+
+Try it: `about:debugging` → This Firefox → **Load Temporary Add-on…** →
+`BrowserExtensions/dist/firefox/manifest.json` (or `npx web-ext run -s dist/firefox`).
+Publish: see [`Firefox/AMO.md`](Firefox/AMO.md).
+
+What the Firefox target adds:
+
+- an MV3 event page (`background.scripts`) with the shared scripts in WebExt's
+  order, `local-backend.js` right after `config.js`;
+- `browser_specific_settings.gecko`: add-on ID `slowth@malina.page` (permanent
+  once published on AMO), Firefox 142+ (the first version, desktop and
+  Android, that knows `data_collection_permissions`), and `none` declared as
+  collected data;
+- `permissions.js` + `permissions.html`: Firefox lets people withhold or revoke
+  site access for MV3 add-ons, which silently disables every filter. The page
+  opens after install or on startup while access is missing and asks for it
+  with one button. Strings live in `Firefox/_locales` (en, ru; others fall back
+  to en);
+- all WebExt locales, with "Safari" → "Firefox" in the store description.
+
+Firefox's `browser` namespace accepts the callbacks the shared code passes, so
+`WebExt` needs no changes. Differences from Safari are the same as for Chrome:
+settings stay in that Firefox profile, the add-on can be removed or disabled
+while Strict mode is on, and there are no Insights.

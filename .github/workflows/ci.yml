@@ -85,6 +85,7 @@ jobs:
         run: |
           node --test BrowserExtensions/tests/
           node BrowserExtensions/build.mjs chrome --no-zip
+          node BrowserExtensions/build.mjs firefox --no-zip
 
   # Preserve required "check": website-only changes need the website job;
   # all other changes need the source job. The hosted WebKit simulator suite
