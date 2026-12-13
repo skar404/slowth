@@ -1,7 +1,7 @@
 """Regression cases that the old metadata checks silently accepted."""
 import unittest
 import json
-from check_slowth import Document, check_seo, check_guide
+from check_slowth import Document, check_seo
 from render_slowth import SITE, faq_pairs
 
 
@@ -29,11 +29,14 @@ class SEOTests(unittest.TestCase):
     def test_edge_script_does_not_hide_or_duplicate_schema(self):
         self.check(self.html.replace('</body>', '<script src="/cdn-cgi/email.js"></script></body>'))
 
-    def test_guide_allows_edge_script_but_not_page_script(self):
-        html=(SITE/'block-youtube-shorts.html').read_text()
-        check_guide(Document(html.replace('</body>','<script src="/cdn-cgi/email.js"></script></body>')),'block-youtube-shorts','test')
-        with self.assertRaisesRegex(AssertionError,'unexpected script'):
-            check_guide(Document(html.replace('</body>','<script>alert(1)</script></body>')),'block-youtube-shorts','test')
+    def test_localized_guide_has_hreflang_cluster_and_tolerates_edge_script(self):
+        for locale,name in [('en','block-youtube-shorts.html'),('ru','ru/block-instagram-reels.html')]:
+            page=name.split('/')[-1][:-5]
+            html=(SITE/name).read_text().replace('</body>','<script src="/cdn-cgi/email.js"></script></body>')
+            check_seo(Document(html),locale,page,name)
+        with self.assertRaisesRegex(AssertionError,'hreflang cluster'):
+            html=(SITE/'block-youtube-shorts.html').read_text()
+            check_seo(Document(html.replace('hreflang="ru"','hreflang="ru-RU"')),'en','block-youtube-shorts','test')
 
     def test_faq_must_match_visible_answer(self):
         body=Document(self.html).scripts[1][1]
