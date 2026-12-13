@@ -21,9 +21,21 @@ version there and a `firefox-<version>` tag (see `../README.md`, Releases).
 1. Sign in at https://addons.mozilla.org/developers/ with a Mozilla account
    that has two-step authentication on, and accept the distribution agreement.
 2. **Submit a New Add-on** → **On this site** → upload the zip.
-3. Source code upload: **No**. Nothing is minified, bundled or transpiled; the
-   package is plain copies of `WebExt` plus the files in this folder.
-4. Fill in the listing below and submit.
+3. Choose **On this site** (listed). An unlisted ("On your own") version gets
+   no public page, icon or screenshots on AMO.
+4. Build tools question: **Yes** (the package is assembled by `build.mjs`), so
+   AMO asks for source code. Upload the archive made from the release tag:
+
+   ```sh
+   git archive --format=zip --prefix=slowth-firefox-<version>-source/ \
+     -o slowth-firefox-<version>-source.zip firefox-<version> \
+     WebExt BrowserExtensions LICENSE
+   ```
+
+   Build instructions for the reviewer are in `BrowserExtensions/README.md`
+   (`node BrowserExtensions/build.mjs firefox`, Node.js 22, no npm packages).
+   Nothing is minified, bundled or transpiled.
+5. Fill in the listing below and submit.
 
 Later versions can be submitted from the command line with API credentials
 from https://addons.mozilla.org/developers/addon/api/key/:
