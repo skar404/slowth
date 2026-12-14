@@ -82,6 +82,8 @@ def legacy_messages(locale,messages):
  out['s6d142708016c']=SOURCE['s6d142708016c']['source'].replace('Email:',html.escape(target['emailLabel'],quote=False)+':')
  return out
 
+LAUNCHNEST_BADGE='<p class="footer-badge" style="flex-basis:100%;margin:0;line-height:0"><a href="https://launchnest.io/p/slowth"><img src="https://launchnest.io/api/badge/dr?domain=slowth.app&amp;style=small&amp;shape=rect&amp;color=dark" alt="slowth.app on LaunchNest" width="205" height="36"></a></p>'
+
 def render(locale,page,messages):
  current=path(locale,page);prefix='../' if '/' in current else ''
  if page=='privacy':messages=legacy_messages(locale,messages)
@@ -95,6 +97,8 @@ def render(locale,page,messages):
    return v
   schema=tr(schema);schema['url']=url(locale,page);schema['inLanguage']=locale
   template=template.replace('{{SCHEMA}}','<script type="application/ld+json">\n'+json.dumps(schema,ensure_ascii=False,indent=2).replace('</','<\\/')+'\n</script>')
+ # LaunchNest verifies its badge on the listed URL only (https://slowth.app/), so only the English home carries it.
+ template=template.replace('{{FOOTER_BADGE}}',LAUNCHNEST_BADGE if (locale,page)==('en','index') else '')
  def substitute(m):
   k=m[1];v=messages[k];return html.escape(v,quote=True) if SOURCE[k]['format']=='text' else v
  result=re.sub(r'\{\{(s[a-f0-9]+)\}\}',substitute,template)

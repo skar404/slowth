@@ -46,9 +46,12 @@ def classify(diff, event):
     entries = list(zip(fields[:-1:2], fields[1:-1:2]))
     if any(status not in {b'A', b'M', b'D'} for status, _ in entries):
         return full
-    result = {'readme_only': event == 'pull_request' and entries == [(b'M', b'README.md')]}
+    # Editing README.md alone needs no job: no build or test reads its text. Adding or
+    # deleting it, or any other path alongside it, still selects jobs as usual.
+    readme_only = entries == [(b'M', b'README.md')]
+    result = {'readme_only': readme_only}
     paths = [path.decode('utf-8', errors='surrogateescape') for _, path in entries]
-    needed = set().union(*(jobs_for(path) for path in paths))
+    needed = set() if readme_only else set().union(*(jobs_for(path) for path in paths))
     result.update({job: job in needed for job in JOBS})
     return result
 

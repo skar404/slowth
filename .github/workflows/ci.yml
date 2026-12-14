@@ -157,6 +157,7 @@ jobs:
       - name: Require all applicable checks
         env:
           SCOPE: ${{ needs.scope.result }}
+          README_ONLY: ${{ needs.scope.outputs.readme_only }}
           WEBSITE_NEEDED: ${{ needs.scope.outputs.website }}
           WEBSITE: ${{ needs.website.result }}
           APPS_NEEDED: ${{ needs.scope.outputs.apps }}
@@ -166,7 +167,7 @@ jobs:
           FIREFOX_NEEDED: ${{ needs.scope.outputs.firefox }}
           FIREFOX: ${{ needs.firefox.result }}
         run: |
-          echo "scope=$SCOPE website=$WEBSITE_NEEDED/$WEBSITE apps=$APPS_NEEDED/$SOURCE chrome=$CHROME_NEEDED/$CHROME firefox=$FIREFOX_NEEDED/$FIREFOX"
+          echo "scope=$SCOPE readme_only=$README_ONLY website=$WEBSITE_NEEDED/$WEBSITE apps=$APPS_NEEDED/$SOURCE chrome=$CHROME_NEEDED/$CHROME firefox=$FIREFOX_NEEDED/$FIREFOX"
           [[ "$SCOPE" == success ]] || exit 1
           required() {
             if [[ "$1" == true ]]; then [[ "$2" == success ]]
@@ -178,4 +179,5 @@ jobs:
           required "$APPS_NEEDED" "$SOURCE" || exit 1
           required "$CHROME_NEEDED" "$CHROME" || exit 1
           required "$FIREFOX_NEEDED" "$FIREFOX" || exit 1
-          [[ "$WEBSITE_NEEDED$APPS_NEEDED$CHROME_NEEDED$FIREFOX_NEEDED" == *true* ]] || exit 1
+          # Only a README-only change may select no job at all.
+          [[ "$README_ONLY" == true || "$WEBSITE_NEEDED$APPS_NEEDED$CHROME_NEEDED$FIREFOX_NEEDED" == *true* ]] || exit 1
