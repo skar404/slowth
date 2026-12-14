@@ -49,15 +49,20 @@ final class SlowthPerformanceUITests: XCTestCase {
         }
     }
 
+    /// Insights sits at the top of Settings, off by default; the chart opens it.
+    private func insightsChart() -> XCUIElement {
+        let row = app.buttons["settings.insights"]
+        if !row.waitForExistence(timeout: 2) {
+            let toggle = app.switches["settings.insights.toggle"]
+            if toggle.waitForExistence(timeout: 3) { toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap() }
+        }
+        return row
+    }
+
     func testInsightsOpensAndShowsContent() {
         tab(2).tap()
-        let row = app.buttons["settings.insights"]
-        var attempts = 0
-        while !row.isHittable && attempts < 8 {
-            app.swipeUp()
-            attempts += 1
-        }
-        XCTAssertTrue(row.waitForExistence(timeout: 3), "Insights row missing in Settings")
+        let row = insightsChart()
+        XCTAssertTrue(row.waitForExistence(timeout: 3), "Insights chart missing in Settings")
         let start = Date()
         row.tap()
         let view = app.otherElements["insights.view"]
@@ -86,22 +91,20 @@ final class SlowthPerformanceUITests: XCTestCase {
     /// no Screen Time from before the reset.
     func testDeleteInsightsDataResetsScreen() {
         tab(2).tap()
-        let row = app.buttons["settings.insights"]
-        var attempts = 0
-        while !row.isHittable && attempts < 8 { app.swipeUp(); attempts += 1 }
+        let row = insightsChart()
         row.tap()
         XCTAssertTrue(app.otherElements["insights.view"].waitForExistence(timeout: 5))
         sleep(3)
         attach("Before reset")
-        app.buttons["insights.manage"].tap()
-        let delete = app.buttons["insights.delete"]
-        attempts = 0
-        while !delete.isHittable && attempts < 5 { app.swipeUp(); attempts += 1 }
+        // Delete is the last row: the app's own list, or a link at the end of the Screen Time report.
+        let own = app.buttons["insights.delete"]
+        let delete = own.exists ? own : app.descendants(matching: .any)["Delete insights data"].firstMatch
+        var attempts = 0
+        while !delete.isHittable && attempts < 8 { app.swipeUp(); attempts += 1 }
         delete.tap()
-        let confirm = app.alerts.buttons["insights.delete.confirm"].firstMatch
+        let confirm = app.buttons["insights.delete.confirm"].firstMatch
         XCTAssertTrue(confirm.waitForExistence(timeout: 3))
         confirm.tap()
-        app.navigationBars.buttons.element(boundBy: 0).tap()
         sleep(4)
         attach("After reset")
     }

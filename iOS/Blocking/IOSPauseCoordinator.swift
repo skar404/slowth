@@ -508,8 +508,10 @@ enum IOSPauseCoordinator {
     private static func decoded(_ data: Data?) -> FamilyActivitySelection? {
         guard let data, let s = try? JSONDecoder().decode(FamilyActivitySelection.self, from: data),
               BlockingRules.supportsApplicationCount(s.applicationTokens.count),
-              (GroupedApps.isEnabled ? !s.applicationTokens.isEmpty : s.applicationTokens.count == 1), s.categoryTokens.isEmpty, s.webDomainTokens.isEmpty else { return nil }
-        return s
+              BlockingRules.supportsCategoryCount(s.categoryTokens.count), s.webDomainTokens.isEmpty else { return nil }
+        // Grouped apps may hold whole categories; the older per-service slots hold one app.
+        if GroupedApps.isEnabled { return s.applicationTokens.isEmpty && s.categoryTokens.isEmpty ? nil : s }
+        return s.applicationTokens.count == 1 && s.categoryTokens.isEmpty ? s : nil
     }
     static func enabled(_ target: String, state: SharedState) -> Bool {
         if GroupedApps.isEnabled { return target == "apps" && state.realtimeShieldEnabled && GroupedApps.selection != nil }

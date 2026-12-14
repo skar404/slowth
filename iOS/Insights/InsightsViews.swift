@@ -1,5 +1,6 @@
 #if os(iOS)
 import SwiftUI
+import Charts
 #if canImport(FamilyControls)
 import FamilyControls
 import DeviceActivity
@@ -15,15 +16,18 @@ private func insightsText(_ key: String.LocalizationValue) -> String {
 final class InsightsModel: ObservableObject {
     @Published private(set) var enabled = Insights.isEnabled
     @Published private(set) var startedAt = Insights.startedAt
-    @Published private(set) var showOnApps = Insights.showOnApps
     @Published private(set) var offerHandled = Insights.offerHandled
     @Published private(set) var summary = InsightsSummary()
-    @Published private(set) var weekSummary = InsightsSummary()
+    /// Shorts & Reels stopped per day over the last week, for the Settings chart.
+    @Published private(set) var weekDays: [InsightsSummary.Day] = []
     /// The report extension reads the snapshot when it renders; show it only after it's written.
     @Published private(set) var snapshotReady = false
-    /// Bumped when the counters change: the report is a remote view that only
-    /// re-renders for a new identity or filter, not when the App Group snapshot changes.
+    /// Bumped only when the snapshot the report reads actually changes: the report is a
+    /// remote view that only re-renders for a new identity or filter, and every new
+    /// identity makes Screen Time load the data again.
     @Published private(set) var reportGeneration = 0
+    /// Set by the delete row at the bottom of the Insights screen; it asks first.
+    @Published var deleteRequested = false
     /// Week only for now; Day / Month / 60 days stay in the code for later.
     let period: InsightsPeriod = .week
 
@@ -46,15 +50,6 @@ final class InsightsModel: ObservableObject {
 
     deinit { observer.map(NotificationCenter.default.removeObserver) }
 
-    /// Offer Insights after three days of use, and only once. Never offered
-    /// before Screen Time access exists: turning it on must not lead to a
-    /// system permission prompt (App Review 5.1.1(iv)).
-    func shouldOffer(screenTimeAuthorized: Bool, now: Date = Date()) -> Bool {
-        guard !enabled, !offerHandled, screenTimeAuthorized,
-              let first = Insights.firstLaunchAt else { return false }
-        return now.timeIntervalSince(first) >= 3 * 86_400
-    }
-
     private func update<T: Equatable>(_ path: ReferenceWritableKeyPath<InsightsModel, T>, _ value: T) {
         if self[keyPath: path] != value { self[keyPath: path] = value }
     }
@@ -62,10 +57,9 @@ final class InsightsModel: ObservableObject {
     func reload() {
         update(\.enabled, Insights.isEnabled)
         update(\.startedAt, Insights.startedAt)
-        update(\.showOnApps, Insights.showOnApps)
         update(\.offerHandled, Insights.offerHandled)
         guard enabled, let startedAt else {
-            update(\.summary, InsightsSummary()); update(\.weekSummary, InsightsSummary()); return
+            update(\.summary, InsightsSummary()); update(\.weekDays, []); return
         }
         let period = self.period
         let appTokens = Self.selectedAppTokens()
@@ -73,13 +67,14 @@ final class InsightsModel: ObservableObject {
             let ledger = Insights.ledger()
             let now = Date()
             let summary = InsightsSummary(ledger: ledger, startedAt: startedAt, now: now, period: period)
-            let week = period == .week ? summary : InsightsSummary(ledger: ledger, startedAt: startedAt, now: now, period: .week)
-            InsightsModel.writeSnapshot(summary, period: period, appTokens: appTokens)
+            let week = InsightsSummary.dailyStops(ledger: ledger, now: now)
+            let webApps = InsightsSummary.dailyWebAppSeconds(ledger: ledger, now: now)
+            let changed = InsightsModel.writeSnapshot(summary, period: period, appTokens: appTokens, webAppSecondsByDay: webApps)
             await MainActor.run {
                 guard self.period == period else { return }
-                if self.summary != summary { self.reportGeneration += 1 }
+                if changed && self.snapshotReady { self.reportGeneration += 1 }
                 self.update(\.summary, summary)
-                self.update(\.weekSummary, week)
+                self.update(\.weekDays, week)
                 self.update(\.snapshotReady, true)
             }
         }
@@ -95,7 +90,10 @@ final class InsightsModel: ObservableObject {
         #endif
     }
 
-    nonisolated static func writeSnapshot(_ summary: InsightsSummary, period: InsightsPeriod, appTokens: Data?) {
+    /// Returns whether the snapshot differs from the one already stored.
+    @discardableResult
+    nonisolated static func writeSnapshot(_ summary: InsightsSummary, period: InsightsPeriod, appTokens: Data?,
+                                          webAppSecondsByDay: [String: Int]) -> Bool {
         var snapshot = InsightsSiteSnapshot(period: period.rawValue, sites: summary.sites.mapValues {
             .init(shortsHidden: $0.shortsHidden, feedHidden: $0.feedHidden, redirects: $0.redirects,
                   blockedAttempts: $0.blockedAttempts, webAppSeconds: $0.webAppSeconds)
@@ -107,9 +105,15 @@ final class InsightsModel: ObservableObject {
         snapshot.pausesUsed = summary.pausesUsed
         snapshot.pausesOffered = summary.pausesOffered
         snapshot.appTokens = appTokens
-        if let data = try? JSONEncoder().encode(snapshot) {
-            AppGroup.defaults.set(data, forKey: InsightsKey.siteSnapshot)
-        }
+        // Whole minutes are enough for the chart, and a web app open for a few seconds
+        // shouldn't make the report load again.
+        snapshot.webAppSecondsByDay = webAppSecondsByDay.mapValues { $0 / 60 * 60 }.filter { $0.value > 0 }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        guard let data = try? encoder.encode(snapshot) else { return false }
+        if AppGroup.defaults.data(forKey: InsightsKey.siteSnapshot) == data { return false }
+        AppGroup.defaults.set(data, forKey: InsightsKey.siteSnapshot)
+        return true
     }
 
     func enable() { Insights.enable(); reload() }
@@ -125,24 +129,129 @@ final class InsightsModel: ObservableObject {
             await MainActor.run { self.reload() }
         }
     }
-    func setShowOnApps(_ value: Bool) { Insights.setShowOnApps(value); reload() }
 }
 
 // MARK: - Entry points
 
-/// Settings row: the opt-in screen while Insights is off, else Insights.
-struct InsightsSettingsRow: View {
+/// Top of Settings: off by default. On, it shows this week's chart, which
+/// opens the full Insights screen. Turning it on never asks for a system
+/// permission (App Review 5.1.1(iv)): without Screen Time access Insights
+/// shows Slowth's own counts.
+struct InsightsSettingsCard: View {
     @ObservedObject var model: InsightsModel
+    @State private var confirmDisable = false
+    #if canImport(FamilyControls)
+    @ObservedObject private var authorization = AuthorizationCenter.shared
+    #endif
 
     var body: some View {
         Section {
-            NavigationLink {
-                InsightsRootView(model: model)
-            } label: {
+            // The chart comes first; turned off, the section folds into the switch alone.
+            if model.enabled {
+                chart
+            }
+            Toggle(isOn: Binding(
+                get: { model.enabled },
+                set: { on in if on { model.enable() } else { confirmDisable = true } })) {
                 Label(insightsText("Insights"), systemImage: "chart.bar.xaxis")
             }
-            .accessibilityIdentifier("settings.insights")
+            .accessibilityIdentifier("settings.insights.toggle")
+        } footer: {
+            if !model.enabled {
+                Text(insightsText("Counts blocks, rests and pauses, and reads app time from Screen Time. Everything stays on this iPhone."))
+            }
         }
+        .confirmationDialog(insightsText("Turn off Insights?"), isPresented: $confirmDisable, titleVisibility: .visible) {
+            Button(insightsText("Keep data")) { model.disable(erasingData: false) }
+            Button(insightsText("Delete data"), role: .destructive) { model.disable(erasingData: true) }
+            Button(String(localized: "Cancel"), role: .cancel) {}
+        } message: {
+            Text(insightsText("Slowth stops counting. You can keep what was collected or erase it."))
+        }
+    }
+}
+
+extension InsightsSettingsCard {
+    /// With Screen Time: the same split screen-time chart as the Insights screen,
+    /// drawn by the report extension. Taps don't reach the app through it, so a row
+    /// under it opens Insights. Without Screen Time: Slowth's own daily counts.
+    @ViewBuilder fileprivate var chart: some View {
+        #if canImport(FamilyControls)
+        if FamilyControlsAuth.isAuthorized(authorization.authorizationStatus),
+           let filter = InsightsFilters.filter(for: model.period, startedAt: model.startedAt,
+                                               screenTimeSince: Insights.screenTimeSince) {
+            InsightsReportLoading {
+                if model.snapshotReady {
+                    DeviceActivityReport(DeviceActivityReport.Context(InsightsReportKind.contextName(.chart, model.period)), filter: filter)
+                        .id(model.reportGeneration)
+                }
+            }
+            .frame(height: 300)
+            .listRowInsets(EdgeInsets())
+            NavigationLink {
+                InsightsView(model: model)
+            } label: {
+                Text(insightsText("Show details"))
+            }
+            .accessibilityIdentifier("settings.insights")
+        } else {
+            countersChart
+        }
+        #else
+        countersChart
+        #endif
+    }
+
+    private var countersChart: some View {
+        NavigationLink {
+            InsightsView(model: model)
+        } label: {
+            InsightsWeekChart(days: model.weekDays)
+        }
+        .accessibilityIdentifier("settings.insights")
+    }
+}
+
+/// Seven bars, Shorts & Reels stopped per day. Counters only: a Screen Time
+/// report here would start the report extension every time Settings renders.
+struct InsightsWeekChart: View {
+    let days: [InsightsSummary.Day]
+
+    private var total: Int { days.reduce(0) { $0 + $1.stopped } }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(insightsText("Shorts & Reels stopped this week: \(total)"))
+                .font(.subheadline.weight(.semibold))
+            Chart(days) { day in
+                BarMark(
+                    x: .value(insightsText("Week"), day.date, unit: .day),
+                    y: .value(insightsText("Shorts & Reels stopped"), day.stopped)
+                )
+                .foregroundStyle(SlowthAppearance.sage)
+                .cornerRadius(3)
+                // Each bar says its count, so the chart reads without an axis.
+                .annotation(position: .top, spacing: 3) {
+                    if day.stopped > 0 {
+                        Text(day.stopped.formatted(.number.locale(L10n.locale)))
+                            .font(.caption2.weight(.medium))
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .chartYScale(domain: 0...max(1, Double(days.map(\.stopped).max() ?? 0) * 1.25))
+            .chartXAxis {
+                AxisMarks(values: .stride(by: .day)) { _ in
+                    AxisValueLabel(format: .dateTime.weekday(.narrow), centered: true)
+                }
+            }
+            .chartYAxis(.hidden)
+            .environment(\.locale, L10n.locale)
+            .frame(height: 110)
+        }
+        .padding(.vertical, 6)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -155,64 +264,6 @@ struct InsightsRootView: View {
         } else {
             InsightsOptInView(model: model, onFinish: nil)
         }
-    }
-}
-
-/// Compact card on the Apps tab: the offer, or this week's progress.
-struct InsightsAppsCard: View {
-    @ObservedObject var model: InsightsModel
-    let screenTimeAuthorized: Bool
-    @State private var showOptIn = false
-
-    var body: some View {
-        if model.enabled && model.showOnApps {
-            Section {
-                NavigationLink {
-                    InsightsView(model: model)
-                } label: {
-                    HStack(spacing: 12) {
-                        Image(systemName: "chart.bar.xaxis")
-                            .foregroundStyle(SlowthAppearance.sage)
-                            .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(insightsText("Insights")).font(.subheadline.weight(.semibold))
-                            badge
-                        }
-                    }
-                    .padding(.vertical, 4)
-                }
-                .accessibilityIdentifier("apps.insights.card")
-            }
-        } else if model.shouldOffer(screenTimeAuthorized: screenTimeAuthorized) {
-            Section {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(insightsText("See your progress")).font(.headline)
-                    Text(insightsText("Slowth can count what it blocked and how your time in selected apps changes week to week. It stays on this iPhone."))
-                        .font(.subheadline).foregroundStyle(.secondary)
-                    HStack {
-                        Button(insightsText("Turn on Insights")) { showOptIn = true }
-                            .buttonStyle(.borderedProminent)
-                        Button(insightsText("Not now")) { model.declineOffer() }
-                            .buttonStyle(.borderless)
-                    }
-                }
-                .padding(.vertical, 6)
-            }
-            .sheet(isPresented: $showOptIn) {
-                InsightsOptInView(model: model) { showOptIn = false }
-            }
-        }
-    }
-
-    // Counters only: a Screen Time report here would start the report
-    // extension and a remote view every time the Apps list renders.
-    private var badge: some View { counterBadge }
-
-    private var counterBadge: some View {
-        Text(model.weekSummary.isCollectingFirstWeek
-             ? insightsText("Collecting your first week")
-             : insightsText("Shorts & Reels stopped this week: \(model.weekSummary.stopped)"))
-            .font(.caption).foregroundStyle(.secondary)
     }
 }
 
@@ -291,11 +342,160 @@ struct InsightsOptInView: View {
 
 // MARK: - Insights
 
+/// Shown under a Screen Time report until the extension draws over it: the report
+/// paints an opaque list, so this stays visible only while data is loading.
+struct InsightsReportLoading<Report: View>: View {
+    /// The report is asked for a moment after the screen opens: going back right away
+    /// then starts no Screen Time load that the next visit would have to wait behind.
+    /// A report already loaded (`InsightsReportCache`) needs no wait.
+    var delay: Duration = .milliseconds(400)
+    @ViewBuilder let report: () -> Report
+    @State private var requested = false
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            VStack(spacing: 10) {
+                ProgressView()
+                Text(insightsText("Loading Screen Time data…"))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.top, 48)
+            if requested { report() }
+        }
+        .task {
+            if delay > .zero { try? await Task.sleep(for: delay) }
+            if !Task.isCancelled { requested = true }
+        }
+    }
+}
+
+/// Collected since and Delete, after the report, styled like the report's own list rows.
+struct InsightsDataCard: View {
+    @ObservedObject var model: InsightsModel
+
+    private var radius: CGFloat {
+        if #available(iOS 26, *) { return 26 }
+        return 10
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 0) {
+                if let startedAt = model.startedAt {
+                    LabeledContent(insightsText("Collected since"),
+                                   value: startedAt.formatted(.dateTime.month(.abbreviated).day().locale(L10n.locale)))
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 48)
+                    Divider().padding(.leading, 16)
+                }
+                Button(role: .destructive) { model.deleteRequested = true } label: {
+                    Text(insightsText("Delete insights data"))
+                        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                        .padding(.horizontal, 16)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.red)
+                .accessibilityIdentifier("insights.delete")
+                .disabled(model.startedAt == nil)
+            }
+            .background(SlowthAppearance.card, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+            Text(insightsText("Sites count Safari and Slowth web apps. Stored on this iPhone only."))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 16)
+        }
+        .padding(.horizontal, 16)
+    }
+}
+
+extension InsightsModel {
+    /// The report's height, from what it will show: the chart, Slowth's counters, a row
+    /// per selected app and up to every tracked site. It can't measure itself for the
+    /// app, so this errs long; a little space before the rows below beats clipping.
+    var estimatedReportHeight: CGFloat {
+        let scale = UIFontMetrics.default.scaledValue(for: 1)
+        var height: CGFloat = 40 + 420           // header and the screen-time chart
+        let counters = [summary.stopped, summary.rests, summary.feedsHidden, summary.pausesUsed].filter { $0 > 0 }.count
+        if counters > 0 { height += 36 + CGFloat(counters) * 48 * scale }
+        #if canImport(FamilyControls)
+        let apps = GroupedApps.orderedTokens.count
+        #else
+        let apps = 0
+        #endif
+        if apps > 0 { height += 52 + CGFloat(apps) * 62 * scale }
+        height += 52 + CGFloat(InsightsTracked.sites.count) * 62 * scale
+        return height + 24
+    }
+}
+
 #if canImport(FamilyControls)
+/// Keeps the Insights screen's report alive between visits. Each new report view makes
+/// iOS prepare Screen Time again, and after a few quick visits that queued for 10–20 s
+/// or more (checked on device); the same view put back on screen shows at once.
+@MainActor
+final class InsightsReportCache {
+    static let shared = InsightsReportCache()
+    private var key: String?
+    private var controller: UIViewController?
+
+    /// Changes whenever the report must load again: new counters, or a new range.
+    static func key(model: InsightsModel, filter: DeviceActivityFilter) -> String {
+        "\(model.period.rawValue)|\(model.reportGeneration)|\(String(describing: filter.segmentInterval))"
+    }
+
+    func has(_ key: String) -> Bool { controller != nil && self.key == key }
+
+    func controller<Content: View>(_ key: String, content: () -> Content) -> UIViewController {
+        if let controller, self.key == key { return controller }
+        let host = UIHostingController(rootView: content())
+        host.view.backgroundColor = .clear
+        self.key = key
+        controller = host
+        return host
+    }
+}
+
+/// Puts the cached report into the screen, moving it from where it was shown before.
+struct CachedInsightsReport<Content: View>: UIViewControllerRepresentable {
+    let key: String
+    @ViewBuilder let content: () -> Content
+
+    func makeUIViewController(context: Context) -> UIViewController {
+        let container = UIViewController()
+        container.view.backgroundColor = .clear
+        attach(to: container)
+        return container
+    }
+
+    func updateUIViewController(_ container: UIViewController, context: Context) {
+        if container.children.first !== InsightsReportCache.shared.controller(key, content: content) {
+            attach(to: container)
+        }
+    }
+
+    private func attach(to container: UIViewController) {
+        let report = InsightsReportCache.shared.controller(key, content: content)
+        container.children.forEach { old in
+            old.willMove(toParent: nil); old.view.removeFromSuperview(); old.removeFromParent()
+        }
+        if report.parent != nil {
+            report.willMove(toParent: nil); report.view.removeFromSuperview(); report.removeFromParent()
+        }
+        container.addChild(report)
+        report.view.frame = container.view.bounds
+        report.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        container.view.addSubview(report.view)
+        report.didMove(toParent: container)
+    }
+}
+
 enum InsightsFilters {
     /// Screen Time data is read only inside the report extension; the app only
     /// says which days to look at.
-    static func filter(for period: InsightsPeriod, startedAt: Date?, now: Date = Date(),
+    static func filter(for period: InsightsPeriod, startedAt: Date?, screenTimeSince: Date?, now: Date = Date(),
                        calendar: Calendar = .current) -> DeviceActivityFilter? {
         let today = calendar.startOfDay(for: now)
         let start: Date?
@@ -303,18 +503,24 @@ enum InsightsFilters {
         case .day: start = calendar.date(byAdding: .day, value: -6, to: today)
         case .sixtyDays: start = calendar.date(byAdding: .day, value: -59, to: today)
         case .week:
-            // This week and the week before it, for the comparison, but never
-            // before Insights was turned on or last erased.
-            guard let startedAt, let twoWeeks = calendar.date(byAdding: .day, value: -13, to: today) else { return nil }
-            start = max(calendar.startOfDay(for: startedAt), twoWeeks)
+            // This week and the week before it, for the comparison. Screen Time
+            // already has them when Insights is turned on, so they show right away;
+            // after the data is deleted, nothing from before that.
+            guard startedAt != nil, let twoWeeks = calendar.date(byAdding: .day, value: -13, to: today) else { return nil }
+            start = max(screenTimeSince.map { calendar.startOfDay(for: $0) } ?? twoWeeks, twoWeeks)
         case .month:
-            guard let startedAt else { return nil }
+            guard startedAt != nil else { return nil }
             // Bounded: the extension walks every app of every day in range.
             let earliest = calendar.date(byAdding: .day, value: -89, to: today) ?? today
-            start = max(calendar.startOfDay(for: startedAt), earliest)
+            start = max(screenTimeSince.map { calendar.startOfDay(for: $0) } ?? earliest, earliest)
         }
         guard let start, let end = calendar.date(byAdding: .day, value: 1, to: today) else { return nil }
-        return DeviceActivityFilter(segment: .daily(during: DateInterval(start: start, end: end)))
+        // Only this kind of device: with Screen Time shared across devices, an iPad or a
+        // Mac on the same Apple ID would otherwise add its time. iOS can't narrow it to
+        // this one device, so a second iPhone on the same account still counts.
+        let model: DeviceActivityData.Device.Model = UIDevice.current.userInterfaceIdiom == .pad ? .iPad : .iPhone
+        return DeviceActivityFilter(segment: .daily(during: DateInterval(start: start, end: end)),
+                                    users: .all, devices: .init([model]))
     }
 }
 #endif
@@ -333,16 +539,12 @@ struct InsightsView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .tint(SlowthAppearance.sage)
             .navigationTitle(insightsText("Insights"))
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    NavigationLink {
-                        InsightsSettingsView(model: model)
-                    } label: {
-                        Image(systemName: "gearshape")
-                    }
-                    .accessibilityLabel(insightsText("Manage Insights"))
-                    .accessibilityIdentifier("insights.manage")
-                }
+            .confirmationDialog(insightsText("Delete insights data?"), isPresented: $model.deleteRequested, titleVisibility: .visible) {
+                Button(insightsText("Delete"), role: .destructive) { model.erase() }
+                    .accessibilityIdentifier("insights.delete.confirm")
+                Button(String(localized: "Cancel"), role: .cancel) {}
+            } message: {
+                Text(insightsText("All counts and history will be erased from this iPhone. This can't be undone."))
             }
             .onAppear { model.reload() }
             .accessibilityIdentifier("insights.view")
@@ -350,15 +552,27 @@ struct InsightsView: View {
 
     @ViewBuilder private var content: some View {
         #if canImport(FamilyControls)
-        if screenTimeAuthorized, let filter = InsightsFilters.filter(for: model.period, startedAt: model.startedAt) {
-            // One report for the whole screen: it scrolls and sizes itself inside
-            // the extension, so no fixed-height boxes with blank space or clipping.
-            if model.snapshotReady {
-                DeviceActivityReport(DeviceActivityReport.Context(InsightsReportKind.contextName(.screen, model.period)), filter: filter)
-                    .id(model.reportGeneration)
-            } else {
-                ProgressView()
+        if screenTimeAuthorized, let filter = InsightsFilters.filter(for: model.period, startedAt: model.startedAt,
+                                                                    screenTimeSince: Insights.screenTimeSince) {
+            // The report can't reach the app (a link from it doesn't open Slowth), so it
+            // gets a height estimated from what it will show, and the app's own rows
+            // follow it on one scrolling page.
+            ScrollView {
+                VStack(spacing: 0) {
+                    let key = InsightsReportCache.key(model: model, filter: filter)
+                    InsightsReportLoading(delay: InsightsReportCache.shared.has(key) ? .zero : .milliseconds(400)) {
+                        if model.snapshotReady {
+                            CachedInsightsReport(key: key) {
+                                DeviceActivityReport(DeviceActivityReport.Context(InsightsReportKind.contextName(.screen, model.period)), filter: filter)
+                            }
+                        }
+                    }
+                    .frame(height: model.estimatedReportHeight)
+                    InsightsDataCard(model: model)
+                        .padding(.bottom, 24)
+                }
             }
+            .background(Color(uiColor: .systemGroupedBackground))
         } else {
             countersOnly
         }
@@ -410,7 +624,15 @@ struct InsightsView: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            Section {} footer: {
+            Section {
+                if let startedAt = model.startedAt {
+                    LabeledContent(insightsText("Collected since"),
+                                   value: startedAt.formatted(.dateTime.month(.abbreviated).day().locale(L10n.locale)))
+                }
+                Button(insightsText("Delete insights data"), role: .destructive) { model.deleteRequested = true }
+                    .accessibilityIdentifier("insights.delete")
+                    .disabled(model.startedAt == nil)
+            } footer: {
                 Text(insightsText("Sites count Safari and Slowth web apps. Stored on this iPhone only."))
             }
         }
@@ -446,57 +668,4 @@ enum InsightsFormat {
     }
 }
 
-// MARK: - Settings → Insights
-
-struct InsightsSettingsView: View {
-    @ObservedObject var model: InsightsModel
-    @State private var confirmDisable = false
-    @State private var confirmDelete = false
-
-    var body: some View {
-        Form {
-            Section {
-                Toggle(insightsText("Collect insights"), isOn: Binding(
-                    get: { model.enabled },
-                    set: { on in if on { model.enable() } else { confirmDisable = true } }))
-                Toggle(insightsText("Show on Apps tab"), isOn: Binding(
-                    get: { model.showOnApps }, set: { model.setShowOnApps($0) }))
-                    .disabled(!model.enabled)
-            } footer: {
-                Text(insightsText("Counts blocks, rests and pauses, and reads app time from Screen Time. Everything stays on this iPhone."))
-            }
-            Section {
-                if let startedAt = model.startedAt {
-                    LabeledContent(insightsText("Collected since"),
-                                   value: startedAt.formatted(.dateTime.month(.abbreviated).day().locale(L10n.locale)))
-                }
-                Button(insightsText("Delete insights data"), role: .destructive) { confirmDelete = true }
-                    .accessibilityIdentifier("insights.delete")
-                    .disabled(model.startedAt == nil)
-            } header: {
-                Text(insightsText("Data"))
-            } footer: {
-                Text(insightsText("Blocking keeps working. Leaves and app icons are not affected."))
-            }
-        }
-        .scrollContentBackground(.hidden)
-        .background(SlowthAppearance.background)
-        .tint(SlowthAppearance.sage)
-        .navigationTitle(insightsText("Insights"))
-        .alert(insightsText("Delete insights data?"), isPresented: $confirmDelete) {
-            Button(String(localized: "Cancel"), role: .cancel) {}
-            Button(insightsText("Delete"), role: .destructive) { model.erase() }
-                .accessibilityIdentifier("insights.delete.confirm")
-        } message: {
-            Text(insightsText("All counts and history will be erased from this iPhone. This can't be undone."))
-        }
-        .confirmationDialog(insightsText("Turn off Insights?"), isPresented: $confirmDisable, titleVisibility: .visible) {
-            Button(insightsText("Keep data")) { model.disable(erasingData: false) }
-            Button(insightsText("Delete data"), role: .destructive) { model.disable(erasingData: true) }
-            Button(String(localized: "Cancel"), role: .cancel) {}
-        } message: {
-            Text(insightsText("Slowth stops counting. You can keep what was collected or erase it."))
-        }
-    }
-}
 #endif

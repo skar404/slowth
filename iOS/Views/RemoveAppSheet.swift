@@ -6,28 +6,33 @@ import ManagedSettings
 /// Removing an app is deliberately slow: "Keep protected" is the primary action,
 /// and Remove unlocks only after a short pause that restarts if the user leaves.
 struct RemoveAppSheet: View {
-    static let waitSeconds: TimeInterval = 5
+    static var waitSeconds: TimeInterval { SofteningWait.seconds }
 
-    let token: ApplicationToken
+    let item: AppRemovalRequest.Item
     let added: Date?
     let onRemove: () -> Void
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @State private var started = Date()
+    /// Read once: a window that closes while the sheet is open doesn't re-lock it.
+    @State private var waived = SofteningWait.isWaived()
     @State private var contentHeight: CGFloat = 420
 
     var body: some View {
         ScrollView {
             VStack(spacing: 22) {
                 VStack(spacing: 6) {
-                    Text(String(localized: "Remove app?", table: "Interface"))
+                    Text(isCategory ? String(localized: "Remove category?", table: "Interface")
+                                    : String(localized: "Remove app?", table: "Interface"))
                         .font(.title2.bold())
                         .accessibilityAddTraits(.isHeader)
-                    Text(String(format: String(localized: "Take a breath. The button unlocks in %d seconds.", table: "Interface"),
-                                Int(Self.waitSeconds)))
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                    if !waived {
+                        Text(String(format: String(localized: "Take a breath. The button unlocks in %d seconds.", table: "Interface"),
+                                    Int(Self.waitSeconds)))
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -35,8 +40,9 @@ struct RemoveAppSheet: View {
                 appCard
 
                 TimelineView(.periodic(from: started, by: 0.05)) { context in
-                    let elapsed = min(context.date.timeIntervalSince(started), Self.waitSeconds)
-                    let remaining = max(0, Int(ceil(Self.waitSeconds - elapsed)))
+                    let left = SofteningWait.remaining(since: started, now: context.date, waived: waived)
+                    let elapsed = Self.waitSeconds - left
+                    let remaining = Int(ceil(left))
                     VStack(spacing: 10) {
                         Button {
                             dismiss()
@@ -51,6 +57,7 @@ struct RemoveAppSheet: View {
                         .accessibilityIdentifier("apps.remove.keep")
 
                         Button {
+                            SofteningWait.didWait()
                             onRemove()
                         } label: {
                             Text(remaining > 0
@@ -87,18 +94,31 @@ struct RemoveAppSheet: View {
         }
     }
 
-    /// One grouped card: which app, and what removing it means.
+    private var isCategory: Bool {
+        if case .category = item { return true }
+        return false
+    }
+
+    /// Screen Time's label sizes itself before the name loads, so it can't be
+    /// centred or fixed-size; a list-style row draws it fully.
+    @ViewBuilder private var itemLabel: some View {
+        switch item {
+        case .app(let token): Label(token).labelStyle(.titleAndIcon)
+        case .category(let token): Label(token).labelStyle(.titleAndIcon)
+        }
+    }
+
+    /// One grouped card: which app or category, and what removing it means.
     private var appCard: some View {
         VStack(spacing: 0) {
-            // Screen Time's label sizes itself before the name loads, so it
-            // can't be centred or fixed-size; a list-style row draws it fully.
-            Label(token)
-                .labelStyle(.titleAndIcon)
+            itemLabel
                 .font(.headline)
                 .padding(.horizontal, 16)
                 .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
             Divider().padding(.leading, 16)
-            infoRow("lock.open", String(localized: "This app will open without limits.", table: "Interface"))
+            infoRow("lock.open", isCategory
+                    ? String(localized: "Apps in this category will open without limits.", table: "Interface")
+                    : String(localized: "This app will open without limits.", table: "Interface"))
             if let added {
                 Divider().padding(.leading, 52)
                 infoRow("calendar", String(format: String(localized: "Protected since %@.", table: "Interface"),
@@ -148,20 +168,31 @@ private struct SheetHeightKey: PreferenceKey {
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
 
-/// Which app the user asked to remove. Owned by the screen's root view, next to
-/// its other sheets, so prompts and layout updates there can't drop it.
+/// Which app or category the user asked to remove. Owned by the screen's root
+/// view, next to its other sheets, so prompts and layout updates there can't drop it.
 struct AppRemovalRequest: Identifiable {
-    let token: ApplicationToken
-    var id: ApplicationToken { token }
+    enum Item: Hashable { case app(ApplicationToken), category(ActivityCategoryToken) }
+    let item: Item
+    init(token: ApplicationToken) { item = .app(token) }
+    init(category: ActivityCategoryToken) { item = .category(category) }
+    var id: Item { item }
 }
 
 extension View {
     func removeAppSheet(_ request: Binding<AppRemovalRequest?>, state: AppState,
                         onDismiss: (() -> Void)? = nil) -> some View {
         sheet(item: request, onDismiss: onDismiss) { item in
-            RemoveAppSheet(token: item.token, added: state.groupedAppAddedDate(item.token)) {
+            RemoveAppSheet(item: item.item, added: {
+                switch item.item {
+                case .app(let token): return state.groupedAppAddedDate(token)
+                case .category(let token): return state.groupedCategoryAddedDate(token)
+                }
+            }()) {
                 state.lastError = nil
-                state.removeGroupedApp(item.token)
+                switch item.item {
+                case .app(let token): state.removeGroupedApp(token)
+                case .category(let token): state.removeGroupedCategory(token)
+                }
                 if state.lastError == nil { request.wrappedValue = nil }
             }
             .tint(SlowthAppearance.sage)

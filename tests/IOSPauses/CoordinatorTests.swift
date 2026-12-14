@@ -114,7 +114,7 @@ enum GroupedApps {
     static func blockedSelection(for kinds: Set<GroupedContentRules.Kind>) -> FamilyActivitySelection? {
         guard var selected = selection else { return nil }
         selected.applicationTokens = rules.blockedTokens(from: selected.applicationTokens, kinds: kinds, exceptions: exceptions)
-        return selected.applicationTokens.isEmpty ? nil : selected
+        return selected.applicationTokens.isEmpty && selected.categoryTokens.isEmpty ? nil : selected
     }
     static var isEnabled = false
     static var data: Data?
@@ -702,6 +702,31 @@ enum DebugMode { static var isEnabled = true }
         SharedStore.state.broadcastActive = true
         expectFailure { try IOSPauseCoordinator.requestRest(target: "apps") }
         print("PASS: 50-app protection and pause restore; oversized requests never reach the system API")
+
+        // Whole categories: shielded as categories, cleared by a pause, restored after it.
+        reset()
+        GroupedApps.isEnabled = true
+        SharedStore.state.broadcastActive = false
+        var withCategories = FamilyActivitySelection(applicationTokens: ["single-app"])
+        withCategories.categoryTokens = ["social", "games"]
+        GroupedApps.data = try JSONEncoder().encode(withCategories)
+        func shieldedCategories() -> Set<String>? {
+            guard case let .specific(tokens)? = ManagedSettingsStore(named: .init("RealtimeShield.group")).shield.applicationCategories else { return nil }
+            return tokens
+        }
+        BlockingCoordinator.enforceAtRest(SharedStore.state, facebookSupported: true, xSupported: true)
+        assert(shield("group") == ["single-app"] && shieldedCategories() == ["social", "games"])
+        try IOSPauseCoordinator.startApplication(target: "apps", id: "category-pause")
+        assert(shield("group") == nil && shieldedCategories() == nil)
+        try IOSPauseCoordinator.finish(id: "category-pause")
+        assert(shieldedCategories() == ["social", "games"])
+        var categoriesOnly = FamilyActivitySelection()
+        categoriesOnly.categoryTokens = ["social"]
+        GroupedApps.data = try JSONEncoder().encode(categoriesOnly)
+        BlockingCoordinator.enforceAtRest(SharedStore.state, facebookSupported: true, xSupported: true)
+        assert(shield("group") == nil && shieldedCategories() == ["social"], "Categories alone are protected")
+        assert(IOSPauseCoordinator.canStartApplicationPause(target: "apps"))
+        print("PASS: whole categories shield, pause and restore without counting toward the app limit")
 
         reset()
         GroupedApps.isEnabled = true

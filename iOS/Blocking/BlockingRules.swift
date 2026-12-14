@@ -52,6 +52,14 @@ enum BlockingRules {
         (0...maximumSelectedApplications).contains(count)
     }
 
+    // Whole categories are shielded as categories (ShieldSettings.applicationCategories),
+    // outside the 50-app limit; iOS accepts up to 50 category tokens.
+    static let maximumSelectedCategories = 50
+
+    static func supportsCategoryCount(_ count: Int) -> Bool {
+        (0...maximumSelectedCategories).contains(count)
+    }
+
     static let restSeconds: Double = 15
     static let navigationGraceSeconds: Double = 3
     static let softUsageSeconds = 1

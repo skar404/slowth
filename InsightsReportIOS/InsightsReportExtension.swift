@@ -3,6 +3,11 @@ import FamilyControls
 import ManagedSettings
 import Charts
 import SwiftUI
+import os
+
+/// Timing of each report build, to find what makes loading slow (Console: subsystem
+/// "Slowth.InsightsReport"). Durations and counts only, never app or site names.
+private let reportLog = Logger(subsystem: "Slowth.InsightsReport", category: "load")
 
 // Screen Time data never leaves this extension: the host app only chooses the
 // days to show, and everything computed from Screen Time is drawn here.
@@ -12,6 +17,7 @@ struct InsightsReportExtension: DeviceActivityReportExtension {
     var body: some DeviceActivityReportScene {
         // Week only for now (the app shows no period picker).
         InsightsScene(period: .week)
+        InsightsChartScene(period: .week)
     }
 }
 
@@ -27,37 +33,125 @@ struct InsightsScene: DeviceActivityReportScene {
     }
 
     func makeConfiguration(representing data: DeviceActivityResults<DeviceActivityData>) async -> InsightsReportData {
+        await InsightsReportData.make(from: data, period: period)
+    }
+}
+
+/// The same screen-time chart alone, for the Insights section in Settings.
+struct InsightsChartScene: DeviceActivityReportScene {
+    let context: DeviceActivityReport.Context
+    let content: (InsightsReportData) -> InsightsChartView
+    private let period: InsightsPeriod
+
+    init(period: InsightsPeriod) {
+        context = DeviceActivityReport.Context(InsightsReportKind.contextName(.chart, period))
+        content = { InsightsChartView(data: $0) }
+        self.period = period
+    }
+
+    func makeConfiguration(representing data: DeviceActivityResults<DeviceActivityData>) async -> InsightsReportData {
+        await InsightsReportData.make(from: data, period: period)
+    }
+}
+
+extension InsightsReportData {
+
+    static func make(from data: DeviceActivityResults<DeviceActivityData>, period: InsightsPeriod) async -> InsightsReportData {
+        let started = Date()
+        var segments = 0, apps = 0, domains = 0
+        defer {
+            reportLog.notice("report built in \(Date().timeIntervalSince(started), format: .fixed(precision: 2)) s: \(segments) days, \(apps) apps, \(domains) sites")
+        }
         let calendar = Calendar.current
         let snapshot = Self.snapshot(period)
         let selected = snapshot?.appTokens.flatMap { try? JSONDecoder().decode([ApplicationToken].self, from: $0) } ?? []
         let selectedSet = Set(selected)
+        // Days before yesterday don't change any more: while this process lives, their
+        // apps and sites are reused instead of walking every app of the day again.
+        let settled = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: Date())) ?? Date()
+        let cached = DayCache.shared.days(for: selectedSet)
         var days: [Date: InsightsReportData.Day] = [:]
         var intervalStart: Date?
         for await device in data {
             for await segment in device.activitySegments {
+                // A report closed before it finished: stop, so the next one doesn't queue behind it.
+                if Task.isCancelled { break }
+                segments += 1
                 let day = calendar.startOfDay(for: segment.dateInterval.start)
                 intervalStart = min(intervalStart ?? day, day)
+                if day < settled, var known = cached[day] {
+                    known.total = (days[day]?.total ?? 0) + segment.totalActivityDuration
+                    days[day] = known
+                    continue
+                }
                 var value = days[day] ?? InsightsReportData.Day()
                 value.total += segment.totalActivityDuration
                 for await category in segment.categories {
+                    if Task.isCancelled { break }
                     for await app in category.applications {
+                        apps += 1
                         guard let token = app.application.token, selectedSet.contains(token) else { continue }
                         value.apps[token, default: 0] += app.totalActivityDuration
                     }
                     for await web in category.webDomains {
+                        domains += 1
                         guard let domain = web.webDomain.domain,
                               let site = InsightsTracked.site(forDomain: domain) else { continue }
                         value.sites[site, default: 0] += web.totalActivityDuration
                     }
                 }
                 days[day] = value
+                // Kept at once, so a report closed halfway still saves the next one this day.
+                if day < settled, !Task.isCancelled { DayCache.shared.store([day: value], for: selectedSet) }
             }
         }
         return InsightsReportData(period: period, days: days, firstDay: intervalStart,
                                   today: calendar.startOfDay(for: Date()), snapshot: snapshot, selectedApps: selected)
     }
 
-    private static func snapshot(_ period: InsightsPeriod) -> InsightsSiteSnapshot? {
+    /// One day of screen time in three parts: the apps chosen in Slowth, the sites
+    /// Slowth tracks (Safari and its web apps), and everything else.
+    struct Split: Identifiable {
+        let date: Date
+        let apps: TimeInterval
+        let web: TimeInterval
+        let other: TimeInterval
+        var id: Date { date }
+        var total: TimeInterval { apps + web + other }
+    }
+
+    func split(_ day: Date) -> Split {
+        let value = days[day]
+        let apps = value.map { $0.apps.values.reduce(0, +) } ?? 0
+        let webApps = TimeInterval(snapshot?.webAppSecondsByDay?[InsightsSiteSnapshot.dayKey(day, calendar: calendar)] ?? 0)
+        let web = (value.map { $0.sites.values.reduce(0, +) } ?? 0) + webApps
+        // Web apps run inside Slowth, so Screen Time already counts them in the total.
+        let total = max(value?.total ?? 0, apps + web)
+        return Split(date: day, apps: apps, web: web, other: max(0, total - apps - web))
+    }
+
+    var lastSevenSplits: [Split] { (0..<7).map { split(calendar.date(byAdding: .day, value: $0 - 6, to: today) ?? today) } }
+
+    /// Past days' apps and sites, kept for as long as the extension process lives.
+    private final class DayCache: @unchecked Sendable {
+        static let shared = DayCache()
+        private let lock = NSLock()
+        private var apps: Set<ApplicationToken> = []
+        private var stored: [Date: InsightsReportData.Day] = [:]
+
+        func days(for apps: Set<ApplicationToken>) -> [Date: InsightsReportData.Day] {
+            lock.lock(); defer { lock.unlock() }
+            return self.apps == apps ? stored : [:]
+        }
+
+        func store(_ days: [Date: InsightsReportData.Day], for apps: Set<ApplicationToken>) {
+            lock.lock(); defer { lock.unlock() }
+            if self.apps != apps { self.apps = apps; stored = [:] }
+            stored.merge(days) { _, new in new }
+        }
+    }
+
+    fileprivate static func snapshot(_ period: InsightsPeriod) -> InsightsSiteSnapshot? {
         guard let data = AppGroup.defaults.data(forKey: InsightsSiteSnapshot.defaultsKey),
               let snapshot = try? JSONDecoder().decode(InsightsSiteSnapshot.self, from: data),
               snapshot.period == period.rawValue else { return nil }
@@ -256,7 +350,6 @@ enum InsightsReportFormat {
 struct InsightsReportView: View {
     let data: InsightsReportData
 
-    private var appsTime: (InsightsReportData.Day) -> TimeInterval { { $0.apps.values.reduce(0, +) } }
 
     var body: some View {
         List {
@@ -266,15 +359,13 @@ struct InsightsReportView: View {
                         .foregroundStyle(.secondary)
                 } header: { daysHeader }
             } else {
-                selectedAppsSection
+                screenTimeSection
                 countersSection
                 byAppSection
-                totalSection
                 bySiteSection
             }
-            Section {} footer: {
-                Text(text("Sites count Safari and Slowth web apps. Stored on this iPhone only."))
-            }
+            // Collected since, Delete and the footer follow under this report, in the
+            // app's own rows: a link from here can't open Slowth.
         }
         .listStyle(.insetGrouped)
         .tint(sage)
@@ -289,54 +380,15 @@ struct InsightsReportView: View {
         }
     }
 
-    // MARK: Selected apps: this week's daily average and a bar per day
+    // MARK: Screen time: this week's daily average and a split bar per day
 
-    @ViewBuilder private var selectedAppsSection: some View {
-        let week = data.lastSevenDays(appsTime)
-        if !data.selectedApps.isEmpty, week.contains(where: { $0.value > 0 }) {
-            let apps = data.comparison(appsTime)
+    @ViewBuilder private var screenTimeSection: some View {
+        if data.lastSevenSplits.contains(where: { $0.total >= 60 }) {
             Section {
-                VStack(alignment: .leading, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(text("Selected apps, daily average this week"))
-                            .font(.subheadline).foregroundStyle(.secondary)
-                        Text(InsightsReportFormat.duration(apps.current))
-                            .font(.system(.largeTitle, design: .rounded).weight(.bold))
-                        if let change = apps.change {
-                            Text(InsightsReportFormat.versus(change, period: data.period))
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(change <= 0 ? sage : .secondary)
-                        }
-                    }
-                    weekChart(week)
-                }
-                .padding(.vertical, 8)
+                ScreenTimeChart(data: data)
+                    .padding(.vertical, 8)
             } header: { daysHeader }
         }
-    }
-
-    private func weekChart(_ week: [InsightsReportData.DayValue]) -> some View {
-        Chart(week) { day in
-            BarMark(x: .value("Day", day.date, unit: .day), y: .value("Minutes", day.value / 60))
-                .foregroundStyle(day.id == week.last?.id ? sage : sage.opacity(0.4))
-                .cornerRadius(5)
-        }
-        .chartXAxis {
-            AxisMarks(values: .stride(by: .day)) { value in
-                AxisValueLabel(centered: true) {
-                    if let date = value.as(Date.self) {
-                        Text(verbatim: date.formatted(.dateTime.weekday(.narrow).locale(reportLocale)))
-                    }
-                }
-            }
-        }
-        .chartYAxis {
-            AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { _ in
-                AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [3]))
-            }
-        }
-        .frame(height: 140)
-        .accessibilityLabel(text("Selected apps, daily average this week"))
     }
 
     // MARK: Slowth's own counts: rows with nothing to report are left out
@@ -351,7 +403,7 @@ struct InsightsReportView: View {
                     valueRow(text("Pauses used"), "pause.circle.fill", "\(snapshot.pausesUsed) / \(snapshot.pausesOffered)")
                 }
             } header: {
-                if data.selectedApps.isEmpty || !data.lastSevenDays(appsTime).contains(where: { $0.value > 0 }) { daysHeader }
+                if !data.lastSevenSplits.contains(where: { $0.total >= 60 }) { daysHeader }
             }
         }
     }
@@ -389,25 +441,6 @@ struct InsightsReportView: View {
                     } detail: {
                         InsightsReportFormat.perDay(item.1.current, period: data.period)
                     }
-                }
-            }
-        }
-    }
-
-    // MARK: Total screen time
-
-    @ViewBuilder private var totalSection: some View {
-        let total = data.comparison(\.total)
-        if total.current >= 60 {
-            Section {
-                row(change: total.change) {
-                    Image(systemName: "hourglass").font(.body.weight(.semibold)).foregroundStyle(sage)
-                        .frame(width: 30, height: 30)
-                        .accessibilityHidden(true)
-                } title: {
-                    Text(text("Total screen time"))
-                } detail: {
-                    InsightsReportFormat.perDay(total.current, period: data.period)
                 }
             }
         }
@@ -472,5 +505,118 @@ struct InsightsReportView: View {
             }
         }
         .padding(.vertical, 2)
+    }
+}
+
+// MARK: - Screen-time chart (Insights screen and Settings)
+
+private enum ScreenTimePart: CaseIterable {
+    case apps, web, other
+
+    var title: String {
+        switch self {
+        case .apps: return text("Selected apps")
+        case .web: return text("Tracked sites")
+        case .other: return text("Other apps")
+        }
+    }
+
+    var color: Color {
+        switch self {
+        case .apps: return sage
+        case .web: return Color(uiColor: .systemOrange)
+        case .other: return Color(uiColor: .systemGray3)
+        }
+    }
+
+    func seconds(_ split: InsightsReportData.Split) -> TimeInterval {
+        switch self {
+        case .apps: return split.apps
+        case .web: return split.web
+        case .other: return split.other
+        }
+    }
+}
+
+/// Screen time per day, each bar split into the apps chosen in Slowth, the sites
+/// it tracks and everything else, with the day's total on top.
+struct ScreenTimeChart: View {
+    let data: InsightsReportData
+
+    var body: some View {
+        let week = data.lastSevenSplits
+        let total = data.comparison(\.total)
+        let top = max(60, week.map(\.total).max() ?? 0) / 60
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(text("Total screen time"))
+                    .font(.subheadline).foregroundStyle(.secondary)
+                Text(InsightsReportFormat.perDay(total.current, period: data.period))
+                    .font(.system(.title, design: .rounded).weight(.bold))
+                if let change = total.change {
+                    Text(InsightsReportFormat.versus(change, period: data.period))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(change <= 0 ? sage : .secondary)
+                }
+            }
+            Chart(week) { day in
+                ForEach(ScreenTimePart.allCases, id: \.self) { part in
+                    BarMark(x: .value("Day", day.date, unit: .day),
+                            y: .value("Minutes", part.seconds(day) / 60))
+                        .foregroundStyle(by: .value("Part", part.title))
+                        .annotation(position: .top, spacing: 3) {
+                            if part == .other, day.total >= 60 {
+                                Text(verbatim: Duration.seconds(day.total).formatted(
+                                    .units(allowed: [.hours, .minutes], width: .narrow).locale(reportLocale)))
+                                    .font(.caption2.weight(.medium))
+                                    .monospacedDigit()
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.7)
+                            }
+                        }
+                }
+            }
+            .chartForegroundStyleScale(domain: ScreenTimePart.allCases.map(\.title),
+                                       range: ScreenTimePart.allCases.map(\.color))
+            .chartYScale(domain: 0...(top * 1.25))
+            .chartYAxis(.hidden)
+            .chartXAxis {
+                AxisMarks(values: .stride(by: .day)) { value in
+                    AxisValueLabel(centered: true) {
+                        if let date = value.as(Date.self) {
+                            Text(verbatim: date.formatted(.dateTime.weekday(.narrow).locale(reportLocale)))
+                        }
+                    }
+                }
+            }
+            .chartLegend(position: .bottom, alignment: .leading, spacing: 10)
+            .frame(height: 170)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Settings: the chart alone, on the card colour of the row it sits in.
+struct InsightsChartView: View {
+    let data: InsightsReportData
+
+    var body: some View {
+        Group {
+            if data.lastSevenSplits.contains(where: { $0.total >= 60 }) {
+                ScreenTimeChart(data: data)
+            } else {
+                Label(text("No data yet. Slowth is collecting your stats."), systemImage: "chart.bar")
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(Color(uiColor: UIColor { traits in
+            traits.userInterfaceStyle == .dark ? UIColor(white: 0.125, alpha: 1) : .secondarySystemGroupedBackground
+        }))
+        .tint(sage)
+        .environment(\.locale, reportLocale)
     }
 }

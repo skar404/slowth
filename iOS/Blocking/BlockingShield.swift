@@ -10,7 +10,9 @@ enum BlockingShield {
     static func write(_ target: String, selection: FamilyActivitySelection?, allowSoftDeferral: Bool = true) {
         // Also guard stale extension requests. An unsupported write must not
         // replace an existing valid shield or reach ManagedSettings.
-        guard BlockingRules.supportsApplicationCount(selection?.applicationTokens.count ?? 0) else { return }
+        // Past 50 apps iOS silently shields nothing at all, so keep the last valid shield.
+        guard BlockingRules.supportsApplicationCount(selection?.applicationTokens.count ?? 0),
+              BlockingRules.supportsCategoryCount(selection?.categoryTokens.count ?? 0) else { return }
         if GroupedApps.isEnabled && target == "apps" {
             if GroupedApps.usesAppSettings {
                 var protected = selection

@@ -14,41 +14,52 @@ struct AddAppsSheet: View {
 
     private var locked: Bool { state.groupSelectionRestSeconds > 0 }
 
+    /// Single apps beyond this aren't drawn: a few hundred Screen Time labels
+    /// make the sheet crawl, and iOS can't protect that many apps anyway.
+    static let shownAppLimit = 50
+
     var body: some View {
+        let categories = state.availableCategoryTokens
         let available = state.availableAppTokens
+        let shown = available.prefix(Self.shownAppLimit)
         NavigationStack {
             List {
                 if let error = state.lastError, !showPicker {
                     Section { Text(error).foregroundStyle(.red) }
                 }
+                if !categories.isEmpty {
+                    Section {
+                        ForEach(categories, id: \.self) { token in
+                            knownRow(id: "apps.add.knownCategory", action: { state.protectKnownCategory(token) }) {
+                                Label(token).labelStyle(.titleAndIcon)
+                            }
+                        }
+                    } header: {
+                        Text(String(localized: "Categories", table: "Interface"))
+                    } footer: {
+                        Text(String(localized: "A category covers every app in it, including apps you install later.", table: "Interface"))
+                    }
+                }
                 Section {
-                    if available.isEmpty {
+                    if available.isEmpty && categories.isEmpty {
                         Text(String(localized: "Apps you remove from your list wait here. Add them back with one tap.", table: "Interface"))
                             .foregroundStyle(.secondary)
                     }
-                    ForEach(available, id: \.self) { token in
-                        Button {
-                            state.lastError = nil
-                            state.protectKnownApp(token)
-                        } label: {
-                            HStack(spacing: 12) {
-                                Label(token).labelStyle(.titleAndIcon)
-                                    .foregroundStyle(.primary)
-                                Spacer()
-                                Image(systemName: "plus.circle.fill")
-                                    .font(.title3)
-                                    .foregroundStyle(SlowthAppearance.sage)
-                                    .accessibilityLabel(String(localized: "Add", table: "Interface"))
-                            }
-                            .frame(minHeight: 44)
+                    ForEach(shown, id: \.self) { token in
+                        knownRow(id: "apps.add.known", action: { state.protectKnownApp(token) }) {
+                            Label(token).labelStyle(.titleAndIcon)
                         }
-                        .disabled(locked)
-                        .accessibilityIdentifier("apps.add.known")
                     }
                 } header: {
-                    Text(String(localized: "Not protected", table: "Interface"))
+                    if !available.isEmpty || categories.isEmpty {
+                        Text(String(localized: "Not protected", table: "Interface"))
+                    }
                 } footer: {
-                    if !available.isEmpty {
+                    if available.count > shown.count {
+                        Text(String(format: String(localized: "%lld more apps aren't shown. Find any of them in Add apps, or tick their category.", table: "Interface"),
+                                    available.count - shown.count))
+                            .accessibilityIdentifier("apps.add.hidden")
+                    } else if !available.isEmpty {
                         Text(String(localized: "Apps you remove from your list wait here. Add them back with one tap.", table: "Interface"))
                     }
                 }
@@ -95,6 +106,26 @@ struct AddAppsSheet: View {
                 },
                 onCancel: { showPicker = false })
         }
+    }
+
+    private func knownRow<Title: View>(id: String, action: @escaping () -> Void,
+                                       @ViewBuilder title: () -> Title) -> some View {
+        Button {
+            state.lastError = nil
+            action()
+        } label: {
+            HStack(spacing: 12) {
+                title().foregroundStyle(.primary)
+                Spacer()
+                Image(systemName: "plus.circle.fill")
+                    .font(.title3)
+                    .foregroundStyle(SlowthAppearance.sage)
+                    .accessibilityLabel(String(localized: "Add", table: "Interface"))
+            }
+            .frame(minHeight: 44)
+        }
+        .disabled(locked)
+        .accessibilityIdentifier(id)
     }
 }
 #endif

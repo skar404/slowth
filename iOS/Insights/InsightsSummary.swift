@@ -76,6 +76,38 @@ struct InsightsSummary: Hashable {
         }
     }
 
+    struct Day: Hashable, Identifiable {
+        let date: Date
+        let stopped: Int
+        var id: Date { date }
+    }
+
+    /// Shorts & Reels stopped per day, oldest first, for the Settings chart.
+    /// Days before Insights started count as zero.
+    static func dailyStops(ledger: InsightsLedger, now: Date, days: Int = 7,
+                           calendar: Calendar = .current) -> [Day] {
+        let today = calendar.startOfDay(for: now)
+        return (0..<max(0, days)).reversed().compactMap { offset in
+            guard let date = calendar.date(byAdding: .day, value: -offset, to: today) else { return nil }
+            let key: Set<String> = [InsightsDay.key(date, calendar: calendar)]
+            return Day(date: date, stopped: ledger.total(where: { $0.hasPrefix("stop.") }, days: key))
+        }
+    }
+
+    /// Seconds in Slowth web apps per day over the last `days` days, for the report's chart.
+    static func dailyWebAppSeconds(ledger: InsightsLedger, now: Date, days: Int = 14,
+                                   calendar: Calendar = .current) -> [String: Int] {
+        let today = calendar.startOfDay(for: now)
+        var result: [String: Int] = [:]
+        for offset in 0..<max(0, days) {
+            guard let date = calendar.date(byAdding: .day, value: -offset, to: today) else { continue }
+            let key = InsightsDay.key(date, calendar: calendar)
+            let seconds = ledger.total(where: { $0.hasPrefix("webapp.") && $0.hasSuffix(".seconds") }, days: [key])
+            if seconds > 0 { result[key] = seconds }
+        }
+        return result
+    }
+
     static func dayKeys(endingAt end: Date, count: Int, calendar: Calendar = .current) -> Set<String> {
         Set((0..<max(0, count)).compactMap { offset in
             calendar.date(byAdding: .day, value: -offset, to: end).map { InsightsDay.key($0, calendar: calendar) }

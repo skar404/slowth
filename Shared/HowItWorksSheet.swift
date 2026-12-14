@@ -97,10 +97,8 @@ struct HowItWorksSheet: View {
                        icon: "iphone", tint: .indigo) {
             Text(InAppBlockingCopy.supportedContent)
             Text(String(localized: "Screen Time is needed for app protection. You choose apps and settings after allowing access.", table: "Interface"))
-            Text(String(format: String(localized: "Select up to %d apps to enable blocking.", table: "Interface"),
-                        BlockingRules.maximumSelectedApplications))
             Text(String(localized: "Tap an app to choose its content rules.", table: "Interface"))
-            Text(String(localized: "Choose apps or categories. Only apps are saved; websites are ignored. Reselect a category after installing new apps.", table: "Interface"))
+            Text(String(localized: "Tick a category to block all its apps, including ones you install later. Or pick single apps. Websites are ignored.", table: "Interface"))
         }
     }
 

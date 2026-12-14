@@ -152,7 +152,7 @@ Strict mode is a voluntary commitment tool, not tamper-proof parental control or
 <details>
 <summary>Native app protection in detail</summary>
 
-The grouped app selection lets you choose up to 50 apps, configure shared short-video and Stories restrictions, and allow per-app content exceptions. Pauses apply to the group; a detection can shield multiple selected apps according to their settings. Selecting another app does not teach the model to recognize its content. Per-app content exceptions affect detection-triggered rests, not all forms of app protection.
+The grouped app selection takes whole Screen Time categories (each blocks every app in it, including ones installed later) and up to 50 single apps, and lets you configure shared short-video and Stories restrictions, and allow per-app content exceptions. Pauses apply to the group; a detection can shield multiple selected apps according to their settings. Selecting another app does not teach the model to recognize its content. Per-app content exceptions affect detection-triggered rests, not all forms of app protection.
 
 Normally selected apps remain protected when the broadcast is stopped. Optional soft YouTube protection handles foreground usage differently to accommodate background playback. A temporary pause can also allow access. Stopping a broadcast is not a general unblock action.
 

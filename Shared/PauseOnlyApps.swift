@@ -142,7 +142,9 @@ enum GroupedApps {
     static let softSessionKey = "groupedApps.softSession.v2"
     static var configuration: AppBlockingConfiguration<ApplicationToken>? {
         guard let data = AppGroup.defaults.data(forKey: settingsKey),
-              let value = try? JSONDecoder().decode(AppBlockingConfiguration<ApplicationToken>.self, from: data),
+              let value = DecodeCache.shared.value(settingsKey, data, {
+                  try? JSONDecoder().decode(AppBlockingConfiguration<ApplicationToken>.self, from: $0)
+              }),
               value.version == 2 else { return nil }
         return value
     }
@@ -202,7 +204,9 @@ enum GroupedApps {
     static let libraryKey = "groupedApps.library.v1"
     static var library: Set<ApplicationToken> {
         guard let data = AppGroup.defaults.data(forKey: libraryKey),
-              let value = try? JSONDecoder().decode(FamilyActivitySelection.self, from: data) else { return [] }
+              let value = DecodeCache.shared.value(libraryKey, data, {
+                  try? JSONDecoder().decode(FamilyActivitySelection.self, from: $0)
+              }) else { return [] }
         return value.applicationTokens
     }
     static func remember(_ tokens: Set<ApplicationToken>) throws {
@@ -217,6 +221,27 @@ enum GroupedApps {
     static var availableTokens: [ApplicationToken] {
         sorted(library.subtracting(savedSelection?.applicationTokens ?? []))
     }
+    /// Every category Slowth has seen, so a removed one moves back with one tap.
+    static let categoryLibraryKey = "groupedApps.categoryLibrary.v1"
+    static var categoryLibrary: Set<ActivityCategoryToken> {
+        guard let data = AppGroup.defaults.data(forKey: categoryLibraryKey),
+              let value = DecodeCache.shared.value(categoryLibraryKey, data, {
+                  try? JSONDecoder().decode(FamilyActivitySelection.self, from: $0)
+              }) else { return [] }
+        return value.categoryTokens
+    }
+    static func rememberCategories(_ tokens: Set<ActivityCategoryToken>) throws {
+        let known = categoryLibrary
+        guard !tokens.isSubset(of: known) else { return }
+        var value = FamilyActivitySelection(includeEntireCategory: false)
+        value.categoryTokens = known.union(tokens)
+        AppGroup.defaults.set(try JSONEncoder().encode(value), forKey: categoryLibraryKey)
+        AppGroup.defaults.synchronize()
+    }
+    /// Known categories that are not protected now, in a stable order.
+    static var availableCategories: [ActivityCategoryToken] {
+        sorted(categoryLibrary.subtracting(savedSelection?.categoryTokens ?? []))
+    }
     /// Drops a removed app's rules so re-adding it starts from safe defaults.
     static func forget(_ token: ApplicationToken) throws {
         if let value = configuration { try saveConfiguration(value.removing(token)) }
@@ -227,7 +252,10 @@ enum GroupedApps {
         }
     }
     static var softTokens: Set<ApplicationToken> {
-        Set((selection?.applicationTokens ?? []).filter { settings(for: $0).soft })
+        let tokens = selection?.applicationTokens ?? []
+        guard let value = configuration else { return tokens.intersection(softSelection?.applicationTokens ?? []) }
+        let soft = Set(value.apps.lazy.filter(\.soft).map(\.token))
+        return tokens.intersection(soft)
     }
     static var softSession: GroupedSoftSession<ApplicationToken>? {
         get {
@@ -241,9 +269,16 @@ enum GroupedApps {
         }
     }
     static var contentRules: GroupedContentRules {
-        guard let value = configuration else { return legacyContentRules }
+        let categories = categoryConfiguration
+        let categoryRules = (selection?.categoryTokens ?? []).map { categories.settings(for: $0) }
+        guard let value = configuration else {
+            let legacy = legacyContentRules
+            return .init(shortVideos: legacy.shortVideos || categoryRules.contains { $0.shortVideos },
+                         stories: legacy.stories || categoryRules.contains { $0.stories })
+        }
         let settings = (selection?.applicationTokens ?? []).map { value.settings(for: $0) }
-        return .init(shortVideos: settings.contains { $0.shortVideos }, stories: settings.contains { $0.stories })
+        return .init(shortVideos: settings.contains { $0.shortVideos } || categoryRules.contains { $0.shortVideos },
+                     stories: settings.contains { $0.stories } || categoryRules.contains { $0.stories })
     }
     private static var legacyContentRules: GroupedContentRules {
         GroupedContentRules(
@@ -263,7 +298,9 @@ enum GroupedApps {
     static let exceptionsKey = "groupedApps.exceptions.v1"
     static var exceptions: [GroupedContentException<ApplicationToken>] {
         guard let data = AppGroup.defaults.data(forKey: exceptionsKey),
-              let rules = try? JSONDecoder().decode([GroupedContentException<ApplicationToken>].self, from: data) else { return [] }
+              let rules = DecodeCache.shared.value(exceptionsKey, data, {
+                  try? JSONDecoder().decode([GroupedContentException<ApplicationToken>].self, from: $0)
+              }) else { return [] }
         return rules
     }
     static func exception(for token: ApplicationToken) -> GroupedContentException<ApplicationToken> {
@@ -289,36 +326,103 @@ enum GroupedApps {
                 return (rule.shortVideos && kinds.contains(.shortVideos)) || (rule.stories && kinds.contains(.stories))
             }
         } else {
-            selected.applicationTokens = contentRules.blockedTokens(from: selected.applicationTokens, kinds: kinds, exceptions: exceptions)
+            selected.applicationTokens = legacyContentRules.blockedTokens(from: selected.applicationTokens, kinds: kinds, exceptions: exceptions)
         }
-        return selected.applicationTokens.isEmpty ? nil : selected
+        let categories = categoryConfiguration
+        selected.categoryTokens = selected.categoryTokens.filter {
+            let rule = categories.settings(for: $0)
+            return (rule.shortVideos && kinds.contains(.shortVideos)) || (rule.stories && kinds.contains(.stories))
+        }
+        return selected.applicationTokens.isEmpty && selected.categoryTokens.isEmpty ? nil : selected
     }
     static let key = "groupedApps.selection.v1"
     static var isEnabled: Bool { AppGroup.defaults.bool(forKey: "groupedApps.enabled.v1") }
     static var data: Data? { AppGroup.defaults.data(forKey: key) }
+    /// Single apps and whole categories. Categories are shielded as categories,
+    /// so they don't count toward the system's 50-app limit.
     static var selection: FamilyActivitySelection? {
         guard let value = savedSelection,
-              BlockingRules.supportsApplicationCount(value.applicationTokens.count) else { return nil }
+              BlockingRules.supportsApplicationCount(value.applicationTokens.count),
+              BlockingRules.supportsCategoryCount(value.categoryTokens.count) else { return nil }
         return value
     }
+    /// A saved list over the limit isn't enforced (iOS would shield nothing), so
+    /// the picker may replace it instead of only adding to it.
+    static var exceedsLimit: Bool { savedSelection != nil && selection == nil }
     // Preserve older oversized lists for correction in the picker, but never
     // report them as a working protection configuration or silently truncate.
     private static var savedSelection: FamilyActivitySelection? {
-        guard let data, let value = try? JSONDecoder().decode(FamilyActivitySelection.self, from: data),
-              !value.applicationTokens.isEmpty, value.categoryTokens.isEmpty, value.webDomainTokens.isEmpty else { return nil }
+        guard let data, let value = DecodeCache.shared.value(key, data, {
+                  try? JSONDecoder().decode(FamilyActivitySelection.self, from: $0)
+              }),
+              !value.applicationTokens.isEmpty || !value.categoryTokens.isEmpty,
+              value.webDomainTokens.isEmpty else { return nil }
         return value
     }
-    // Categories are expanded by the system picker; persist a snapshot of apps only.
+    // Categories stay categories: expanding them into apps would hit the
+    // 50-app limit and miss apps installed later.
+    /// A list over the limit is replaced, so it isn't preselected: its apps
+    /// would keep the picker over the limit even after choosing categories.
     static var pickerSelection: FamilyActivitySelection {
-        var value = FamilyActivitySelection(includeEntireCategory: true)
-        value.applicationTokens = savedSelection?.applicationTokens ?? []
+        var value = FamilyActivitySelection(includeEntireCategory: false)
+        value.applicationTokens = exceedsLimit ? [] : savedSelection?.applicationTokens ?? []
+        value.categoryTokens = savedSelection?.categoryTokens ?? []
         return value
     }
-    static var orderedTokens: [ApplicationToken] { sorted(savedSelection?.applicationTokens ?? []) }
-    private static func sorted(_ tokens: Set<ApplicationToken>) -> [ApplicationToken] {
-        Array(tokens).sorted {
-            (try? JSONEncoder().encode($0).base64EncodedString()) ?? "" < (try? JSONEncoder().encode($1).base64EncodedString()) ?? ""
+    static var orderedCategories: [ActivityCategoryToken] {
+        guard let data else { return [] }
+        return DecodeCache.shared.value(key + ".orderedCategories", data) { _ in sorted(savedSelection?.categoryTokens ?? []) } ?? []
+    }
+    static func addingCategories(_ picked: Set<ActivityCategoryToken>) -> Set<ActivityCategoryToken> {
+        (savedSelection?.categoryTokens ?? []).union(picked)
+    }
+
+    /// Rules per category; missing entries block both kinds, like a new app.
+    static let categorySettingsKey = "groupedApps.categorySettings.v1"
+    static var categoryConfiguration: AppBlockingConfiguration<ActivityCategoryToken> {
+        guard let data = AppGroup.defaults.data(forKey: categorySettingsKey) else { return .init() }
+        return DecodeCache.shared.value(categorySettingsKey, data, {
+            try? JSONDecoder().decode(AppBlockingConfiguration<ActivityCategoryToken>.self, from: $0)
+        }) ?? .init()
+    }
+    static func categorySettings(for token: ActivityCategoryToken) -> AppBlockingSettings<ActivityCategoryToken> {
+        categoryConfiguration.settings(for: token)
+    }
+    private static func saveCategoryConfiguration(_ value: AppBlockingConfiguration<ActivityCategoryToken>) throws {
+        AppGroup.defaults.set(try JSONEncoder().encode(value), forKey: categorySettingsKey)
+        AppGroup.defaults.synchronize()
+    }
+    static func setCategorySettings(_ settings: AppBlockingSettings<ActivityCategoryToken>) throws {
+        guard selection?.categoryTokens.contains(settings.token) == true else { throw SharedStoreError.invalidValue }
+        var value = categoryConfiguration
+        var settings = settings
+        settings.soft = false
+        if SharedStore.snapshot().isStrictModeActive && settings.weakens(value.settings(for: settings.token)) {
+            throw SharedStoreError.strictModeActive
         }
+        value.set(settings)
+        try saveCategoryConfiguration(value)
+    }
+    static func stampCategoriesAdded(_ tokens: Set<ActivityCategoryToken>, at date: Date) throws {
+        let value = categoryConfiguration
+        let stamped = value.stampingAdded(tokens, at: date)
+        if stamped.apps != value.apps { try saveCategoryConfiguration(stamped) }
+    }
+    static func categoryAddedDate(for token: ActivityCategoryToken) -> Date? { categoryConfiguration.settings(for: token).added }
+    static func forgetCategory(_ token: ActivityCategoryToken) throws {
+        try saveCategoryConfiguration(categoryConfiguration.removing(token))
+    }
+    static var orderedTokens: [ApplicationToken] {
+        guard let data else { return [] }
+        return DecodeCache.shared.value(key + ".ordered", data) { _ in sorted(savedSelection?.applicationTokens ?? []) } ?? []
+    }
+    /// Encodes each token once: encoding inside the comparator cost thousands
+    /// of encodes per render with a few hundred apps.
+    private static func sorted<Token: Hashable & Encodable>(_ tokens: Set<Token>) -> [Token] {
+        let encoder = JSONEncoder()
+        return tokens.map { (token: $0, key: (try? encoder.encode($0).base64EncodedString()) ?? "") }
+            .sorted { $0.key < $1.key }
+            .map(\.token)
     }
     static var softSelection: FamilyActivitySelection? {
         let state = SharedStore.snapshot()
@@ -329,6 +433,22 @@ enum GroupedApps {
               value.applicationTokens.isSubset(of: selection?.applicationTokens ?? []) else { return nil }
         return value
     }
+    /// Lists of a few hundred apps are tens of KB of JSON, read on every
+    /// render and for every app; decode them again only when the bytes change.
+    private final class DecodeCache {
+        static let shared = DecodeCache()
+        private let lock = NSLock()
+        private var entries: [String: (data: Data, value: Any?)] = [:]
+        func value<T>(_ key: String, _ data: Data, _ decode: (Data) -> T?) -> T? {
+            lock.lock()
+            if let entry = entries[key], entry.data == data { lock.unlock(); return entry.value as? T }
+            lock.unlock()
+            let value = decode(data)
+            lock.lock(); entries[key] = (data, value); lock.unlock()
+            return value
+        }
+    }
+
     static func rememberReturn(token: ApplicationToken?, name: String?) {
         guard let token, let data = try? JSONEncoder().encode(token), let name else { return }
         let names = ["youtube": "youtube", "instagram": "instagram", "facebook": "facebook", "x": "x", "twitter": "x"]

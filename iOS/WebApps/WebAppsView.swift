@@ -12,6 +12,9 @@ struct WebAppsLauncher: View {
     let showSettings: (WebAppService) -> Void
     @AppStorage("webapps.hidden-services") private var hiddenServices = ""
     @AppStorage("webapps.levels-seen") private var levelsSeen = false
+    /// Set once the person has seen the one-level-for-all choice.
+    @AppStorage("webapps.shared-level-chosen") private var sharedLevelChosen = false
+    @State private var showLevelChoice = false
     @State private var toggles = SharedStore.snapshot().toggles
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.verticalSizeClass) private var verticalSizeClass
@@ -68,7 +71,15 @@ struct WebAppsLauncher: View {
         .onReceive(NotificationCenter.default.publisher(for: .slowthWebSettingsChanged)) { _ in
             toggles = SharedStore.snapshot().toggles
         }
-        .onAppear { toggles = SharedStore.snapshot().toggles }
+        .onAppear {
+            toggles = SharedStore.snapshot().toggles
+            // The first visit asks how strict to be; every site starts on Standard.
+            if showsHelpCards && !sharedLevelChosen { showLevelChoice = true }
+        }
+        .sheet(isPresented: $showLevelChoice, onDismiss: { sharedLevelChosen = true }) {
+            WebLevelChoiceSheet { sharedLevelChosen = true }
+                .presentationDetents([.large])
+        }
     }
 
     /// What this tab does, and Safari as one compact row instead of two cards.

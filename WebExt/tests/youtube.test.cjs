@@ -207,7 +207,8 @@ test('YouTube defaults, missing flags and legacy modes never opt into feed block
   }
   for (const shorts of [false, true]) for (const feed of [false, true]) for (const all of [false, true]) for (const hideHomeFeed of [false, true]) {
     const flags = { shorts, feed, all, hideHomeFeed };
-    assert.deepEqual(plain(ns.normalizeSiteSettings('youtube', flags)), { ...flags, autoplayOff: false, hideRelated: false });
+    // Flags missing from older stored settings take the Standard defaults.
+    assert.deepEqual(plain(ns.normalizeSiteSettings('youtube', flags)), { ...flags, autoplayOff: true, hideRelated: false });
   }
 });
 

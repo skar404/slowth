@@ -46,14 +46,21 @@
     reddit: ["following", "hidePromoted", "hideRecommendations", "oldReddit", "all"],
     linkedin: ["networkFeed", "hidePromoted", "hideNews", "all"]
   };
-  const lightDefault = { threads: "following", reddit: "hidePromoted", linkedin: "hidePromoted" };
+  // Every site starts on the Standard mode of the iOS app; TikTok starts blocked.
+  // ⚠️ Mirrors SiteBlockingSettings.defaultFlags in Shared/SharedStore.swift — keep both in sync.
+  const standardDefaults = {
+    youtube: ["shorts", "autoplayOff"],
+    instagram: ["shorts", "feed"],
+    facebook: ["shorts", "feed"],
+    x: ["shorts", "following"],
+    tiktok: ["all"],
+    threads: ["following"],
+    reddit: ["hidePromoted", "hideRecommendations"],
+    linkedin: ["hidePromoted", "hideNews"]
+  };
   ns.DEFAULT_TOGGLES = Object.fromEntries(ns.SITES.map(site => [site, {
-    ...Object.fromEntries(ns.SITE_FEATURES[site].map(feature => [feature, feature === lightDefault[site]])),
-    shorts: ns.SITE_FEATURES[site].includes("shorts"),
-    feed: site === "instagram" || site === "facebook",
-    all: site === "tiktok",
-    ...(site === "instagram" ? { stories: false } : {}),
-    ...(site === "youtube" ? { hideHomeFeed: false } : {})
+    shorts: false, feed: false, all: false,
+    ...Object.fromEntries(ns.SITE_FEATURES[site].map(feature => [feature, standardDefaults[site].includes(feature)]))
   }]));
   ns.SITE_LABELS = { youtube: "YouTube", instagram: "Instagram", tiktok: "TikTok", facebook: "Facebook", x: "X", threads: "Threads", reddit: "Reddit", linkedin: "LinkedIn" };
 

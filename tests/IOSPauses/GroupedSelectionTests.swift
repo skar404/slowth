@@ -2,6 +2,7 @@
 import Foundation
 
 typealias ApplicationToken = String
+typealias ActivityCategoryToken = String
 struct FamilyActivitySelection: Codable {
     var includeEntireCategory = false
     var applicationTokens = Set<String>()
@@ -31,9 +32,10 @@ enum SharedStore {
             let data = try JSONEncoder().encode(saved)
             AppGroup.defaults.set(data, forKey: GroupedApps.key)
             assert((GroupedApps.selection != nil) == (count > 0 && count <= 50))
-            assert(GroupedApps.pickerSelection.includeEntireCategory)
-            assert(GroupedApps.pickerSelection.applicationTokens == tokens,
-                   "Oversized legacy lists must remain editable without dropping apps")
+            assert(!GroupedApps.pickerSelection.includeEntireCategory, "Categories stay categories")
+            assert(GroupedApps.exceedsLimit == (count > 50))
+            assert(GroupedApps.pickerSelection.applicationTokens == (count > 50 ? [] : tokens),
+                   "A list over the limit is replaced, so the picker starts without it")
             assert(Set(GroupedApps.orderedTokens) == tokens)
             assert(GroupedApps.data == data, "Readiness checks must never rewrite a saved selection")
         }
@@ -70,6 +72,47 @@ enum SharedStore {
         assert(GroupedApps.library == ["new", "app-0"], "Remembering is idempotent")
         AppGroup.defaults.set(try JSONEncoder().encode(FamilyActivitySelection()), forKey: GroupedApps.key)
         assert(GroupedApps.selection == nil, "Removing the last app leaves nothing to enforce")
+        // Whole categories are stored and shielded as categories, outside the 50-app limit.
+        var categories = FamilyActivitySelection()
+        categories.categoryTokens = ["social", "games"]
+        AppGroup.defaults.set(try JSONEncoder().encode(categories), forKey: GroupedApps.key)
+        assert(GroupedApps.selection?.categoryTokens == ["social", "games"], "Categories alone are a working list")
+        assert(!GroupedApps.exceedsLimit)
+        assert(!GroupedApps.pickerSelection.includeEntireCategory, "The picker must return categories, not expanded apps")
+        assert(GroupedApps.pickerSelection.categoryTokens == ["social", "games"])
+        assert(Set(GroupedApps.orderedCategories) == ["social", "games"])
+        assert(GroupedApps.addingCategories(["video"]) == ["social", "games", "video"], "Categories are add-only too")
+        let rules = GroupedApps.contentRules
+        assert(rules.shortVideos && rules.stories, "A new category blocks both kinds of content")
+        assert(GroupedApps.blockedSelection(for: [.stories])?.categoryTokens == ["social", "games"])
+        try GroupedApps.setCategorySettings(.init(token: "games", stories: false, soft: true))
+        assert(!GroupedApps.categorySettings(for: "games").soft, "Categories never use soft blocking")
+        assert(GroupedApps.blockedSelection(for: [.stories])?.categoryTokens == ["social"])
+        assert(GroupedApps.blockedSelection(for: [.shortVideos])?.categoryTokens == ["social", "games"])
+        try GroupedApps.stampCategoriesAdded(["social"], at: Date(timeIntervalSince1970: 5))
+        assert(GroupedApps.categoryAddedDate(for: "social") == Date(timeIntervalSince1970: 5))
+        try GroupedApps.forgetCategory("games")
+        assert(GroupedApps.categorySettings(for: "games").stories, "A removed category starts from safe defaults")
+        // Single apps over the limit: nothing is enforced, and the picker may replace the list.
+        var mixed = categories
+        mixed.applicationTokens = Set((0..<51).map { "app-\($0)" })
+        AppGroup.defaults.set(try JSONEncoder().encode(mixed), forKey: GroupedApps.key)
+        assert(GroupedApps.selection == nil && GroupedApps.exceedsLimit)
+        mixed.applicationTokens.remove("app-0")
+        AppGroup.defaults.set(try JSONEncoder().encode(mixed), forKey: GroupedApps.key)
+        assert(GroupedApps.selection != nil && !GroupedApps.exceedsLimit, "50 apps plus categories is enforceable")
+        print("PASS: whole categories, per-category rules, mixed lists, limit only for single apps")
+
+        AppGroup.defaults.removeObject(forKey: GroupedApps.categoryLibraryKey)
+        try GroupedApps.rememberCategories(["social", "games"])
+        try GroupedApps.rememberCategories(["social"])
+        assert(GroupedApps.categoryLibrary == ["social", "games"], "Remembering categories is idempotent")
+        var saved = FamilyActivitySelection(includeEntireCategory: false)
+        saved.applicationTokens = ["app-1"]
+        saved.categoryTokens = ["social"]
+        AppGroup.defaults.set(try JSONEncoder().encode(saved), forKey: GroupedApps.key)
+        assert(GroupedApps.availableCategories == ["games"], "Only categories outside the list are offered back")
+        print("PASS: removed categories come back from Choose apps")
         print("PASS: 50-app boundary, oversized persisted lists remain editable, correction restores readiness, add-only union, added dates, removal")
     }
 }

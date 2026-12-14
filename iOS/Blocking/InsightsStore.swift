@@ -12,10 +12,10 @@ import SQLite3
 enum InsightsKey {
     static let enabled = "insights.enabled"
     static let startedAt = "insights.startedAt"
-    static let showOnApps = "insights.showOnApps"
     static let offerHandled = "insights.offerHandled"
     static let firstLaunchAt = "app.firstLaunchAt"
     static let siteSnapshot = "insights.siteSnapshot"
+    static let screenTimeSince = "insights.screenTimeSince"
 }
 
 enum InsightsMetric {
@@ -193,8 +193,14 @@ enum Insights {
         let value = defaults.double(forKey: InsightsKey.startedAt)
         return value > 0 ? Date(timeIntervalSince1970: value) : nil
     }
-    static var showOnApps: Bool { defaults.object(forKey: InsightsKey.showOnApps) as? Bool ?? true }
     static var offerHandled: Bool { defaults.bool(forKey: InsightsKey.offerHandled) }
+    /// Screen Time from before this date stays hidden: set when the data is deleted
+    /// while Insights stays on. Turning Insights on clears it, so the report shows
+    /// the two weeks before, as on the first time.
+    static var screenTimeSince: Date? {
+        let value = defaults.double(forKey: InsightsKey.screenTimeSince)
+        return value > 0 ? Date(timeIntervalSince1970: value) : nil
+    }
     static var firstLaunchAt: Date? {
         let value = defaults.double(forKey: InsightsKey.firstLaunchAt)
         return value > 0 ? Date(timeIntervalSince1970: value) : nil
@@ -251,6 +257,7 @@ enum Insights {
     }
 
     static func enable(now: Date = Date()) {
+        if !isEnabled { defaults.removeObject(forKey: InsightsKey.screenTimeSince) }
         if startedAt == nil { defaults.set(now.timeIntervalSince1970, forKey: InsightsKey.startedAt) }
         defaults.set(true, forKey: InsightsKey.offerHandled)
         defaults.set(true, forKey: InsightsKey.enabled)
@@ -261,7 +268,6 @@ enum Insights {
         if erasingData { erase() }
     }
 
-    static func setShowOnApps(_ value: Bool) { defaults.set(value, forKey: InsightsKey.showOnApps) }
     static func setOfferHandled() { defaults.set(true, forKey: InsightsKey.offerHandled) }
 
     /// Clears counts and the start date. Pause ledger, leaves and app icons are untouched.
@@ -273,7 +279,6 @@ enum Insights {
         defaults.set(start.timeIntervalSince1970, forKey: InsightsKey.startedAt)
         defaults.set(true, forKey: InsightsKey.offerHandled)
         defaults.set(true, forKey: InsightsKey.enabled)
-        defaults.set(true, forKey: InsightsKey.showOnApps)
         _ = try? database().transaction { ledger in
             ledger = InsightsLedger()
             for offset in 0..<60 {
@@ -296,6 +301,7 @@ enum Insights {
     static func erase(now: Date = Date()) {
         _ = try? database().transaction { $0 = InsightsLedger() }
         defaults.removeObject(forKey: InsightsKey.siteSnapshot)
+        defaults.set(now.timeIntervalSince1970, forKey: InsightsKey.screenTimeSince)
         if isEnabled {
             defaults.set(now.timeIntervalSince1970, forKey: InsightsKey.startedAt)
         } else {

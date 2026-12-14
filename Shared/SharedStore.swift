@@ -111,15 +111,51 @@ struct SiteBlockingSettings: Codable, Equatable {
     var stories: Bool { self[.stories] }
     var hideHomeFeed: Bool { self[.hideHomeFeed] }
 
+    /// Every site starts on the Standard mode (`WebBlockingLevel`); TikTok starts blocked.
+    /// ⚠️ Mirrors WebExt/config.js DEFAULT_TOGGLES — keep both in sync.
     static func defaults(for site: String) -> Self {
-        var settings = Self(shorts: SiteFeature.available(for: site).contains(.shorts),
-                            feed: ["instagram", "facebook"].contains(site), all: site == "tiktok")
+        Self(enabled: defaultFlags(for: site))
+    }
+
+    static func defaultFlags(for site: String) -> Set<String> {
         switch site {
-        case "threads": settings[.following] = true
-        case "reddit", "linkedin": settings[.hidePromoted] = true
-        default: break
+        case "youtube": return ["shorts", "autoplayOff"]
+        case "instagram", "facebook": return ["shorts", "feed"]
+        case "x": return ["shorts", "following"]
+        case "tiktok": return ["all"]
+        case "threads": return ["following"]
+        case "reddit": return ["hidePromoted", "hideRecommendations"]
+        case "linkedin": return ["hidePromoted", "hideNews"]
+        default: return []
         }
-        return settings
+    }
+
+    /// Defaults shipped up to 2026.12.2, before the Standard mode.
+    static func previousDefaultFlags(for site: String) -> Set<String> {
+        switch site {
+        case "youtube", "x": return ["shorts"]
+        case "instagram", "facebook": return ["shorts", "feed"]
+        case "tiktok": return ["all"]
+        case "threads": return ["following"]
+        case "reddit", "linkedin": return ["hidePromoted"]
+        default: return []
+        }
+    }
+
+    init(enabled: Set<String>) {
+        self.init()
+        for raw in enabled { if let feature = SiteFeature(rawValue: raw) { self[feature] = true } }
+    }
+
+    var enabledFlags: Set<String> { Set(flags.filter(\.value).keys) }
+
+    /// One-time move to Standard: a site still on the old defaults was never set up
+    /// by the user, so it takes the new default. Anything the user changed is kept.
+    static func movedToStandardDefaults(_ toggles: [String: Self]) -> [String: Self] {
+        toggles.reduce(into: [:]) { result, entry in
+            let (site, settings) = entry
+            result[site] = settings.enabledFlags == previousDefaultFlags(for: site) ? defaults(for: site) : settings
+        }
     }
 
     static func migrated(_ raw: Any?, site: String) -> Self {
@@ -181,7 +217,6 @@ struct SharedState: Codable, Equatable {
     static let supportedSites = ["youtube", "instagram", "tiktok", "facebook", "x", "threads", "reddit", "linkedin"]
 
     static var defaultState: SharedState {
-        // ⚠️ Mirrors WebExt/config.js DEFAULT_TOGGLES — keep both in sync.
         SharedState(
             toggles: Dictionary(uniqueKeysWithValues: supportedSites.map { ($0, SiteBlockingSettings.defaults(for: $0)) }),
             strictModeUntil: nil,
@@ -311,6 +346,7 @@ struct RealtimeShieldDiagnostics: Codable, Equatable {
 enum SharedStoreKey {
     static let toggles = "toggles" // Legacy modes, retained for migration.
     static let siteBlocking = "siteBlockingV2"
+    static let standardDefaultsMigrated = "siteBlockingStandardDefaults"
     static let strictModeUntil = "strictModeUntil"
     static let strictModeStartedAt = "strictModeStartedAt"
     static let rules = "rules"
@@ -365,12 +401,20 @@ enum SharedStore {
     static func snapshot() -> SharedState {
         let stored = d.dictionary(forKey: SharedStoreKey.siteBlocking)
         let legacy = d.dictionary(forKey: SharedStoreKey.toggles) ?? [:]
-        let toggles = Dictionary(uniqueKeysWithValues: SharedState.supportedSites.map { site in
+        var toggles = Dictionary(uniqueKeysWithValues: SharedState.supportedSites.map { site in
             (site, SiteBlockingSettings.migrated(stored?[site] ?? legacy[site], site: site))
         })
         // Representation-only migration is safe during Strict mode: effective blocking is unchanged.
         if stored == nil {
             d.set(toggles.mapValues { $0.dictionary }, forKey: SharedStoreKey.siteBlocking)
+            // New installs and legacy modes already hold what the user chose.
+            d.set(true, forKey: SharedStoreKey.standardDefaultsMigrated)
+        } else if !d.bool(forKey: SharedStoreKey.standardDefaultsMigrated),
+                  d.double(forKey: SharedStoreKey.strictModeUntil) <= Date().timeIntervalSince1970 {
+            // Moving to Standard can turn a flag off, so it waits for Strict mode to end.
+            toggles = SiteBlockingSettings.movedToStandardDefaults(toggles)
+            d.set(toggles.mapValues { $0.dictionary }, forKey: SharedStoreKey.siteBlocking)
+            d.set(true, forKey: SharedStoreKey.standardDefaultsMigrated)
         }
 
         var until: Date? = nil

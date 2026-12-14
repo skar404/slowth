@@ -27,6 +27,8 @@ for mode in Release Debug; do
     done
     swiftc "${flags[@]}" iOS/WebApps/WebBlockingLevel.swift tests/IOSPauses/WebBlockingLevelTests.swift -o "$output/web-levels"
     "$output/web-levels"
+    swiftc "${flags[@]}" iOS/Views/SofteningWait.swift tests/IOSPauses/SofteningWaitTests.swift -o "$output/softening-wait"
+    "$output/softening-wait"
     swiftc "${flags[@]}" "$module/BlockingRules.swift" tests/IOSPauses/BlockingRulesTests.swift -o "$output/rules"
     "$output/rules"
     swiftc "${flags[@]}" -DGROUPED_APPS_TESTS "$module/BlockingRules.swift" \
