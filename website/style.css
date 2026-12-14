@@ -367,8 +367,6 @@ td { color: var(--studio-muted); }
 }
 .compare-table thead .compare-slowth { border-radius: .6rem .6rem 0 0; }
 .footer-guides { display: flex; flex-wrap: wrap; gap: .35rem 1.2rem; flex-basis: 100%; font-size: .85rem; }
-.footer-badge { flex-basis: 100%; margin: 0; line-height: 0; }
-.footer-badge img { max-width: 100%; height: auto; }
 [dir="rtl"] :is(.works-with-label, caption, thead th) { font-family: var(--studio-sans); letter-spacing: normal; }
 @media (max-width: 700px) {
   .time-section { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
