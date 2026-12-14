@@ -863,6 +863,10 @@
     "source": "The Slowth website is served through GitHub Pages and Cloudflare. Visiting it creates ordinary web requests, so those providers receive connection information such as your IP address. Opening other external links is governed by the destination’s privacy policy. The language links on this page work without cookies or JavaScript.",
     "format": "html"
   },
+  "s6b3f9e1c4a72": {
+    "source": "The English home page footer loads a badge image from launchnest.io. LaunchNest receives your IP address and browser details; no page address or cookies are sent.",
+    "format": "html"
+  },
   "s0c2d4daa93e9": {
     "source": "Children",
     "format": "html"
@@ -1000,7 +1004,11 @@
     "format": "text"
   },
   "s3fc5131562b0": {
-    "source": "Last updated: 5 December 2026",
+    "source": "Last updated: 14 December 2026",
+    "format": "html"
+  },
+  "s1d4c0a7b2e91": {
+    "source": "What changed: a note about the LaunchNest badge on the English home page — <a href=\"#website\">Website and external services</a>.",
     "format": "html"
   },
   "s7e1c8ee8b985": {

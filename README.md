@@ -18,6 +18,10 @@ Everything runs on your device. No account, no subscription, no tracking.
 [![Source checks](https://github.com/skar404/slowth/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/skar404/slowth/actions/workflows/ci.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
+<a href="https://launchnest.io/p/slowth" rel="dofollow" title="slowth.app — Domain Rating by LaunchNest">
+  <img src="https://launchnest.io/api/badge/dr?domain=slowth.app&style=tiny&shape=rect&color=dark" alt="slowth.app Domain Rating" width="240" />
+</a>
+
 [Website](https://slowth.app/) · [Setup guide](https://slowth.app/support.html) · [How it works](#how-in-app-blocking-works) · [Privacy](#privacy) · [Contribute](#contributing)
 
 </div>
