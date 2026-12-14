@@ -83,9 +83,9 @@ def legacy_messages(locale,messages):
  return out
 
 DIGIVATED_BADGE=' · <a href="https://digivated.com/projects/listing/8252ab36-cf35-457d-9046-7fe4e4366071" data-digivated-project="8252ab36-cf35-457d-9046-7fe4e4366071">[ listed on Digivated ]</a>'
-# The image comes from the slowth-badge-proxy Worker (Cloudflare route slowth.app/badge/*),
-# which caches launchnest.io's badge, so visitors never contact LaunchNest.
-LAUNCHNEST_BADGE='<a class="footer-badge" href="https://launchnest.io/p/slowth" style="float:right;line-height:0;opacity:.55;filter:grayscale(1)"><img src="https://slowth.app/badge/launchnest.svg" alt="slowth.app on LaunchNest" width="218" height="20"></a>'
+# LaunchNest's verifier requires the image from launchnest.io (a proxied copy fails it).
+# Lazy loading skips the request for visitors who never reach the footer; no Referer is sent.
+LAUNCHNEST_BADGE='<a class="footer-badge" href="https://launchnest.io/p/slowth" style="float:right;line-height:0;opacity:.55;filter:grayscale(1)"><img src="https://launchnest.io/api/badge/dr?domain=slowth.app&amp;style=tiny&amp;shape=rect&amp;color=light" loading="lazy" referrerpolicy="no-referrer" alt="slowth.app on LaunchNest" width="218" height="20"></a>'
 
 def render(locale,page,messages):
  current=path(locale,page);prefix='../' if '/' in current else ''
