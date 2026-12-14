@@ -35,7 +35,7 @@ class ScopeTests(unittest.TestCase):
         cases = {
             'Shared/Store.swift': {'apps'}, 'iOS/IOSWelcomeView.swift': {'apps'}, 'project.yml': {'apps'},
             'Localization/locales.json': {'apps'}, '.github/workflows/release-ci.yml': {'apps'},
-            'scripts/release_tools/build.py': {'apps'}, 'README.md': {'apps'},
+            'scripts/release_tools/build.py': {'apps'},
             'scripts/future_slowth_app.py': {'apps'}, 'website-other/page.html': {'apps'},
             'WebExt/content/youtube.js': {'apps', 'chrome', 'firefox'},
             'WebExt/_locales/ru/messages.json': {'apps', 'chrome', 'firefox'},
@@ -53,10 +53,23 @@ class ScopeTests(unittest.TestCase):
         mixed = diff(('M', 'website/index.html'), ('A', 'BrowserExtensions/Chrome/x.js'), ('D', 'iOS/a.swift'))
         self.assertEqual(jobs(ci_scope.classify(mixed, 'push')), {'website', 'chrome', 'apps'})
 
-    def test_readme_exception_remains_pr_only_and_modification_only(self):
-        self.assertTrue(ci_scope.classify(diff(('M', 'README.md')), 'pull_request')['readme_only'])
-        for event, status in [('push', 'M'), ('pull_request', 'A'), ('pull_request', 'D')]:
-            self.assertFalse(ci_scope.classify(diff((status, 'README.md')), event)['readme_only'])
+    def test_readme_edit_alone_selects_no_job(self):
+        for event in ['pull_request', 'push']:
+            result = ci_scope.classify(diff(('M', 'README.md')), event)
+            self.assertTrue(result['readme_only'])
+            self.assertEqual(jobs(result), set())
+
+    def test_readme_exception_is_modification_only_and_alone(self):
+        for event in ['pull_request', 'push']:
+            for status in ['A', 'D']:
+                result = ci_scope.classify(diff((status, 'README.md')), event)
+                self.assertFalse(result['readme_only'])
+                self.assertEqual(jobs(result), {'apps'})
+            mixed = ci_scope.classify(diff(('M', 'README.md'), ('M', 'iOS/a.swift')), event)
+            self.assertFalse(mixed['readme_only'])
+            self.assertEqual(jobs(mixed), {'apps'})
+            site = ci_scope.classify(diff(('M', 'README.md'), ('M', 'website/index.html')), event)
+            self.assertEqual(jobs(site), {'website', 'apps'})
 
     def test_uncertain_input_requires_every_source_job(self):
         for raw in [b'', b'M\0website/index.html', b'R100\0website/a\0Shared/a\0', diff(('T', 'website/index.html'))]:
@@ -75,7 +88,7 @@ class ScopeTests(unittest.TestCase):
                  'chrome': ('CHROME_NEEDED', 'CHROME'), 'firefox': ('FIREFOX_NEEDED', 'FIREFOX')}
 
         def env(needed, **results):
-            values = {'SCOPE': 'success'}
+            values = {'SCOPE': 'success', 'README_ONLY': 'false'}
             for job, (flag, result) in pairs.items():
                 values[flag] = 'true' if job in needed else 'false'
                 values[result] = 'success' if job in needed else 'skipped'
@@ -92,7 +105,12 @@ class ScopeTests(unittest.TestCase):
             (env({'chrome'}, SOURCE='success'), False), (env({'apps'}, SOURCE='failure'), False),
             (env({'firefox'}, FIREFOX='failure'), False), (env({'website'}, WEBSITE='failure'), False),
             (env({'website'}, WEBSITE='skipped'), False), (env({'apps'}, CHROME_NEEDED=''), False),
-            (env(set()), False),
+            (env(set()), False), (env(set(), README_ONLY=''), False),
+            (env(set(), README_ONLY='true'), True),
+            (env(set(), README_ONLY='true', SCOPE='failure'), False),
+            (env(set(), README_ONLY='true', SOURCE='success'), False),
+            (env(set(), README_ONLY='true', SOURCE='failure'), False),
+            (env(set(), README_ONLY='true', WEBSITE='cancelled'), False),
         ]
         for values, passes in cases:
             with self.subTest(values=values):
