@@ -82,6 +82,7 @@ def legacy_messages(locale,messages):
  out['s6d142708016c']=SOURCE['s6d142708016c']['source'].replace('Email:',html.escape(target['emailLabel'],quote=False)+':')
  return out
 
+DIGIVATED_BADGE=' · <a href="https://digivated.com/projects/listing/8252ab36-cf35-457d-9046-7fe4e4366071" data-digivated-project="8252ab36-cf35-457d-9046-7fe4e4366071">[ listed on Digivated ]</a>'
 LAUNCHNEST_BADGE='<a class="footer-badge" href="https://launchnest.io/p/slowth" style="float:right;line-height:0;opacity:.55;filter:grayscale(1)"><img src="https://launchnest.io/api/badge/dr?domain=slowth.app&amp;style=tiny&amp;shape=rect&amp;color=light" alt="slowth.app on LaunchNest" width="218" height="20"></a>'
 
 def render(locale,page,messages):
@@ -97,8 +98,8 @@ def render(locale,page,messages):
    return v
   schema=tr(schema);schema['url']=url(locale,page);schema['inLanguage']=locale
   template=template.replace('{{SCHEMA}}','<script type="application/ld+json">\n'+json.dumps(schema,ensure_ascii=False,indent=2).replace('</','<\\/')+'\n</script>')
- # LaunchNest verifies its badge on the listed URL only (https://slowth.app/), so only the English home carries it.
- template=template.replace('{{FOOTER_BADGE}}',LAUNCHNEST_BADGE if (locale,page)==('en','index') else '')
+ # LaunchNest and Digivated verify their badges on the listed URL only (https://slowth.app/), so only the English home carries them.
+ template=template.replace('{{FOOTER_BADGE}}',DIGIVATED_BADGE+LAUNCHNEST_BADGE if (locale,page)==('en','index') else '')
  def substitute(m):
   k=m[1];v=messages[k];return html.escape(v,quote=True) if SOURCE[k]['format']=='text' else v
  result=re.sub(r'\{\{(s[a-f0-9]+)\}\}',substitute,template)
