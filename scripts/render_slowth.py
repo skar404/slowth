@@ -82,7 +82,8 @@ def legacy_messages(locale,messages):
  out['s6d142708016c']=SOURCE['s6d142708016c']['source'].replace('Email:',html.escape(target['emailLabel'],quote=False)+':')
  return out
 
-LAUNCHNEST_BADGE='<a class="footer-badge" href="https://launchnest.io/p/slowth" style="float:right;line-height:0;opacity:.55;filter:grayscale(1)"><img src="https://launchnest.io/api/badge/dr?domain=slowth.app&amp;style=tiny&amp;shape=rect&amp;color=light" alt="slowth.app on LaunchNest" width="218" height="20"></a>'
+# The badge image is proxied by cloudflare/badge-proxy, so visitors never contact launchnest.io.
+LAUNCHNEST_BADGE='<a class="footer-badge" href="https://launchnest.io/p/slowth" style="float:right;line-height:0;opacity:.55;filter:grayscale(1)"><img src="https://slowth.app/badge/launchnest.svg" alt="slowth.app on LaunchNest" width="218" height="20"></a>'
 
 def render(locale,page,messages):
  current=path(locale,page);prefix='../' if '/' in current else ''

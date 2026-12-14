@@ -1,0 +1,7 @@
+name = "slowth-badge-proxy"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+routes = [
+  { pattern = "slowth.app/badge/*", zone_name = "slowth.app" },
+]
