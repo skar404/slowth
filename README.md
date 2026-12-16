@@ -8,11 +8,13 @@
 
 Slowth is a free, open-source short-video blocker for iPhone, iPad and Mac. It takes the endless feed out of social media and leaves the rest.
 On iPhone and iPad it interrupts Instagram Reels, YouTube Shorts and Stories **inside the native apps**.
-In Safari, on Mac too, it removes Shorts and Reels from the page and caps bottomless feeds.
+In Safari, Chrome and Firefox it removes Shorts and Reels from the page and caps bottomless feeds.
 
 Everything runs on your device. No account, no subscription, no tracking.
 
 [![Download on the App Store](https://img.shields.io/badge/Download-App_Store-0D96F6?logo=apple&logoColor=white)](https://apps.apple.com/app/id6764140763)
+[![Available in the Chrome Web Store](https://img.shields.io/badge/Chrome-Web_Store-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/slowth/gkjfheckfpocohpejhaljilbdofagpnh)
+[![Get the Firefox add-on](https://img.shields.io/badge/Firefox-Add--ons-FF7139?logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/en-US/firefox/addon/slowth/)
 [![Latest release](https://img.shields.io/github/v/release/skar404/slowth?label=Release&color=3f6b4b)](https://github.com/skar404/slowth/releases/latest)
 [![Source checks](https://github.com/skar404/slowth/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/skar404/slowth/actions/workflows/ci.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
@@ -40,7 +42,7 @@ If Slowth gives you an evening back, a ⭐ on this repository helps other people
 ## Why Slowth
 
 - **It works inside native apps.** iOS gives developers no way to hide a tab in someone else's app, so most blockers work only in Safari or in a browser of their own. Slowth recognizes Reels, Shorts and Stories on the screen with a small on-device Core ML model and asks Screen Time to shield the app for a short rest. No jailbreak, VPN or configuration profile.
-- **Three ways to block.** Native apps on iPhone and iPad, a Safari extension on iPhone, iPad and Mac, and built-in web apps that open each service with the same filters and no screen recording.
+- **Three ways to block.** Native apps on iPhone and iPad, a browser extension for Safari, Chrome and Firefox, and built-in web apps that open each service with the same filters and no screen recording.
 - **Private by construction.** No Slowth account, analytics, advertising SDK or developer backend. Screen frames are analyzed in memory on the device and are neither saved nor uploaded.
 - **Free and open.** GPLv3, no subscription, no paywall. The App Store build offers optional one-time tips; they unlock nothing.
 - **No third-party libraries.** Apple frameworks, SwiftUI and plain JavaScript; no SDKs or package dependencies to audit.
@@ -73,7 +75,7 @@ The current recognition model covers YouTube Shorts, Instagram Reels and Stories
 
 Any other app in Apple's Screen Time picker, such as TikTok, Snapchat or a game, can be selected for whole-app blocking. Selecting an app does not teach the model to recognize its content.
 
-### In Safari and the built-in Web apps
+### In Safari, Chrome, Firefox and the built-in Web apps
 
 Eight services, each with its own switches. Combine the filters or block the whole site.
 
@@ -103,19 +105,24 @@ Filters act on supported website surfaces and depend on their current layout. Th
 
 [Download Slowth from the App Store](https://apps.apple.com/app/id6764140763) for iPhone, iPad or Mac. On Mac, you can also install the signed and notarized `Slowth-macOS.zip` from [GitHub Releases](https://github.com/skar404/slowth/releases/latest): unzip it and move Slowth.app to Applications.
 
+For other browsers, install the extension from the [Chrome Web Store](https://chromewebstore.google.com/detail/slowth/gkjfheckfpocohpejhaljilbdofagpnh) or [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/slowth/). It works on its own, without the Slowth app.
+
 Choose the kind of protection that works for you:
 
 | Mode | Availability | Screen recording needed? |
 | --- | --- | --- |
 | Safari extension | iOS/iPadOS 16+ and macOS 13+ | No |
+| Chrome extension | Chrome 111+ | No |
+| Firefox add-on | Firefox 142+ | No |
 | Built-in Web apps | iOS/iPadOS 18.4+ | No |
 | Native app protection (real-time detection, beta) | iOS/iPadOS 16+ | Yes, for content recognition |
 
 - **Safari:** enable Slowth in Safari's extension settings, grant website access for the services you want to filter, and choose your restrictions in Slowth.
+- **Chrome and Firefox:** install the extension, allow access to the supported sites if the browser asks, and choose your restrictions from the toolbar button. Settings stay in that browser profile and do not sync with the apps.
 - **Web apps:** open the Web apps section in Slowth and tap a service. Press and hold an icon to change its filters, hide it from the launcher or add a Home Screen shortcut.
 - **Native apps:** grant Screen Time access, select the apps you want to protect, choose the content types, then start the screen broadcast using Apple's system prompt. This mode is optional.
 
-You can use Safari and Web apps without enabling native app protection. If native protection is enabled as well, iOS may shield a website associated with a selected app; an app-only selection does not guarantee that its website remains accessible. On Mac, Slowth provides Safari blocking only, not screen monitoring or native app blocking.
+You can use Safari and Web apps without enabling native app protection. If native protection is enabled as well, iOS may shield a website associated with a selected app; an app-only selection does not guarantee that its website remains accessible. The Mac app provides Safari blocking only, not screen monitoring or native app blocking.
 
 The [step-by-step setup guide](https://slowth.app/support.html) covers permissions, pauses and troubleshooting.
 
@@ -138,6 +145,8 @@ Temporary pauses on iPhone and iPad let you use protected services when necessar
 
 Strict mode locks enabled restrictions for 24 hours and persists across app restarts. Starting with version 2026.11.2, you can cancel a newly enabled Strict mode during its first minute. After that, you can strengthen supported restrictions but cannot weaken them; whole-site blocking cannot be newly enabled while the lock is active. A stricter native-app pause policy can also prevent pauses. Blocking-rule changes are deferred until the lock expires.
 
+In Chrome and Firefox, Strict mode locks the extension's settings, but the extension itself can still be turned off or removed in the browser.
+
 Strict mode is a voluntary commitment tool, not tamper-proof parental control or a guarantee of system-wide enforcement.
 
 ## Limitations
@@ -147,7 +156,7 @@ Strict mode is a voluntary commitment tool, not tamper-proof parental control or
 - **The broadcast sees the whole screen.** While monitoring runs, ReplayKit supplies images of whatever is on screen, which can include other apps and sensitive information. Choosing apps limits what is blocked, not what the broadcast contains. See [Privacy](#privacy).
 - **iOS can stop a broadcast.** Slowth cannot silently restart one for you; return to the app and start monitoring again.
 - **Web filters follow site layouts.** Sites can change in ways that require rule updates.
-- **Mac is Safari only.** Screen monitoring and native app blocking are iPhone and iPad features.
+- **The Mac app is Safari only.** Screen monitoring and native app blocking are iPhone and iPad features.
 - **No Android app.** Android is a proposed research and prototype workstream, not an available product.
 
 <details>
@@ -165,6 +174,8 @@ Slowth does not require its own account and has no analytics, tracking or advert
 
 **Safari:** the extension reads supported pages on your device to apply your selected filters. Preferences are stored locally and shared with the relevant Slowth extensions. Public blocking rules are periodically retrieved over HTTPS from GitHub Gist and cached on the device. These requests do not contain your browsing history, page content, screen frames or selected apps; GitHub receives ordinary connection information, such as your IP address. Strict mode defers applying rule changes.
 
+**Chrome and Firefox:** the extension applies the same filters on your device and keeps its settings in the browser's local extension storage. It downloads the same public rules from GitHub Gist, with no browsing history or page content in the request.
+
 **Web apps:** websites use their own network connections, cookies and sign-in systems. Slowth uses local, persistent profiles separate from Safari, denies website geolocation and motion/orientation permission requests, and applies a bundled list of rules that block selected third-party analytics and tracking requests. Camera and microphone access is subject to WebKit and system permission controls. Slowth may retain a limited same-service page URL locally to restore a session; it excludes URLs containing credentials, queries, fragments and sensitive authentication paths. This is not anonymous or incognito browsing, and the tracking rules do not stop all tracking by websites or their partners. Each destination's privacy policy still applies.
 
 **Native app detection:** ReplayKit supplies screen frames only while the user-started broadcast is active. Frames are analyzed with Core ML on the device; audio is ignored. Neither Debug nor Release builds of this Slowth app save or upload those frames. Dataset capture, motion experiments and archive transfers are part of the separate Slowth Dev application, not this product. Apple represents app selections using privacy-protected tokens stored locally. No remote inference service is needed.
@@ -179,7 +190,7 @@ Read the [privacy policy](https://slowth.app/privacy.html) and inspect the publi
 
 Bug reports, filter fixes and ideas are welcome, in any language. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
-- **Something is blocked that should not be, or the other way round?** Open an [issue](https://github.com/skar404/slowth/issues/new/choose). Include your Slowth version, OS version, device model, affected service, and whether you were using Safari, a Web app or native app detection. Describe the expected and actual behavior; avoid sharing private messages, credentials or other sensitive information.
+- **Something is blocked that should not be, or the other way round?** Open an [issue](https://github.com/skar404/slowth/issues/new/choose). Include your Slowth version, OS version, device model, affected service, and whether you were using Safari, Chrome, Firefox, a Web app or native app detection. Describe the expected and actual behavior; avoid sharing private messages, credentials or other sensitive information.
 - **A website changed and a filter broke?** The website filters are plain JavaScript in [`WebExt/content/`](WebExt/content) with a Node test suite. You can fix and test them without a Mac.
 - **An idea, or a service you would like supported?** Start a [discussion](https://github.com/skar404/slowth/discussions) or use the request form.
 - **Found a security or privacy problem?** Please report it privately; see [SECURITY.md](SECURITY.md).
@@ -192,7 +203,7 @@ You can also visit [Slowth Support](https://slowth.app/support.html) or write to
 | --- | --- |
 | `Shared/`, `App/`, `iOS/` | SwiftUI host apps, settings and platform integration |
 | `WebExt/`, `Extension/`, `ExtensionIOS/` | Website filters, Safari extension and native messaging |
-| `BrowserExtensions/` | Chrome build of the same extension, kept out of the Xcode project ([details](BrowserExtensions/README.md)) |
+| `BrowserExtensions/` | Chrome and Firefox builds of the same extension, kept out of the Xcode project ([details](BrowserExtensions/README.md)) |
 | `iOS/WebApps/` | Embedded WebKit browser, profiles, permissions and lifecycle |
 | `RealtimeShield/` | ReplayKit processing and on-device Core ML recognition |
 | `iOS/Blocking/` and iOS helper extensions | Screen Time enforcement, pauses and shields |
@@ -221,7 +232,7 @@ This repository contains the app targets, shared resources, build/release toolin
 
 ## Releases and verification
 
-Stable versions are published on [GitHub Releases](https://github.com/skar404/slowth/releases) and in the [App Store](https://apps.apple.com/app/id6764140763). Store availability and rollout can vary by platform and region, and TestFlight processing and public App Store publication are separate steps, so the two can briefly show different versions.
+Stable versions are published on [GitHub Releases](https://github.com/skar404/slowth/releases) and in the [App Store](https://apps.apple.com/app/id6764140763). The [Chrome](https://chromewebstore.google.com/detail/slowth/gkjfheckfpocohpejhaljilbdofagpnh) and [Firefox](https://addons.mozilla.org/en-US/firefox/addon/slowth/) extensions are released separately, with their own version numbers. Store availability and rollout can vary by platform and region, and TestFlight processing and public App Store publication are separate steps, so the two can briefly show different versions.
 
 App releases on GitHub normally include a universal, Developer ID-signed and notarized macOS ZIP for direct installation. The iOS IPA and Mac App Store package in GitHub Releases are the artifacts uploaded to TestFlight, published for verification; install store builds through TestFlight (when available to you) or the App Store.
 
