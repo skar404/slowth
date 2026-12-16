@@ -53,11 +53,13 @@
     if (settings.all) {
       const blockedUrl = api.runtime.getURL("blocked.html") + "?host=" + site;
       if (details.url === blockedUrl) return;
+      ns.countInsight?.(site, "blocked");
       api.tabs.update(details.tabId, { url: blockedUrl });
       return;
     }
 
     if (site === "instagram" && settings.stories && /^\/stories(?:\/|$)/.test(url.pathname)) {
+      ns.countInsight?.(site, "redirect");
       api.tabs.update(details.tabId, { url: url.origin + "/" });
       return;
     }
@@ -69,12 +71,14 @@
       if (newPath === BLOCK_TOKEN) {
         const blockedUrl = api.runtime.getURL("blocked.html") + "?host=" + site;
         if (details.url === blockedUrl) return;
+        ns.countInsight?.(site, "shorts");
         api.tabs.update(details.tabId, { url: blockedUrl });
         return;
       }
       if (newPath && newPath !== url.pathname + url.search) {
         const target = url.origin + newPath;
         if (target === details.url) return;
+        ns.countInsight?.(site, "redirect");
         api.tabs.update(details.tabId, { url: target });
       }
     }
@@ -151,7 +155,14 @@
   api.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (!message || typeof message !== "object") return false;
 
+    if (message.type === "insight") {
+      let site = null;
+      try { site = getHostKey(new URL(sender?.url || sender?.tab?.url || "").hostname); } catch (_) {}
+      if (site) ns.countInsight?.(site, message.kind, message.count);
+      return false;
+    }
     if (message.type === "feed-switched") {
+      try { ns.countInsight?.(getHostKey(new URL(sender?.url || sender?.tab?.url || "").hostname), "feed"); } catch (_) {}
       ns.claimFeedReminder().then(sendResponse, () => sendResponse(false));
       return true;
     }

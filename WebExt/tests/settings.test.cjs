@@ -30,11 +30,17 @@ test('defaults and legacy migration preserve each site’s effective blocking', 
   }
 });
 
-test('new networks start with one light filter and honor stored choices', () => {
+test('sites start on the Standard mode and honor stored choices', () => {
   const ns = config();
-  for (const [site, feature] of Object.entries({threads: 'following', reddit: 'hidePromoted', linkedin: 'hidePromoted'})) {
+  const standard = {
+    youtube: ['shorts', 'autoplayOff'], instagram: ['shorts', 'feed'], facebook: ['shorts', 'feed'], x: ['shorts', 'following'],
+    tiktok: ['all'], threads: ['following'], reddit: ['hidePromoted', 'hideRecommendations'], linkedin: ['hidePromoted', 'hideNews']
+  };
+  for (const site of ns.SITES) {
     const initial = ns.normalizeSiteSettings(site, undefined);
-    assert.deepEqual(Object.keys(initial).filter(key => initial[key]), [feature]);
+    assert.deepEqual(Object.keys(initial).filter(key => initial[key]).sort(), [...standard[site]].sort(), site);
+  }
+  for (const [site, feature] of Object.entries({threads: 'following', reddit: 'hidePromoted', linkedin: 'hidePromoted'})) {
     assert.equal(ns.normalizeSiteSettings(site, { [feature]: false })[feature], false);
     assert.equal(ns.normalizeSiteSettings(site, { all: true }).all, true);
   }

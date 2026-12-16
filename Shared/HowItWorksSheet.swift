@@ -34,7 +34,7 @@ struct HowItWorksSheet: View {
                                        icon: "lock.fill", tint: .orange) {
                             Text(AppLocalization.string("For 24 hours, enabled restrictions cannot be turned off. You can add restrictions, but cannot enable whole-site blocking. The timer survives restarts and force-quits."))
                             #if os(iOS)
-                            guideItem(title: String(localized: "Allow pauses in Strict mode", table: "Interface"),
+                            guideItem(title: String(localized: "Allow pauses", table: "Interface"),
                                       text: String(localized: "Enable this before Strict mode if you want temporary access during its 24-hour lock.", table: "Interface"))
                             #endif
                         }
@@ -97,10 +97,8 @@ struct HowItWorksSheet: View {
                        icon: "iphone", tint: .indigo) {
             Text(InAppBlockingCopy.supportedContent)
             Text(String(localized: "Screen Time is needed for app protection. You choose apps and settings after allowing access.", table: "Interface"))
-            Text(String(format: String(localized: "Select up to %d apps to enable blocking.", table: "Interface"),
-                        BlockingRules.maximumSelectedApplications))
             Text(String(localized: "Tap an app to choose its content rules.", table: "Interface"))
-            Text(String(localized: "Choose apps or categories. Only apps are saved; websites are ignored. Reselect a category after installing new apps.", table: "Interface"))
+            Text(String(localized: "Tick a category to block all its apps, including ones you install later. Or pick single apps. Websites are ignored.", table: "Interface"))
         }
     }
 
@@ -149,10 +147,11 @@ struct HowItWorksSheet: View {
         HowItWorksCard(title: String(localized: "Pauses today", table: "Interface"), icon: "leaf", tint: .green) {
             Text(String(localized: "Experimental: apps and Safari share 3 pauses. Recording is not required. iOS may delay restoring restrictions.", table: "Interface"))
             guideItem(title: String(localized: "Settings", table: "Interface") + " → "
-                        + String(localized: "Pause duration", table: "Interface"),
+                        + String(localized: "Pause length", table: "Interface"),
                       text: String(localized: "30 sec", table: "Interface") + " · "
                         + String(format: String(localized: "%lld min", table: "Interface"), 1)
-                        + " · " + String(format: String(localized: "%lld min", table: "Interface"), 3))
+                        + " · " + String(format: String(localized: "%lld min", table: "Interface"), 3)
+                        + " · " + String(format: String(localized: "%lld min", table: "Interface"), 5))
             Text(String(localized: "Applies to new pauses in apps and Safari.", table: "Interface"))
             guideItem(title: String(localized: "Saved leaves", table: "Interface"),
                       text: String(localized: "Unused leaves are saved after each day as a reward.", table: "Interface"))

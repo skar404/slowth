@@ -19,6 +19,29 @@
     });
   }
 
+  // Insights: page-local counts, batched to background (which drops them
+  // unless the user turned Insights on in the app). Never includes URLs.
+  const INSIGHT_KINDS = ["shorts", "feed"];
+  // Optional and best-effort: never let counting affect blocking.
+  const later = typeof setTimeout === "function" ? setTimeout : null;
+  const insightCounts = {};
+  let insightTimer = null;
+  function countInsight(kind, count = 1) {
+    if (!INSIGHT_KINDS.includes(kind) || !(count > 0)) return;
+    insightCounts[kind] = (insightCounts[kind] || 0) + Math.min(1000, Math.floor(count));
+    if (insightTimer || !later) return;
+    insightTimer = later(flushInsights, 5000);
+  }
+  function flushInsights() {
+    insightTimer = null;
+    for (const kind of Object.keys(insightCounts)) {
+      const count = insightCounts[kind];
+      delete insightCounts[kind];
+      if (count > 0) sendMessage({ type: "insight", kind, count });
+    }
+  }
+  try { window.addEventListener("pagehide", flushInsights); } catch (_) {}
+
   function buildHideCss(selectors) {
     if (!Array.isArray(selectors) || !selectors.length) return "";
     // One rule per selector — if a selector is invalid (e.g. nested :has() not
@@ -233,6 +256,7 @@
   }
 
   ns.content = {
+    countInsight,
     overlayCSS,
     blockEntireSite,
     featureEnabled,

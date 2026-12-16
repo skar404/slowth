@@ -73,6 +73,10 @@ struct ContentView: View {
     private let openRests: () throws -> [IOSDetectionRest]
     @StateObject private var state = AppState()
     @StateObject private var tipStore = TipStore()
+    // Not observed here: Insights updates must not re-render this whole screen.
+    private let insights = InsightsModel.shared
+    // Nor opening it: redrawing everything at that moment made the slide stutter.
+    private let insightsScreen = InsightsScreenState.shared
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @AppStorage("iosWelcomeV1Handled") private var welcomeHandled = false
     @AppStorage("shieldNotificationOfferHandled") private var notificationOfferHandled = false
@@ -113,7 +117,6 @@ struct ContentView: View {
     private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
     @State private var webHelp: WebAppsHelpTopic?
     @State private var showAbout = false
-    @State private var showContribution = false
     @State private var showSupportSheet = false
     @State private var showRealtimeBlockingBeta = false
     @State private var showRealtimeRecordingPrompt = false
@@ -134,7 +137,7 @@ struct ContentView: View {
     @State private var showFamilyIconProbe = ProcessInfo.processInfo.arguments.contains("--probe-family-icons")
     #endif
     @State private var showGroupedPicker = false
-    @State private var groupedSelection = FamilyActivitySelection()
+    @State private var appRemoval: AppRemovalRequest?
     @State private var youtubeSelection = FamilyActivitySelection()
     #endif
 
@@ -225,6 +228,12 @@ struct ContentView: View {
                     finishSheetDismissal()
                     return granted
                 },
+                addApps: { selection in
+                    state.lastError = nil
+                    state.addGroupedApps(selection)
+                    defer { state.lastError = nil }
+                    return state.lastError
+                },
                 onAuthorized: {
                     guard showWelcome else { return }
                     selectedSection = 0
@@ -273,23 +282,6 @@ struct ContentView: View {
         .sheet(isPresented: $showAppsPrivacy, onDismiss: finishSheetDismissal) {
             ScreenRecordingSafetySheet()
                 .compactSheetDetents(isCompact: horizontalSizeClass == .compact)
-        }
-        .sheet(isPresented: $showContribution, onDismiss: finishSheetDismissal) {
-            NavigationStack {
-                ScrollView {
-                    contributionContent
-                        .frame(maxWidth: 560, alignment: .leading)
-                        .padding(24)
-                        .frame(maxWidth: .infinity)
-                }
-                .navigationTitle("Help improve Slowth")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { showContribution = false }
-                    }
-                }
-            }
         }
         .sheet(isPresented: $showSupportSheet, onDismiss: finishSheetDismissal) {
             SupportSheet(tipStore: tipStore)
@@ -344,14 +336,10 @@ struct ContentView: View {
         .sheet(isPresented: $showCategoryProbe) { FamilyCategoryProbeSheet() }
         #endif
         .sheet(isPresented: $showGroupedPicker, onDismiss: finishSheetDismissal) {
-            FamilyActivityPickerWrapper(selection: groupedSelection, allowsMultiple: true,
-                selectionLockSeconds: state.groupSelectionRestSeconds,
-                onDone: { selection in
-                    state.lastError = nil
-                    state.saveGroupedSelection(selection)
-                    if state.lastError == nil { showGroupedPicker = false }
-                }, onCancel: { showGroupedPicker = false })
+            AddAppsSheet(state: state) { showGroupedPicker = false }
+                .tint(SlowthAppearance.sage)
         }
+        .removeAppSheet($appRemoval, state: state, onDismiss: finishSheetDismissal)
         .sheet(isPresented: $showYouTubePicker, onDismiss: finishSheetDismissal) {
             FamilyActivityPickerWrapper(
                 selection: youtubeSelection,
@@ -573,7 +561,8 @@ struct ContentView: View {
     private func settingsPanelContent(duo: Bool) -> some View {
         NavigationStack {
             settingsLayout(in: CGSize(width: 384, height: 0), section: 2)
-                .navigationTitle(sectionTitle(2))
+                .modifier(InsightsUnderSettings(model: insights, screen: insightsScreen, settingsTitle: sectionTitle(2),
+                                                backLabel: sectionTitle(2)) { EmptyView() })
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
@@ -619,9 +608,15 @@ struct ContentView: View {
     private func sectionNavigation(_ section: Int) -> some View {
         NavigationStack {
             GeometryReader { geometry in
-                settingsLayout(in: geometry.size, section: section)
+                if section == 2 {
+                    settingsLayout(in: geometry.size, section: section)
+                        .modifier(InsightsUnderSettings(model: insights, screen: insightsScreen, settingsTitle: "",
+                                                        backLabel: sectionTitle(2)) { sectionLabel(section) })
+                } else {
+                    settingsLayout(in: geometry.size, section: section)
+                        .navigationTitle("")
+                }
             }
-            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 sectionToolbar(section)
@@ -660,11 +655,14 @@ struct ContentView: View {
         if section == 1 {
             ToolbarItem(placement: .navigationBarTrailing) { webAppsEditButton }
         }
-        if #available(iOS 26.0, *) {
-            ToolbarItem(placement: .navigationBarLeading) { sectionLabel(section) }
-                .sharedBackgroundVisibility(.hidden)
-        } else {
-            ToolbarItem(placement: .navigationBarLeading) { sectionLabel(section) }
+        // In Settings `InsightsUnderSettings` shows the label or the back button.
+        if section != 2 {
+            if #available(iOS 26.0, *) {
+                ToolbarItem(placement: .navigationBarLeading) { sectionLabel(section) }
+                    .sharedBackgroundVisibility(.hidden)
+            } else {
+                ToolbarItem(placement: .navigationBarLeading) { sectionLabel(section) }
+            }
         }
     }
 
@@ -693,56 +691,56 @@ struct ContentView: View {
             Form {
                 Group {
                 if section == 0 {
+                    strictModeBanner
                     if (isPad || isDuo) && !hasFeatureHeader { heroSection }
                     #if canImport(FamilyControls)
                     #if DEBUG && targetEnvironment(simulator)
                     if ScreenshotPresentation.activeProtection {
                         screenshotProtectionSection(showsHelp: !(isDuo && hasFeatureHeader))
-                    } else if FamilyControlsAuth.isAuthorized(familyControlsAuthorization.authorizationStatus) || previewingRest {
+                    } else if !needsAppSetup || previewingRest {
                         realtimeShieldSection(showsHelp: !(isDuo && hasFeatureHeader))
                     } else {
                         screenTimeAccessSection
-                        appProtectionPreviewSection
                     }
                     #else
-                    if FamilyControlsAuth.isAuthorized(familyControlsAuthorization.authorizationStatus) || previewingRest {
+                    if !needsAppSetup || previewingRest {
                         realtimeShieldSection(showsHelp: !(isDuo && hasFeatureHeader))
                     } else {
                         screenTimeAccessSection
-                        appProtectionPreviewSection
                     }
                     #endif
                     #endif
                 } else {
-                    if !isPad && !isDuo { heroSection }
-                    strictModeSection
-                        .disabled(state.groupSelectionRestSeconds > 0)
+                    strictModeBanner
+                    InsightsSettingsCard(model: insights) { insightsScreen.isOpen = true }
+                    AppIconSection()
                     PauseDurationSettings(strict: disabledByStrict)
+                        .disabled(state.groupSelectionRestSeconds > 0)
+                    WebLevelSettingsSection()
+                    strictModeSection
                         .disabled(state.groupSelectionRestSeconds > 0)
                     #if canImport(FamilyControls)
                     if #unavailable(iOS 26.5) {
-                        Section { ShieldNotificationPermissionView() }
+                        Section {
+                            ShieldNotificationPermissionView()
+                        } header: {
+                            Text(String(localized: "Notifications", table: "Interface"))
+                        }
                     }
                     #endif
-                    Section {
-                        Button { webHelp = .safariExtension } label: {
-                            Label(String(localized: "Enable in Safari"), systemImage: "safari")
-                        }
-                        PausePanel(safari: true, embedded: true, compact: true, sharedBackground: true)
-                            .listRowInsets(EdgeInsets())
-                    } header: {
-                        Text(verbatim: "Safari")
-                    }
                     if #unavailable(iOS 18.4) {
+                        // No Web apps here: Safari setup stays in Settings.
+                        Section {
+                            Button { webHelp = .safariExtension } label: {
+                                Label(String(localized: "Enable in Safari"), systemImage: "safari")
+                            }
+                        } header: {
+                            Text(verbatim: "Safari")
+                        }
                         SafariSiteSettingsSections(state: state, expandedService: $expandedSafariService)
                     }
-                    SafariRulesUpdateSection(state: state)
-                        .disabled(state.groupSelectionRestSeconds > 0)
-                    if #available(iOS 18.4, *) {
-                        WebAppDataSettingsSection()
-                    }
-                    AppIconSection()
-                    helpSection
+                    SettingsAdvancedSection(state: state)
+                    aboutSection
                     #if DEBUG
                     if debugModeEnabled {
                         debugSection
@@ -766,6 +764,11 @@ struct ContentView: View {
             #if DEBUG && targetEnvironment(simulator)
             .task {
                 let arguments = ProcessInfo.processInfo.arguments
+                if section == 2, arguments.contains("--preview-settings-bottom") {
+                    try? await Task.sleep(nanoseconds: 600_000_000)
+                    proxy.scrollTo("settings.about", anchor: .bottom)
+                    return
+                }
                 guard ScreenshotPresentation.activeProtection, section == 0 else { return }
                 let target = arguments.contains("--screenshot-app-detail") ? screenshotExpandedApp :
                     (arguments.contains("--screenshot-scroll-service") ? expandedService : nil)
@@ -884,10 +887,10 @@ struct ContentView: View {
     private var isReadyForReview: Bool {
         guard webAppsRouter.service == nil, selectedSection != 1, restToShow == nil, welcomeHandled, !showWelcome, !welcomeDismissing, !pendingWelcomeSafari, !pendingRecordingPrompt,
               state.lastError == nil, !state.refreshing,
-              webAppSettingsService == nil, webHelp == nil, !showAbout, !showAppsPrivacy, !showContribution, !showSupportSheet, !showRealtimeBlockingBeta,
+              webAppSettingsService == nil, webHelp == nil, !showAbout, !showAppsPrivacy, !showSupportSheet, !showRealtimeBlockingBeta,
               !showRealtimeRecordingPrompt, !showPauseOnlyPrompt, !showStrictModeConfirmation else { return false }
         #if canImport(FamilyControls)
-        guard !isAuthorizingFamilyControls, !showGroupedPicker, !showYouTubePicker else { return false }
+        guard !isAuthorizingFamilyControls, !showGroupedPicker, !showYouTubePicker, appRemoval == nil else { return false }
         #endif
         return true
     }
@@ -957,8 +960,8 @@ struct ContentView: View {
     private func dismissSheetsForIncomingRoute() {
         pendingWelcomeSafari = false
         let hasSheet = restToShow != nil || showWelcome || showRealtimeRecordingPrompt ||
-            showPauseOnlyPrompt || webAppSettingsService != nil || webHelp != nil || showAbout || showAppsPrivacy || showContribution ||
-            showSupportSheet || showRealtimeBlockingBeta || showGroupedPicker || showYouTubePicker
+            showPauseOnlyPrompt || webAppSettingsService != nil || webHelp != nil || showAbout || showAppsPrivacy ||
+            showSupportSheet || showRealtimeBlockingBeta || showGroupedPicker || showYouTubePicker || appRemoval != nil
         if hasSheet { shieldPrompt.beginDismissal() }
         restToShow = nil
         closeWelcome()
@@ -968,11 +971,11 @@ struct ContentView: View {
         webHelp = nil
         showAbout = false
         showAppsPrivacy = false
-        showContribution = false
         showSupportSheet = false
         showRealtimeBlockingBeta = false
         showGroupedPicker = false
         showYouTubePicker = false
+        appRemoval = nil
         showStrictModeConfirmation = false
     }
 
@@ -1020,11 +1023,11 @@ struct ContentView: View {
     }
 
     private var presentationIsIdle: Bool {
-        guard !webAppsRouter.isDismissing, !shieldPrompt.waitingForDismissal, restToShow == nil, !showWelcome, !welcomeDismissing, webAppSettingsService == nil, webHelp == nil, !showAbout, !showAppsPrivacy, !showContribution,
+        guard !webAppsRouter.isDismissing, !shieldPrompt.waitingForDismissal, restToShow == nil, !showWelcome, !welcomeDismissing, webAppSettingsService == nil, webHelp == nil, !showAbout, !showAppsPrivacy,
               !showSupportSheet, !showRealtimeBlockingBeta, !showRealtimeRecordingPrompt, !showPauseOnlyPrompt,
               !showStrictModeConfirmation, state.lastError == nil else { return false }
         #if canImport(FamilyControls)
-        guard !isAuthorizingFamilyControls, !showGroupedPicker, !showYouTubePicker else { return false }
+        guard !isAuthorizingFamilyControls, !showGroupedPicker, !showYouTubePicker, appRemoval == nil else { return false }
         #endif
         return true
     }
@@ -1087,16 +1090,28 @@ struct ContentView: View {
         #endif
     }
 
+    /// One empty state until protection is set up: no Screen Time access yet,
+    /// or access without a single app (and no recording to stop).
+    private var needsAppSetup: Bool {
+        guard FamilyControlsAuth.isAuthorized(familyControlsAuthorization.authorizationStatus) else { return true }
+        return !(GroupedApps.isEnabled && GroupedApps.selection != nil) && !state.snapshot.broadcastActive
+    }
+
     private var screenTimeAccessSection: some View {
         Section {
-            VStack(alignment: .leading, spacing: 14) {
-                Image(systemName: "leaf.fill")
-                    .font(.title2)
-                    .foregroundStyle(SlowthAppearance.sage)
+            VStack(spacing: 10) {
+                // The icon the user picked in Settings, original by default.
+                Image((UIApplication.shared.alternateIconName ?? "AppIcon") + "Preview")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 96, height: 96)
+                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                     .accessibilityHidden(true)
-                Text(String(localized: "Continue setup", table: "Interface"))
+                Text(String(localized: "Block Shorts and Reels in apps", table: "Interface"))
                     .font(.title2.bold())
-                Text(String(localized: "Choose at least one app to start recording.", table: "Interface"))
+                    .padding(.top, 6)
+                    .accessibilityAddTraits(.isHeader)
+                Text(String(localized: "Slowth keeps YouTube and Instagram open, and blocks only short videos and Stories.", table: "Interface"))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Button(action: openWelcome) {
@@ -1106,21 +1121,35 @@ struct ContentView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .buttonBorderShape(.capsule)
+                .padding(.top, 10)
                 .accessibilityIdentifier("welcome.setup")
+                Button(action: openSafariInstead) {
+                    Text(String(localized: "Use Safari instead", table: "Interface"))
+                        .font(.subheadline.weight(.semibold))
+                        .frame(minHeight: 44)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityIdentifier("apps.useSafari")
             }
-            .padding(.vertical, 12)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .padding(.top, 16)
+            .padding(.bottom, 4)
             .id("broadcast")
+        } footer: {
+            if !FamilyControlsAuth.isAuthorized(familyControlsAuthorization.authorizationStatus) {
+                Text(String(localized: "Needs Screen Time access. Nothing leaves your device.", table: "Interface"))
+            }
         }
     }
 
-    private var appProtectionPreviewSection: some View {
-        Section {
-            Button(action: openWelcome) {
-                Label(String(localized: "Selected apps", table: "Interface"), systemImage: "square.stack.3d.up")
-            }
-        } footer: {
-            Text(String(localized: "Screen Time is needed for app protection. You choose apps and settings after allowing access.", table: "Interface"))
+    /// Same destination as the welcome sheet's Safari button, without the sheet.
+    private func openSafariInstead() {
+        if #available(iOS 18.4, *) {
+            selectedSection = 1
+            selectedDuoSection = 1
         }
+        webHelp = .safariExtension
     }
 
     #if DEBUG && targetEnvironment(simulator)
@@ -1144,7 +1173,7 @@ struct ContentView: View {
             }
         }
         if ProcessInfo.processInfo.arguments.contains("--screenshot-empty-apps") {
-            GroupedAppSelectionSection(state: state, tokens: [], onChoose: {})
+            GroupedAppSelectionSection(state: state, tokens: [], removal: .constant(nil), onChoose: {})
         } else {
             Section {
                 ForEach($screenshotApps, id: \.token) { $app in
@@ -1161,10 +1190,12 @@ struct ContentView: View {
                                 .accessibilityHidden(true)
                             AppBlockingSummaryRow(title: Text(app.token), rules: rules)
                         }
+                        .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
                     }
                     .id(app.token)
                 }
-                Button(String(localized: "Edit apps", table: "Interface")) {}
+                Text(String(localized: "Edit apps", table: "Interface"))
+                    .foregroundStyle(SlowthAppearance.sage)
             } header: { Text(String(localized: "Selected apps", table: "Interface")) }
         }
     }
@@ -1200,8 +1231,8 @@ struct ContentView: View {
                 .listRowSeparator(.hidden)
             }
         }
-        GroupedAppSelectionSection(state: state, tokens: tokens) {
-            groupedSelection = GroupedApps.pickerSelection
+        GroupedAppSelectionSection(state: state, tokens: tokens, removal: $appRemoval) {
+            state.lastError = nil
             showGroupedPicker = true
         }
         .id(configured || state.snapshot.broadcastActive ? "selectedApps" : "broadcast")
@@ -1226,89 +1257,64 @@ struct ContentView: View {
                         else { state.setStrictMode(false) }
                     }
                 )) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(String(localized: "Strict mode", table: "Interface"))
-                        if state.snapshot.canCancelStrictMode(at: context.date),
-                           let deadline = state.snapshot.strictModeCancellationUntil {
-                            HStack {
-                                Text(String(localized: "Cancel"))
-                                Text(deadline, style: .timer).monospacedDigit()
-                            }.font(.caption).foregroundStyle(.secondary)
+                    Label {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(String(localized: "Strict mode", table: "Interface"))
+                            if state.snapshot.canCancelStrictMode(at: context.date),
+                               let deadline = state.snapshot.strictModeCancellationUntil {
+                                HStack {
+                                    Text(String(localized: "Cancel"))
+                                    Text(deadline, style: .timer).monospacedDigit()
+                                }.font(.caption).foregroundStyle(.secondary)
+                            }
                         }
+                    } icon: {
+                        Image(systemName: "lock")
+                            .foregroundStyle(SlowthAppearance.pause)
                     }
                 }
                 .tint(isPad ? .green : SlowthAppearance.sage)
                 .disabled(disabledByStrict && !state.snapshot.canCancelStrictMode(at: context.date))
             }
-            Toggle(String(localized: "Allow pauses in Strict mode", table: "Interface"), isOn: Binding(
+            Toggle(String(localized: "Allow pauses", table: "Interface"), isOn: Binding(
                 get: { SharedStore.pausesAllowedInStrictMode },
                 set: { state.setPausesAllowedInStrictMode($0) }
             ))
             .tint(isPad ? .green : SlowthAppearance.sage)
             .disabled(disabledByStrict && !SharedStore.pausesAllowedInStrictMode)
-            if let until = state.snapshot.strictModeUntil, disabledByStrict {
-                Text(String(localized: "Locked until \(L10n.dateTime(until))"))
-                    .font(.footnote).foregroundStyle(.secondary)
-            }
+        } header: {
+            Text(String(localized: "Strict mode", table: "Interface"))
         } footer: {
-            Text(String(localized: "Enabled restrictions are locked for 24 hours.", table: "Interface")) + Text(verbatim: " ") + Text(AppLocalization.string("You can turn Strict mode off during the first minute."))
+            Text(String(localized: "Locks your restrictions for 24 hours. You can undo it in the first minute.", table: "Interface"))
         }
     }
 
-    private var contributionContent: some View {
-            VStack(alignment: .leading, spacing: 16) {
-                Label {
-                    Text(String(localized: "Help improve in-app blocking"))
-                        .font(.title3.weight(.semibold))
-                } icon: {
-                    Image(systemName: "heart.text.clipboard")
-                        .foregroundStyle(.tint)
-                }
-
-                Text(AppLocalization.string("Slowth may miss content or block a regular app screen by mistake. If this happens, you can report it using Send feedback below."))
-
-                Link(destination: realtimeBlockingFeedbackURL) {
-                    Label(String(localized: "Send feedback"), systemImage: "envelope")
-                        .font(.subheadline.weight(.semibold))
-                        .frame(maxWidth: .infinity, minHeight: 32)
-                }
-                .buttonStyle(.borderedProminent)
-                .accessibilityIdentifier("contribution.feedback")
+    /// Shown on Apps and Settings while Strict mode holds the lock.
+    @ViewBuilder
+    private var strictModeBanner: some View {
+        if disabledByStrict, let until = state.snapshot.strictModeUntil {
+            Section {
+                StrictModeBanner(until: until)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
             }
-            .font(.subheadline)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.vertical, 10)
+        }
     }
 
     private var heroSection: some View {
         Section {
-            Group {
-                if !isPad && !isDuo {
-                    VStack(spacing: 10) {
-                        let layout = dynamicTypeSize.isAccessibilitySize
-                            ? AnyLayout(VStackLayout(spacing: 10))
-                            : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
-                        layout {
-                            featureCards(compact: false, flexible: true, includeSupport: false)
-                        }
-                        if FeatureFlags.tipsEnabled { phoneSupportCard }
-                    }
-                    .padding(.vertical, 12)
-                } else {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        Group {
-                            if isDuo {
-                                HStack(spacing: 12) { featureCards(compact: true) }
-                                    .frame(width: 720)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            } else {
-                                HStack(spacing: 12) { featureCards(compact: false) }
-                            }
-                        }
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 12)
+            ScrollView(.horizontal, showsIndicators: false) {
+                Group {
+                    if isDuo {
+                        HStack(spacing: 12) { featureCards(compact: true) }
+                            .frame(width: 720)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        HStack(spacing: 12) { featureCards(compact: false) }
                     }
                 }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
             }
             .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
@@ -1318,16 +1324,6 @@ struct ContentView: View {
 
     @ViewBuilder
     private func featureCards(compact: Bool, flexible: Bool = false, includeSupport: Bool = true) -> some View {
-        IOSFeatureCard(
-            title: String(localized: "Help improve"),
-            subtitle: String(localized: "In-app blocking") + " 👉👈",
-            icon: "heart.text.clipboard",
-            gradient: [Color(red: 0.12, green: 0.65, blue: 0.57),
-                       Color(red: 0.08, green: 0.43, blue: 0.49)],
-            action: { showContribution = true }, compact: compact, flexible: flexible
-        )
-        .accessibilityIdentifier("contribution.card")
-
         howItWorksFeatureCard(compact: compact, flexible: flexible)
         if includeSupport && FeatureFlags.tipsEnabled {
             IOSFeatureCard(
@@ -1383,71 +1379,64 @@ struct ContentView: View {
         }
     }
 
-    private var phoneSupportCard: some View {
-        Button { showSupportSheet = true } label: {
-            HStack(spacing: 10) {
-                Image(systemName: "heart.fill")
-                    .font(.body)
-                Text(String(localized: "Tip the developer"))
-                    .font(.subheadline.weight(.semibold))
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.forward")
-                    .font(.caption.weight(.semibold))
-            }
-            .foregroundStyle(.white)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-            .background(LinearGradient(
-                colors: [Color(red: 0.95, green: 0.42, blue: 0.55), Color(red: 0.85, green: 0.20, blue: 0.45)],
-                startPoint: .leading, endPoint: .trailing))
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("support.card")
-    }
-
-    private var helpSection: some View {
+    private var aboutSection: some View {
         Section {
-            Link(destination: AppReviewCoordinator.reviewURL) {
-                HStack {
-                    Text(String(localized: "Rate Slowth"))
-                    Spacer()
-                    Image(systemName: "star")
-                        .foregroundStyle(.secondary)
-                }
+            Button { showAppsPrivacy = true } label: {
+                settingsLinkRow(String(localized: "Privacy & screen recording", table: "Interface"))
             }
-            Group {
-                Link(destination: feedbackURL) {
-                    HStack {
-                        Text(String(localized: "Send feedback"))
-                        Spacer()
-                        Image(systemName: "envelope")
-                            .foregroundStyle(.secondary)
-                    }
-                }
+            .tint(.primary)
+            .accessibilityIdentifier("settings.privacy")
+            Link(destination: feedbackURL) {
+                settingsLinkRow(String(localized: "Send feedback"))
             }
-
+            .tint(.primary)
+            .accessibilityIdentifier("settings.feedback")
+            if FeatureFlags.tipsEnabled {
+                Button { showSupportSheet = true } label: {
+                    settingsLinkRow(String(localized: "Support Slowth"), accent: "heart.fill")
+                }
+                .tint(.primary)
+                .accessibilityIdentifier("support.card")
+            }
         } header: {
-            Text(String(localized: "Feedback & Support"))
+            Text(String(localized: "About", table: "Interface"))
         } footer: {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(spacing: 4) {
                 #if DEBUG
                 Button(action: appVersionTapped) {
-                    Text(appVersion)
+                    Text(verbatim: "Slowth " + appVersion)
                 }
                 .buttonStyle(.plain)
-                #else
-                Text(appVersion)
-                #endif
                 if let evidence = BuildProvenance.current {
                     Link(destination: evidence.runURL) {
                         Text(verbatim: "CI · \(evidence.shortCommit)")
                     }
                 }
+                #else
+                Text(verbatim: "Slowth " + appVersion)
+                #endif
             }
+            .frame(maxWidth: .infinity)
+            .padding(.top, 8)
         }
+        .id("settings.about")
+    }
+
+    private func settingsLinkRow(_ title: String, accent: String? = nil) -> some View {
+        HStack {
+            Text(title).foregroundStyle(.primary)
+            Spacer()
+            if let accent {
+                Image(systemName: accent)
+                    .foregroundStyle(Color(red: 0.85, green: 0.20, blue: 0.45))
+                    .accessibilityHidden(true)
+            }
+            Image(systemName: "chevron.forward")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
+        }
+        .contentShape(Rectangle())
     }
 
     #if DEBUG
@@ -1471,8 +1460,7 @@ struct ContentView: View {
     }
 
     private var deviceInfo: String {
-        let device = UIDevice.current
-        return "\(device.systemName) \(device.systemVersion), \(device.model)"
+        DeviceModel.feedbackLine(hasHinge: hasDeviceHinge)
     }
 
     private var feedbackURL: URL {
@@ -1851,15 +1839,6 @@ private extension ContentView {
         .allowsHitTesting(false)
     }
 
-    var contributionPreview: some View {
-        NavigationStack {
-            ScrollView {
-                contributionContent.padding(24)
-            }
-            .navigationTitle("Help improve Slowth")
-            .navigationBarTitleDisplayMode(.inline)
-        }
-    }
 }
 
 #Preview("Apps · iPhone") {
@@ -1881,9 +1860,6 @@ private extension ContentView {
     ContentView(previewSection: 0).previewLayout
         .environment(\.horizontalSizeClass, .regular)
 }
-#Preview("Contribute") {
-    ContentView(previewSection: 2).contributionPreview
-}
 #Preview("Support · iOS") {
     SupportSheet(tipStore: TipStore())
 }
@@ -1899,6 +1875,9 @@ private struct AppBlockingDisclosure<Token: Hashable & Codable, RowLabel: View>:
     @Binding var expandedToken: Token?
     let strict: Bool
     let restSeconds: Int
+    /// Soft blocking needs one app's usage events; categories can't have it.
+    var allowsSoft = true
+    var onRemove: (() -> Void)? = nil
     @ViewBuilder let label: (AppBlockingRuleSummary) -> RowLabel
 
     var body: some View {
@@ -1920,6 +1899,7 @@ private struct AppBlockingDisclosure<Token: Hashable & Codable, RowLabel: View>:
             Toggle(String(localized: "Stories", table: "Interface"), isOn: $settings.stories)
                 .disabled(strict && settings.stories)
                 .accessibilityIdentifier("apps.rule.stories")
+            if allowsSoft {
             Toggle(isOn: $settings.soft) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(String(localized: "Soft blocking", table: "Interface"))
@@ -1932,6 +1912,23 @@ private struct AppBlockingDisclosure<Token: Hashable & Codable, RowLabel: View>:
             }
             .disabled(strict && !settings.soft)
             .accessibilityIdentifier("apps.rule.soft")
+            }
+            if let onRemove {
+                VStack(alignment: .leading, spacing: 4) {
+                    // Deliberately quiet: small grey text, and only the text itself is tappable, not the row.
+                    Button(String(localized: "Remove…", table: "Interface"), action: onRemove)
+                        .font(.footnote)
+                        .foregroundStyle(.tertiary)
+                        .buttonStyle(.borderless)
+                        .disabled(strict)
+                        .accessibilityIdentifier("apps.rule.remove")
+                    if strict {
+                        Text(String(localized: "In Strict mode apps can't be removed.", table: "Interface"))
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
         } label: {
             label(AppBlockingRuleSummary(settings: settings))
         }
@@ -1939,13 +1936,21 @@ private struct AppBlockingDisclosure<Token: Hashable & Codable, RowLabel: View>:
     }
 }
 
+/// App name with its blocked content as tags; tags move under the name when they don't fit.
 private struct AppBlockingSummaryRow<Title: View>: View {
     let title: Title
     let rules: AppBlockingRuleSummary
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            title
-            rules
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                title.lineLimit(1)
+                Spacer(minLength: 8)
+                rules
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                title
+                rules
+            }
         }
         .padding(.vertical, 4)
     }
@@ -1959,14 +1964,30 @@ private struct AppBlockingRuleSummary: View {
         shortVideos = settings.shortVideos; stories = settings.stories; soft = settings.soft
     }
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            if shortVideos { Text(String(localized: "Short videos (Shorts / Reels)", table: "Interface")) }
-            if stories { Text(String(localized: "Stories", table: "Interface")) }
-            if !shortVideos && !stories { Text(String(localized: "Content blocking off", table: "Interface")) }
-            if soft { Text(String(localized: "Soft blocking", table: "Interface")) }
+        HStack(spacing: 6) {
+            // A brand-like word everyone recognises; deliberately not translated.
+            if shortVideos { RuleTag("Reels", color: SlowthAppearance.sage) }
+            if stories { RuleTag(String(localized: "Stories", table: "Interface"), color: SlowthAppearance.sage) }
+            if !shortVideos && !stories { RuleTag(String(localized: "Off"), color: .secondary) }
+            // Soft lets the app open briefly, so it reads as a mode, not as something blocked.
+            if soft { RuleTag(String(localized: "Soft", table: "Interface"), color: SlowthAppearance.pause) }
         }
-        .font(.caption)
-        .foregroundStyle(.secondary)
+        .fixedSize()
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct RuleTag: View {
+    let text: String
+    let color: Color
+    init(_ text: String, color: Color) { self.text = text; self.color = color }
+    var body: some View {
+        Text(text)
+            .font(.caption.weight(.medium))
+            .foregroundStyle(color)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 3)
+            .background(color.opacity(0.14), in: Capsule())
     }
 }
 
@@ -1976,8 +1997,13 @@ private struct AppBlockingRuleSummary: View {
 struct GroupedAppSelectionSection: View {
     @ObservedObject var state: AppState
     let tokens: [ApplicationToken]
+    @Binding var removal: AppRemovalRequest?
     let onChoose: () -> Void
     @State private var expandedToken: ApplicationToken?
+    @State private var expandedCategory: ActivityCategoryToken?
+
+    /// Adding tightens protection, so only an unfinished detection rest blocks it.
+    private var addDisabled: Bool { state.groupSelectionRestSeconds > 0 }
 
     var body: some View {
         selectionSection
@@ -1986,67 +2012,148 @@ struct GroupedAppSelectionSection: View {
             }
     }
 
+    private func requestRemoval(_ token: ApplicationToken) {
+        guard !state.snapshot.isStrictModeActive, state.groupSelectionRestSeconds == 0 else { return }
+        removal = AppRemovalRequest(token: token)
+    }
+
+    /// A plain row that opens Slowth's own Choose apps screen; Screen Time's
+    /// picker is one more tap away there.
+    private var editAppsButton: some View {
+        Button(action: onChoose) {
+            HStack {
+                Text(String(localized: "Edit apps", table: "Interface"))
+                    .foregroundStyle(addDisabled ? Color.secondary : SlowthAppearance.sage)
+                Spacer()
+                if addDisabled {
+                    Text(String(localized: "Pause", table: "Interface"))
+                    Text(Duration.seconds(state.groupSelectionRestSeconds).formatted(.time(pattern: .minuteSecond)))
+                        .monospacedDigit()
+                }
+            }
+        }
+        .disabled(addDisabled)
+        .accessibilityIdentifier("apps.group.choose")
+    }
+
+    /// Whole categories, shielded as categories: no 50-app limit, and apps
+    /// installed later are covered too.
+    private var categories: [ActivityCategoryToken] { GroupedApps.orderedCategories }
+
+    private func requestCategoryRemoval(_ token: ActivityCategoryToken) {
+        guard !state.snapshot.isStrictModeActive, state.groupSelectionRestSeconds == 0 else { return }
+        removal = AppRemovalRequest(category: token)
+    }
+
     @ViewBuilder
     private var selectionSection: some View {
-        if !BlockingRules.supportsApplicationCount(tokens.count) {
+        if GroupedApps.exceedsLimit {
             Section {
-                Text(String(format: String(localized: "Select up to %d apps to enable blocking.", table: "Interface"),
-                            BlockingRules.maximumSelectedApplications))
-                    .foregroundStyle(.red)
-                    .accessibilityIdentifier("apps.selection.limit")
-                Text(verbatim: "\(tokens.count) / \(BlockingRules.maximumSelectedApplications)")
-                    .font(.footnote.monospacedDigit())
-                Button(String(localized: "Edit apps", table: "Interface"), action: onChoose)
-                    .disabled(state.snapshot.isStrictModeActive || state.groupSelectionRestSeconds > 0)
-                    .accessibilityIdentifier("apps.group.choose")
+                // iOS shields nothing past 50 single apps, so this list protects nothing
+                // until it's shorter or replaced by categories in the picker.
+                ApplicationLimitBanner(count: tokens.count)
+                    .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
+                editAppsButton
+                ForEach(tokens, id: \.self) { token in
+                    Label(token).labelStyle(.titleAndIcon)
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            if !state.snapshot.isStrictModeActive {
+                                Button(String(localized: "Remove…", table: "Interface")) { requestRemoval(token) }
+                                    .tint(.gray)
+                            }
+                        }
+                }
             } header: {
                 Text(String(localized: "Selected apps", table: "Interface"))
+            } footer: {
+                Text(String(localized: "Choosing apps now replaces this list.", table: "Interface"))
             }
-        } else if tokens.isEmpty {
+        } else if tokens.isEmpty && categories.isEmpty {
             Section {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(String(localized: "Choose at least one app to enable blocking.", table: "Interface"))
                         .foregroundStyle(.secondary)
-                    Button(action: onChoose) {
-                        Label(String(localized: "Choose apps", table: "Interface"), systemImage: "plus")
-                            .foregroundStyle(Color(uiColor: .systemBackground))
-                            .frame(maxWidth: .infinity, minHeight: 32)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(state.snapshot.isStrictModeActive || state.groupSelectionRestSeconds > 0)
-                    .accessibilityIdentifier("apps.group.choose")
                 }
                 .padding(.vertical, 8)
-            }
-        } else {
-            Section {
-                ForEach(tokens, id: \.self) { token in
-                    AppBlockingDisclosure(settings: Binding(
-                        get: { GroupedApps.settings(for: token) },
-                        set: { state.setAppBlockingSettings($0) }
-                    ), expandedToken: $expandedToken, strict: state.snapshot.isStrictModeActive,
-                       restSeconds: state.groupSelectionRestSeconds) { rules in
-                        AppBlockingSummaryRow(title: Label(token).labelStyle(.titleAndIcon), rules: rules)
-                    }
-                }
-                Button(action: onChoose) {
-                    HStack {
-                        Text(String(localized: "Edit apps", table: "Interface"))
-                        Spacer()
-                        if state.groupSelectionRestSeconds > 0 {
-                            Text(String(localized: "Pause", table: "Interface"))
-                            Text(Duration.seconds(state.groupSelectionRestSeconds).formatted(.time(pattern: .minuteSecond)))
-                                .monospacedDigit()
-                        } else { Image(systemName: "plus.forwardslash.minus") }
-                    }
-                }
-                .disabled(state.snapshot.isStrictModeActive || state.groupSelectionRestSeconds > 0)
-                .accessibilityIdentifier("apps.group.choose")
+                editAppsButton
             } header: {
                 Text(String(localized: "Selected apps", table: "Interface"))
-
+            }
+        } else {
+            if !categories.isEmpty {
+                Section {
+                    ForEach(categories, id: \.self) { token in
+                        AppBlockingDisclosure(settings: Binding(
+                            get: { GroupedApps.categorySettings(for: token) },
+                            set: { state.setCategoryBlockingSettings($0) }
+                        ), expandedToken: $expandedCategory, strict: state.snapshot.isStrictModeActive,
+                           restSeconds: state.groupSelectionRestSeconds, allowsSoft: false,
+                           onRemove: { requestCategoryRemoval(token) }) { rules in
+                            HStack(spacing: 12) {
+                                Label(token).labelStyle(.iconOnly)
+                                AppBlockingSummaryRow(title: VStack(alignment: .leading, spacing: 2) {
+                                    Label(token).labelStyle(.titleOnly)
+                                    Text(String(localized: "All apps, new ones too", table: "Interface"))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }, rules: rules)
+                            }
+                            .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+                        }
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            if !state.snapshot.isStrictModeActive && state.groupSelectionRestSeconds == 0 {
+                                Button(String(localized: "Remove…", table: "Interface")) { requestCategoryRemoval(token) }
+                                    .tint(.gray)
+                                    .accessibilityIdentifier("apps.category.remove")
+                            }
+                        }
+                    }
+                    if tokens.isEmpty { editAppsButton }
+                } header: {
+                    Text(String(localized: "Categories", table: "Interface"))
+                } footer: {
+                    if tokens.isEmpty { categoriesFooter }
+                }
+            }
+            if !tokens.isEmpty {
+                Section {
+                    ForEach(tokens, id: \.self) { token in
+                        AppBlockingDisclosure(settings: Binding(
+                            get: { GroupedApps.settings(for: token) },
+                            set: { state.setAppBlockingSettings($0) }
+                        ), expandedToken: $expandedToken, strict: state.snapshot.isStrictModeActive,
+                           restSeconds: state.groupSelectionRestSeconds,
+                           onRemove: { requestRemoval(token) }) { rules in
+                            HStack(spacing: 12) {
+                                Label(token).labelStyle(.iconOnly)
+                                AppBlockingSummaryRow(title: Label(token).labelStyle(.titleOnly), rules: rules)
+                            }
+                            // Full-width separator, under the icon too (iOS would start it at the first text: a tag).
+                            .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+                        }
+                        // Grey, not destructive red: removal is a considered step, not a gesture.
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            if !state.snapshot.isStrictModeActive && state.groupSelectionRestSeconds == 0 {
+                                Button(String(localized: "Remove…", table: "Interface")) { requestRemoval(token) }
+                                    .tint(.gray)
+                                    .accessibilityIdentifier("apps.row.remove")
+                            }
+                        }
+                    }
+                    editAppsButton
+                } header: {
+                    Text(String(localized: "Selected apps", table: "Interface"))
+                } footer: {
+                    categoriesFooter
+                }
             }
         }
+    }
+
+    private var categoriesFooter: some View {
+        Text(String(localized: "A category covers every app in it, including apps you install later.", table: "Interface"))
+            + Text(verbatim: " ")
+            + Text(String(localized: "Adding is instant. Removing takes a moment on purpose.", table: "Interface"))
     }
 }
 

@@ -1,3 +1,5 @@
+import Foundation
+
 // Frozen pre-refactor decisions, exhaustively compared to the pure rules.
 @main enum BlockingRuleChecks {
     static func main() {
@@ -127,6 +129,20 @@
         assert(BlockingRules.decide(c, .shieldRequest).shield == .clear)
         c.activePause = false
         assert(BlockingRules.decide(c, .shieldRequest).shield == .block)
+        // Add/Remove: first-seen dates are kept, removal touches only its app.
+        let early = Date(timeIntervalSince1970: 1_000), late = Date(timeIntervalSince1970: 2_000)
+        var listed = AppBlockingConfiguration<String>(apps: [.init(token: "a", soft: true)])
+        listed = listed.stampingAdded(["a", "b"], at: early)
+        assert(listed.settings(for: "a").added == early && listed.settings(for: "a").soft)
+        listed = listed.stampingAdded(["a", "b", "c"], at: late)
+        assert(listed.settings(for: "b").added == early && listed.settings(for: "c").added == late)
+        let removed = listed.removing("b")
+        assert(removed.apps.count == 2 && removed.settings(for: "b") == .init(token: "b"))
+        assert(removed.settings(for: "a") == listed.settings(for: "a"))
+        let legacy = #"{"version":2,"apps":[{"token":"a","shortVideos":false,"stories":true,"soft":false}]}"#
+        let decoded = try! JSONDecoder().decode(AppBlockingConfiguration<String>.self, from: Data(legacy.utf8))
+        assert(decoded.settings(for: "a").added == nil && !decoded.settings(for: "a").shortVideos)
+        assert(!AppBlockingSettings(token: "a", added: early).weakens(.init(token: "a")))
         print("PASS: 4096 policy combinations and soft-mode transition sequences")
     }
 }

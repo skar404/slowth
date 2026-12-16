@@ -40,6 +40,8 @@ struct MacContentView: View {
     @State private var versionTapCount = 0
     #endif
     #if os(iOS)
+    private let insights = InsightsModel.shared
+    @State private var showInsights = false
     @AppStorage("shieldNotificationOfferHandled") private var notificationOfferHandled = false
     @State private var showRealtimeRecordingPrompt = false
     #endif
@@ -47,7 +49,7 @@ struct MacContentView: View {
     @ObservedObject private var familyControlsAuthorization = AuthorizationCenter.shared
     @State private var isAuthorizingFamilyControls = false
     @State private var showGroupedPicker = false
-    @State private var groupedSelection = FamilyActivitySelection()
+    @State private var appRemoval: AppRemovalRequest?
     @State private var showYouTubePicker = false
     @State private var youtubeSelection = FamilyActivitySelection()
     #endif
@@ -186,6 +188,21 @@ struct MacContentView: View {
 
             #if os(iOS)
             AppIconSection()
+            Section {
+                Button { showInsights = true } label: {
+                    Label(String(localized: "Insights", table: "Interface"), systemImage: "chart.bar.xaxis")
+                }
+            }
+            .sheet(isPresented: $showInsights) {
+                NavigationStack {
+                    InsightsRootView(model: insights)
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button(String(localized: "Done")) { showInsights = false }
+                            }
+                        }
+                }
+            }
             #endif
 
             #if os(iOS) && canImport(FamilyControls)
@@ -339,13 +356,10 @@ struct MacContentView: View {
             )
         }
         .sheet(isPresented: $showGroupedPicker) {
-            FamilyActivityPickerWrapper(selection: groupedSelection, allowsMultiple: true,
-                onDone: { selection in
-                    state.lastError = nil
-                    state.saveGroupedSelection(selection)
-                    if state.lastError == nil { showGroupedPicker = false }
-                }, onCancel: { showGroupedPicker = false })
+            AddAppsSheet(state: state) { showGroupedPicker = false }
+                .tint(SlowthAppearance.sage)
         }
+        .removeAppSheet($appRemoval, state: state)
         .sheet(isPresented: $showYouTubePicker) {
             FamilyActivityPickerWrapper(selection: youtubeSelection, appName: "YouTube",
                 onDone: { selection in
@@ -371,7 +385,7 @@ struct MacContentView: View {
         guard !showRealtimeRecordingPrompt else { return false }
         #endif
         #if os(iOS) && canImport(FamilyControls)
-        guard !isAuthorizingFamilyControls, !showYouTubePicker, !showGroupedPicker else { return false }
+        guard !isAuthorizingFamilyControls, !showYouTubePicker, !showGroupedPicker, appRemoval == nil else { return false }
         #endif
         return true
     }
@@ -407,8 +421,8 @@ struct MacContentView: View {
                     }
                 }
             }
-            GroupedAppSelectionSection(state: state, tokens: GroupedApps.orderedTokens) {
-                groupedSelection = GroupedApps.pickerSelection
+            GroupedAppSelectionSection(state: state, tokens: GroupedApps.orderedTokens, removal: $appRemoval) {
+                state.lastError = nil
                 showGroupedPicker = true
             }
 
@@ -527,8 +541,7 @@ struct MacContentView: View {
 
     private var deviceInfo: String {
         #if os(iOS)
-        let device = UIDevice.current
-        return "\(device.systemName) \(device.systemVersion), \(device.model)"
+        return DeviceModel.feedbackLine()
         #elseif os(macOS)
         let v = ProcessInfo.processInfo.operatingSystemVersion
         return "macOS \(v.majorVersion).\(v.minorVersion).\(v.patchVersion)"

@@ -66,7 +66,8 @@ npm run build:chrome        # dist/chrome/ and dist/slowth-chrome-<version>.zip
 
 Try it: `chrome://extensions` → Developer mode → **Load unpacked** →
 `BrowserExtensions/dist/chrome`. Publish: upload the zip in the Chrome Web
-Store developer dashboard.
+Store developer dashboard. Listing:
+<https://chromewebstore.google.com/detail/gkjfheckfpocohpejhaljilbdofagpnh> (item ID `gkjfheckfpocohpejhaljilbdofagpnh`).
 
 Differences from Safari: settings live only in that Chrome profile (no sync
 with the apps); Strict mode locks the popup, but the extension can still be

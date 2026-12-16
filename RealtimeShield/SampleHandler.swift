@@ -479,6 +479,9 @@ final class SampleHandler: RPBroadcastSampleHandler {
                     case .accepted:
                         groupShieldLatched = true
                         groupDetectedKinds.formUnion(kinds)
+                        if let app = detectedApp(requiredHits: requiredHits) {
+                            Insights.record(InsightsMetric.stopped(app))
+                        }
                         RTLog.sampleHandler.notice("Content detected — shielding apps without an exception")
                     case .noBlockedApplications:
                         groupDetectedKinds.formUnion(kinds)
@@ -496,11 +499,24 @@ final class SampleHandler: RPBroadcastSampleHandler {
         ManagedSettingsApplier.apply(surface: .apps, selection: groupShieldLatched ? GroupedApps.selection : nil)
     }
 
+    /// The app whose streak triggered a grouped detection, for Insights only.
+    private func detectedApp(requiredHits: Int) -> String? {
+        let streaks: [(String, Int)] = [
+            ("youtube", observations.youtubeShortsStreak),
+            ("instagram", max(observations.instagramReelsStreak, observations.instagramStoriesStreak)),
+            ("facebook", max(observations.facebookReelsStreak, observations.facebookStoriesStreak)),
+            ("x", observations.xReelsStreak),
+        ]
+        return streaks.filter { $0.1 >= requiredHits }.max { $0.1 < $1.1 }?.0
+    }
+
     private func registerDetection(_ target: String, state: SharedState) -> Bool {
         do {
-            return try IOSPauseCoordinator.requestRest(target: target,
+            let accepted = try IOSPauseCoordinator.requestRest(target: target,
                 expectedSelection: IOSPauseCoordinator.selection(target, state: state),
                 expectedRevision: recorderBindings.revision) == .accepted
+            if accepted { Insights.record(InsightsMetric.stopped(target)) }
+            return accepted
         } catch {
             // Retain protection on storage failure, but retry the durable event
             // on subsequent frames instead of latching an unrecorded detection.

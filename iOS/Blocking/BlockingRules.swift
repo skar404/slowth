@@ -1,5 +1,7 @@
 // Pure policy: inputs are facts captured by the coordinator under its existing
 // transaction. No clocks, defaults, Apple frameworks or storage are read here.
+import Foundation
+
 struct BlockingContext {
     var target = "youtube"
     var enabled = true
@@ -48,6 +50,14 @@ enum BlockingRules {
 
     static func supportsApplicationCount(_ count: Int) -> Bool {
         (0...maximumSelectedApplications).contains(count)
+    }
+
+    // Whole categories are shielded as categories (ShieldSettings.applicationCategories),
+    // outside the 50-app limit; iOS accepts up to 50 category tokens.
+    static let maximumSelectedCategories = 50
+
+    static func supportsCategoryCount(_ count: Int) -> Bool {
+        (0...maximumSelectedCategories).contains(count)
     }
 
     static let restSeconds: Double = 15
@@ -179,6 +189,8 @@ struct AppBlockingSettings<Token: Hashable & Codable>: Codable, Equatable {
     var shortVideos = true
     var stories = true
     var soft = false
+    /// When the app joined the list. Absent in data written before Add/Remove.
+    var added: Date? = nil
     func weakens(_ old: Self) -> Bool {
         (old.shortVideos && !shortVideos) || (old.stories && !stories) || (!old.soft && soft)
     }
@@ -193,6 +205,21 @@ struct AppBlockingConfiguration<Token: Hashable & Codable>: Codable {
     mutating func set(_ settings: AppBlockingSettings<Token>) {
         apps.removeAll { $0.token == settings.token }
         apps.append(settings)
+    }
+    /// Records a first-seen date for each token that has none; existing dates are kept.
+    func stampingAdded(_ tokens: Set<Token>, at date: Date) -> Self {
+        var value = self
+        for token in tokens where settings(for: token).added == nil {
+            var entry = settings(for: token)
+            entry.added = date
+            value.set(entry)
+        }
+        return value
+    }
+    func removing(_ token: Token) -> Self {
+        var value = self
+        value.apps.removeAll { $0.token == token }
+        return value
     }
     static func migrate(tokens: Set<Token>, rules: GroupedContentRules,
                         exceptions: [GroupedContentException<Token>], softTokens: Set<Token>) -> Self {

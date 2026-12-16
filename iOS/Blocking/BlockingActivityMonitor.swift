@@ -59,6 +59,7 @@ enum SoftYouTubeActivityMonitoring {
         }
 
         SharedStore.setSoftYouTubeMonitorGeneration(generation)
+        BlockingPauseMonitor.stopEnded()
         do {
             try DeviceActivityCenter().startMonitoring(
                 activity,
@@ -132,10 +133,16 @@ enum GroupedSoftActivityMonitoring {
             }
             return (DeviceActivityEvent.Name(id), event)
         })
+        BlockingPauseMonitor.stopEnded()
         do {
             try DeviceActivityCenter().startMonitoring(.init(prefix + session.generation), during: schedule, events: events)
             return true
-        } catch { return false }
+        } catch {
+            RTLog.activityMonitor.error(
+                "Could not arm grouped soft monitor (\(DeviceActivityCenter().activities.count, privacy: .public) activities): \(String(describing: error), privacy: .public)"
+            )
+            return false
+        }
     }
     static func stop(generation: String? = nil) {
         let center = DeviceActivityCenter()

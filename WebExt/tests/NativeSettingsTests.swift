@@ -69,16 +69,39 @@ struct NativeSettingsTests {
         check(renewed.canCancelStrictMode(), "A new activation after expiry gets its own grace period")
         reset()
         let fresh = SharedStore.snapshot()
+        let standard: [String: Set<String>] = [
+            "youtube": ["shorts", "autoplayOff"], "instagram": ["shorts", "feed"], "facebook": ["shorts", "feed"], "x": ["shorts", "following"],
+            "tiktok": ["all"], "threads": ["following"], "reddit": ["hidePromoted", "hideRecommendations"],
+            "linkedin": ["hidePromoted", "hideNews"],
+        ]
         for site in SharedState.supportedSites {
-            let settings = fresh.toggles[site]!
-            check(settings.all == (site == "tiktok"), "Full-site defaults: \(site)")
-            check(settings.shorts == ["youtube", "instagram", "facebook", "x"].contains(site), "Content defaults: \(site)")
-            check(settings.feed == ["instagram", "facebook"].contains(site), "Feed defaults: \(site)")
+            check(fresh.toggles[site]!.enabledFlags == standard[site], "Sites start on Standard: \(site)")
         }
+        check(defaults.bool(forKey: SharedStoreKey.standardDefaultsMigrated), "A fresh install needs no migration")
+
+        // Sites left on the old defaults move to Standard once; changed sites keep their choices.
+        reset()
+        var old = Dictionary(uniqueKeysWithValues: SharedState.supportedSites.map {
+            ($0, SiteBlockingSettings(enabled: SiteBlockingSettings.previousDefaultFlags(for: $0)).dictionary)
+        })
+        old["instagram"] = SiteBlockingSettings(enabled: ["shorts", "feed", "stories"]).dictionary
+        defaults.set(old, forKey: SharedStoreKey.siteBlocking)
+        defaults.set(Date().addingTimeInterval(3600).timeIntervalSince1970, forKey: SharedStoreKey.strictModeUntil)
+        check(SharedStore.snapshot().toggles["youtube"]!.enabledFlags == ["shorts"], "Strict mode delays the move")
+        check(!defaults.bool(forKey: SharedStoreKey.standardDefaultsMigrated), "Retried after Strict mode")
+        defaults.removeObject(forKey: SharedStoreKey.strictModeUntil)
+        let moved = SharedStore.snapshot()
+        check(moved.toggles["x"]!.enabledFlags == standard["x"], "Untouched site moves to Standard")
+        check(moved.toggles["facebook"]!.enabledFlags == standard["facebook"], "Facebook keeps its feed limit")
+        check(moved.toggles["youtube"]!.enabledFlags == standard["youtube"], "YouTube moves to Standard")
+        check(moved.toggles["instagram"]!.enabledFlags == ["shorts", "feed", "stories"], "Changed site is kept")
+        _ = try SharedStore.setToggle(site: "youtube", feature: .autoplayOff, enabled: false)
+        check(!SharedStore.snapshot().toggles["youtube"]![.autoplayOff], "The move happens only once")
+        reset()
+        _ = SharedStore.snapshot()
+
         let lightDefaults: [String: SiteFeature] = ["threads": .following, "reddit": .hidePromoted, "linkedin": .hidePromoted]
         for (site, feature) in lightDefaults {
-            let enabled = SiteFeature.available(for: site).filter { fresh.toggles[site]![$0] }
-            check(enabled == [feature], "Only the light filter starts enabled: \(site)")
             _ = try SharedStore.setToggle(site: site, feature: feature, enabled: false)
             check(!SharedStore.snapshot().toggles[site]![feature], "An explicit opt-out survives reload: \(site)")
             check(SiteBlockingSettings.migrated("off", site: site) == SiteBlockingSettings(), "Legacy off: \(site)")
@@ -158,6 +181,7 @@ struct NativeSettingsTests {
         check(state.toggles["tiktok"]!.all, "Legacy TikTok boolean")
         reset()
         for site in ["instagram", "facebook"] {
+            _ = try SharedStore.setToggle(site: site, feature: .feed, enabled: true)
             _ = try SharedStore.setToggle(site: site, feature: .shorts, enabled: false)
             check(SharedStore.snapshot().toggles[site]!.feed, "Reels change must preserve feed")
             _ = try SharedStore.setToggle(site: site, feature: .all, enabled: true)
@@ -205,11 +229,12 @@ struct NativeSettingsTests {
         }
         reset()
         defaults.set(["youtube": ["shorts": false, "all": true]], forKey: SharedStoreKey.siteBlocking)
-        check(SharedStore.snapshot().toggles["youtube"] == SiteBlockingSettings(all: true),
+        // Flags missing from stored settings take the Standard defaults (autoplay off, no feed limit).
+        check(SharedStore.snapshot().toggles["youtube"] == SiteBlockingSettings(enabled: ["all", "autoplayOff"]),
               "Missing V2 feed defaults off and preserves choices")
         _ = try SharedStore.setToggle(site: "youtube", feature: .feed, enabled: true)
         _ = try SharedStore.setToggle(site: "youtube", feature: .all, enabled: false)
-        check(SharedStore.snapshot().toggles["youtube"] == SiteBlockingSettings(feed: true),
+        check(SharedStore.snapshot().toggles["youtube"] == SiteBlockingSettings(enabled: ["feed", "autoplayOff"]),
               "YouTube feed persists independently of Shorts and whole-site blocking")
         reset()
         defaults.set(Date().addingTimeInterval(3600).timeIntervalSince1970, forKey: SharedStoreKey.strictModeUntil)

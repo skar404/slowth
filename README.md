@@ -13,6 +13,7 @@ In Safari, on Mac too, it removes Shorts and Reels from the page and caps bottom
 Everything runs on your device. No account, no subscription, no tracking.
 
 [![Download on the App Store](https://img.shields.io/badge/Download-App_Store-0D96F6?logo=apple&logoColor=white)](https://apps.apple.com/app/id6764140763)
+[![Get it on the Chrome Web Store](https://img.shields.io/badge/Get_it_on-Chrome_Web_Store-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/gkjfheckfpocohpejhaljilbdofagpnh)
 [![Latest release](https://img.shields.io/github/v/release/skar404/slowth?label=Release&color=3f6b4b)](https://github.com/skar404/slowth/releases/latest)
 [![Source checks](https://github.com/skar404/slowth/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/skar404/slowth/actions/workflows/ci.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
@@ -103,6 +104,8 @@ Filters act on supported website surfaces and depend on their current layout. Th
 
 [Download Slowth from the App Store](https://apps.apple.com/app/id6764140763) for iPhone, iPad or Mac. On Mac, you can also install the signed and notarized `Slowth-macOS.zip` from [GitHub Releases](https://github.com/skar404/slowth/releases/latest): unzip it and move Slowth.app to Applications.
 
+On Chrome and other Chromium browsers, install [Slowth from the Chrome Web Store](https://chromewebstore.google.com/detail/gkjfheckfpocohpejhaljilbdofagpnh). It filters the same sites as the Safari extension; settings stay in that browser profile and do not sync with the apps.
+
 Choose the kind of protection that works for you:
 
 | Mode | Availability | Screen recording needed? |
@@ -153,7 +156,7 @@ Strict mode is a voluntary commitment tool, not tamper-proof parental control or
 <details>
 <summary>Native app protection in detail</summary>
 
-The grouped app selection lets you choose up to 50 apps, configure shared short-video and Stories restrictions, and allow per-app content exceptions. Pauses apply to the group; a detection can shield multiple selected apps according to their settings. Selecting another app does not teach the model to recognize its content. Per-app content exceptions affect detection-triggered rests, not all forms of app protection.
+The grouped app selection takes whole Screen Time categories (each blocks every app in it, including ones installed later) and up to 50 single apps, and lets you configure shared short-video and Stories restrictions, and allow per-app content exceptions. Pauses apply to the group; a detection can shield multiple selected apps according to their settings. Selecting another app does not teach the model to recognize its content. Per-app content exceptions affect detection-triggered rests, not all forms of app protection.
 
 Normally selected apps remain protected when the broadcast is stopped. Optional soft YouTube protection handles foreground usage differently to accommodate background playback. A temporary pause can also allow access. Stopping a broadcast is not a general unblock action.
 

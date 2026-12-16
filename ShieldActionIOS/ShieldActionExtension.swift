@@ -178,7 +178,9 @@ final class ShieldActionExtension: ShieldActionDelegate {
     }
 
     private func surface(containing token: ActivityCategoryToken) -> ManagedSettingsApplier.Surface? {
-        selections.first { $0.1.categoryTokens.contains(token) }?.0
+        // A whole category chosen in Apps shields its apps through the group.
+        if GroupedApps.isEnabled { return .apps }
+        return selections.first { $0.1.categoryTokens.contains(token) }?.0
     }
     #else
     private func surface(containing token: ApplicationToken) -> ManagedSettingsApplier.Surface? { nil }

@@ -63,7 +63,7 @@ def verify_app(app, catalogs, locales):
     assert app.is_dir(), app
     bundles = [app, *app.rglob('*.appex')]
     is_mac = (app / 'Contents').is_dir()
-    assert len(bundles) == (2 if is_mac else 7), (app, len(bundles))
+    assert len(bundles) == (2 if is_mac else 8), (app, len(bundles))
     web_locales = {p.name for p in (ROOT / 'WebExt/_locales').iterdir() if (p / 'messages.json').exists()}
     for bundle in bundles:
         resources = bundle / 'Contents/Resources' if is_mac else bundle
@@ -79,6 +79,8 @@ def verify_app(app, catalogs, locales):
                 tables.append('PauseActivity')
             if identifier.endswith('.PauseActivity'):
                 tables.append('HomeWidgets')
+            if identifier.endswith('.InsightsReport'):
+                tables.append('InsightsReport')
             if bundle == app or identifier.endswith(('.ShieldConfig', '.ShieldAction')):
                 tables.append('ShieldNotifications')
         for table in tables:

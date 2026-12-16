@@ -167,3 +167,13 @@ Exception device checks:
   app. Its affected tokens join the existing rest without extending its deadline.
 - Pause during a partial rest; end it both before and after the rest timer elapses.
   Exempt apps must not acquire a temporary Shield. Check soft YouTube separately.
+
+## Debug: turn off all blocking
+
+Debug builds only (Settings → Developer tools → Turn off all blocking). For three
+hours `BlockingShield.write` clears instead of shielding in every process, new
+detections create no rests, and Safari and Web apps receive every rule as off, even
+in Strict mode. Settings, Strict mode and the pause ledger are not changed.
+`DebugBlockingOverride` ends by button or by its Device Activity callback, then
+restores shields with the same decision as the end of a pause. Release does not
+compile it and ignores its stored window; opening a Release build restores blocking.

@@ -54,6 +54,7 @@ final class WebAppBrowser: NSObject, ObservableObject, WKWebExtensionWindow, WKN
     @Published private(set) var currentHost = ""
     let service: WebAppService
     let runtime: WebAppProfileRuntime
+    private let timeMeter: WebAppTimeMeter
     let downloads = WebAppDownloads()
     private var controller: WKWebExtensionController { runtime.controller }
     private var context: WKWebExtensionContext? { runtime.context }
@@ -74,7 +75,9 @@ final class WebAppBrowser: NSObject, ObservableObject, WKWebExtensionWindow, WKN
     private var restorationKey: String { "webapps.last-url.v2." + service.id }
 
     init(service: WebAppService, runtime: WebAppProfileRuntime) {
-        self.service = service; self.runtime = runtime; super.init()
+        self.service = service; self.runtime = runtime
+        timeMeter = WebAppTimeMeter(service: service.rawValue)
+        super.init()
     }
 
     func start() async {
@@ -91,6 +94,7 @@ final class WebAppBrowser: NSObject, ObservableObject, WKWebExtensionWindow, WKN
         defer { if startToken == token { startToken = nil } }
         failure = nil
         runtime.setVisible(self, true)
+        timeMeter.setVisible(true)
         do {
             try await runtime.start()
             guard startToken == token else { return }
@@ -125,6 +129,7 @@ final class WebAppBrowser: NSObject, ObservableObject, WKWebExtensionWindow, WKN
 
     func suspend() {
         runtime.setVisible(self, false)
+        timeMeter.setVisible(false)
         // A full-screen player can temporarily cover the browser. The presentation
         // owner calls stop() when the browser cover itself is dismissed.
         let revision = UUID()
@@ -225,6 +230,7 @@ final class WebAppBrowser: NSObject, ObservableObject, WKWebExtensionWindow, WKN
         endBackgroundRetention()
         startToken = nil
         runtime.setVisible(self, false)
+        timeMeter.setVisible(false)
         observations.removeAll()
         downloads.cancelActive()
         for tab in browserTabs {
@@ -712,68 +718,4 @@ struct WebAppBrowserScreen: View {
         }
     }
 
-}
-
-@available(iOS 18.4, *)
-struct WebAppBlockingSettings: View {
-    @StateObject private var state = AppState()
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @ScaledMetric(relativeTo: .body) private var rowHeight = 54.0
-    @ScaledMetric(relativeTo: .caption) private var noteHeight = 56.0
-    let service: WebAppService
-
-    private var compactHeight: CGFloat {
-        84 + rowHeight * Double(SiteBlockingControl.controls(for: service.id).count + 1) + 10
-            + (service == .instagram ? noteHeight : 24)
-    }
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    Link(destination: service.shortcutURL) {
-                        Label(String(localized: "Add to Home Screen", table: "WebApps"), systemImage: "square.and.arrow.up")
-                    }
-                    .accessibilityIdentifier("webapps.shortcut." + service.id)
-                }
-                .listRowBackground(SlowthAppearance.card)
-                SafariSiteSettingsSections(state: state, expandedService: .constant(nil), onlySite: service.id)
-                    .disabled(state.groupSelectionRestSeconds > 0)
-                    .listRowBackground(SlowthAppearance.card)
-            }
-            .scrollContentBackground(.hidden)
-            .listSectionSpacing(.custom(10))
-            .contentMargins(.top, 8, for: .scrollContent)
-            .environment(\.defaultMinListRowHeight, 48)
-            .onAppear { state.reload() }
-            .background(SlowthAppearance.background)
-            .navigationTitle(service.title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    HStack(spacing: 8) {
-                        Image(service.icon)
-                            .resizable().renderingMode(.original).scaledToFit()
-                            .frame(width: 24, height: 24)
-                            .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
-                            .accessibilityHidden(true)
-                        Text(service.title).font(.headline)
-                    }
-                    .accessibilityAddTraits(.isHeader)
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(String(localized: "Close", table: "Interface")) { dismiss() }
-                }
-            }
-            .alert(String(localized: "Heads up"), isPresented: Binding(
-                get: { state.lastError != nil },
-                set: { if !$0 { state.lastError = nil } }
-            )) {
-                Button(String(localized: "OK"), role: .cancel) { state.lastError = nil }
-            } message: { Text(state.lastError ?? "") }
-        }
-        .tint(SlowthAppearance.sage)
-        .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.height(compactHeight), .large])
-    }
 }

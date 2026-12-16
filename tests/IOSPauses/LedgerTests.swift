@@ -10,6 +10,12 @@ import Foundation
             try state.prepare(id: id, kind: "safari", target: "youtube", selection: nil,
                               now: time, currentZone: "UTC", strict: false)
         }
+        // Most timing checks below were written for 1-minute pauses; the default is 3.
+        func oneMinuteLedger() -> IOSPauseLedger {
+            var ledger = IOSPauseLedger()
+            ledger.selectedPauseSeconds = 60
+            return ledger
+        }
         func expectError(_ block: () throws -> Void) {
             do { try block(); fatalError("Expected rejection") } catch { }
         }
@@ -17,7 +23,7 @@ import Foundation
             let result = try condition()
             assert(result)
         }
-        var state = IOSPauseLedger()
+        var state = oneMinuteLedger()
         try prepare(&state, id: "a")
         try check(state.remaining(now, currentZone: "UTC") == 3) // Preparation isn't spent.
         expectError { try prepare(&state, id: "b") }
@@ -42,7 +48,7 @@ import Foundation
         try state.activate("next", now: after(86400), strict: false)
         state.finish(now: after(86400))
         expectError { try prepare(&state, id: "clock-back") }
-        var failed = IOSPauseLedger()
+        var failed = oneMinuteLedger()
         try prepare(&failed, id: "failed")
         expectError { try failed.activate("failed", now: after(20), strict: false) }
         failed.finish(now: after(20))
@@ -61,7 +67,7 @@ import Foundation
         for strict in [false, true] {
             for allowed in [false, true] {
                 let blocked = IOSPauseStrictPolicy.blocksPause(strictModeActive: strict, allowsPauses: allowed)
-                var candidate = IOSPauseLedger()
+                var candidate = oneMinuteLedger()
                 if strict && !allowed {
                     expectError {
                         try candidate.prepare(id: "policy", kind: "application", target: "youtube", selection: nil,
@@ -93,7 +99,7 @@ import Foundation
         assert(reset.lease?.id == "reset-active")
 
         // New recording-independent leases survive persistence; older records remain readable.
-        var offline = IOSPauseLedger()
+        var offline = oneMinuteLedger()
         try offline.prepare(id: "offline", kind: "application", target: "youtube", selection: nil,
             now: now, currentZone: "UTC", strict: false, requiresRecording: false)
         let encoded = try JSONEncoder().encode(offline)
@@ -108,7 +114,7 @@ import Foundation
         assert(legacyRestored.lease?.requiresRecording == nil)
 
         // Switching keeps one charged lease, its exact deadline and reward history.
-        var switching = IOSPauseLedger()
+        var switching = oneMinuteLedger()
         let tokenA = Data([1]), tokenB = Data([2])
         try switching.setPauseSeconds(180, strict: false)
         try switching.prepare(id: "switch", kind: "application", target: "youtube", selection: tokenA,
@@ -158,7 +164,7 @@ import Foundation
         // Pause-only apps use the same quota/deadline without requiring a recorder.
         // Switching to the other service must not create a second grant or charge.
         for (source, destination) in [("tiktok", "snapchat"), ("snapchat", "tiktok")] {
-            var pauseOnly = IOSPauseLedger()
+            var pauseOnly = oneMinuteLedger()
             try pauseOnly.prepare(id: source, kind: "application", target: source, selection: tokenA,
                 now: now, currentZone: "UTC", strict: false, requiresRecording: false)
             try pauseOnly.activate(source, now: now, strict: false)
@@ -180,9 +186,10 @@ import Foundation
 
         // Duration defaults/migration and persisted per-lease deadlines.
         var durationChoice = IOSPauseLedger()
-        assert(durationChoice.pauseSeconds == 60)
-        assert(IOSPauseLedger.pauseSecondOptions == [30, 60, 180])
+        assert(durationChoice.pauseSeconds == 180)
+        assert(IOSPauseLedger.pauseSecondOptions == [30, 60, 180, 300])
         for seconds in IOSPauseLedger.pauseSecondOptions {
+            durationChoice.spent = [:] // More options than daily pauses.
             try durationChoice.setPauseSeconds(seconds, strict: false)
             try prepare(&durationChoice, id: "duration-\(seconds)")
             try durationChoice.activate("duration-\(seconds)", now: now, strict: false)
@@ -199,7 +206,7 @@ import Foundation
             assert(persisted.pauseSeconds == durationChoice.pauseSeconds)
             durationChoice.finish(now: after(duration))
         }
-        expectError { try durationChoice.setPauseSeconds(300, strict: false) }
+        expectError { try durationChoice.setPauseSeconds(600, strict: false) }
         expectError { try durationChoice.setPauseSeconds(10, strict: false) }
         for seconds in IOSPauseLedger.pauseSecondOptions {
             expectError { try durationChoice.setPauseSeconds(seconds, strict: true) }
@@ -212,8 +219,8 @@ import Foundation
         oldDurationRecord["lease"] = oldLease
         let oldDuration = try JSONDecoder().decode(IOSPauseLedger.self,
             from: JSONSerialization.data(withJSONObject: oldDurationRecord))
-        assert(oldDuration.pauseSeconds == 60 && oldDuration.lease!.effectiveDuration == 180)
-        for (legacyMinutes, expected) in [(1, 60), (3, 180), (5, 60)] {
+        assert(oldDuration.pauseSeconds == 180 && oldDuration.lease!.effectiveDuration == 180)
+        for (legacyMinutes, expected) in [(1, 60), (3, 180), (5, 300), (7, 180)] {
             oldDurationRecord["selectedPauseMinutes"] = legacyMinutes
             oldLease["durationSeconds"] = 300
             oldDurationRecord["lease"] = oldLease
@@ -223,7 +230,7 @@ import Foundation
         }
 
         // Rewards settle completed calendar days once, including days away.
-        var rewards = IOSPauseLedger()
+        var rewards = oneMinuteLedger()
         try rewards.accrueLeaves(now, currentZone: "UTC")
         assert(rewards.savedLeaves == 0)
         try prepare(&rewards, id: "reward-pause")
@@ -253,7 +260,7 @@ import Foundation
         let midnight = ISO8601DateFormatter().date(from: dayKey + "T00:00:00Z")!.timeIntervalSince1970
         let edge = IOSPauseClock(wall: midnight + 86395, continuous: 2000, boot: "A")
         let next = IOSPauseClock(wall: edge.wall + 10, continuous: 2010, boot: "A")
-        var crossing = IOSPauseLedger()
+        var crossing = oneMinuteLedger()
         try prepare(&crossing, id: "midnight", at: edge)
         try crossing.accrueLeaves(next, currentZone: "UTC")
         assert(crossing.savedLeaves == 0)
@@ -268,7 +275,7 @@ import Foundation
         defer { try? FileManager.default.removeItem(at: dir) }
         // Debug edits persist without changing the active lease or daily quota.
         let editURL = dir.appendingPathComponent("edited-rewards.sqlite")
-        var edited = IOSPauseLedger()
+        var edited = oneMinuteLedger()
         try prepare(&edited, id: "edited-reward")
         try edited.activate("edited-reward", now: now, strict: false)
         let stableEncoder = JSONEncoder()
@@ -341,7 +348,7 @@ import Foundation
         try check(IOSPauseDatabase(url: rewardURL).transaction { $0.savedLeaves == 15 })
 
         // DST changes are calendar days, not fixed 24-hour periods.
-        var dst = IOSPauseLedger()
+        var dst = oneMinuteLedger()
         let iso = ISO8601DateFormatter()
         let beforeDST = IOSPauseClock(wall: iso.date(from: "2026-03-08T05:00:00Z")!.timeIntervalSince1970,
                                       continuous: 0, boot: "A")

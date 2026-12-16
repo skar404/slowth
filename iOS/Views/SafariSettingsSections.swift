@@ -105,19 +105,7 @@ struct SafariSiteSettingsSections: View {
         }
     }
 
-    private func siteFeatureTitle(_ feature: SiteFeature, site: String) -> String {
-        switch feature {
-        case .all: return String(localized: "Whole website", table: "Interface")
-        case .hideHomeFeed: return AppLocalization.string("Hide home feed")
-        case .feed: return String(localized: "Infinite feed", table: "Interface")
-        case .stories: return String(localized: "Stories", table: "Interface")
-        case .shorts:
-            if site == "youtube" { return "Shorts" }
-            if site == "x" { return String(localized: "Explore & trends", table: "Interface") }
-            return "Reels"
-        default: return feature.label(for: site)
-        }
-    }
+    private func siteFeatureTitle(_ feature: SiteFeature, site: String) -> String { feature.shortTitle(for: site) }
 
     private func restrictionSummary(_ labels: [String]) -> String {
         labels.isEmpty ? String(localized: "Off") : labels.joined(separator: " · ")
@@ -187,4 +175,21 @@ struct SafariRulesUpdateSection: View {
         f.locale = L10n.locale
         return f
     }()
+}
+
+extension SiteFeature {
+    /// Short row title used by the iOS site settings and the blocking levels.
+    func shortTitle(for site: String) -> String {
+        switch self {
+        case .all: return String(localized: "Whole website", table: "Interface")
+        case .hideHomeFeed: return AppLocalization.string("Hide home feed")
+        case .feed: return String(localized: "Infinite feed", table: "Interface")
+        case .stories: return String(localized: "Stories", table: "Interface")
+        case .shorts:
+            if site == "youtube" { return "Shorts" }
+            if site == "x" { return String(localized: "Explore & trends", table: "Interface") }
+            return "Reels"
+        default: return label(for: site)
+        }
+    }
 }

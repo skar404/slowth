@@ -113,6 +113,7 @@ final class AppState: ObservableObject {
         } else {
             restoreRealtimeShieldAfterAppActivation()
         }
+        prepareAppLists()
         #endif
     }
 
@@ -219,6 +220,24 @@ final class AppState: ObservableObject {
         reload()
     }
 
+    func setCategoryBlockingSettings(_ settings: AppBlockingSettings<ActivityCategoryToken>) {
+        do {
+            try SharedStore.withSelectionRollback(key: GroupedApps.categorySettingsKey) {
+                try IOSPauseCoordinator.refreshGroupedContentSettings {
+                    try GroupedApps.setCategorySettings(settings)
+                }
+            }
+            restoreRealtimeShieldAfterAppActivation()
+        } catch IOSPauseError.busy {
+            lastError = String(localized: "Take a short pause", table: "Interface")
+        } catch SharedStoreError.strictModeActive {
+            lastError = AppLocalization.string("Strict mode is active")
+        } catch {
+            lastError = AppLocalization.string("Could not save")
+        }
+        reload()
+    }
+
     func setGroupedException(_ rule: GroupedContentException<ApplicationToken>) {
         do {
             try SharedStore.withSelectionRollback(key: GroupedApps.exceptionsKey) {
@@ -254,29 +273,95 @@ final class AppState: ObservableObject {
         reload()
     }
 
-    func saveGroupedSelection(_ selection: FamilyActivitySelection) {
+    /// The picker only adds apps and categories. Adding tightens protection, so
+    /// Strict mode allows it. A saved list over the limit protects nothing, so
+    /// the picker replaces it: that can't loosen anything.
+    func addGroupedApps(_ selection: FamilyActivitySelection) {
+        reload()
+        let replacing = GroupedApps.exceedsLimit
+        let tokens = replacing ? selection.applicationTokens : GroupedApps.adding(selection.applicationTokens)
+        let categories = replacing ? selection.categoryTokens : GroupedApps.addingCategories(selection.categoryTokens)
+        commitGroupedTokens(tokens, categories: categories) {
+            try GroupedApps.stampAdded(tokens, at: Date())
+            try GroupedApps.stampCategoriesAdded(categories, at: Date())
+            try GroupedApps.remember(tokens)
+            try GroupedApps.rememberCategories(categories)
+        }
+    }
+
+    /// Moves a known, unprotected app back into the list. No Screen Time UI needed.
+    func protectKnownApp(_ token: ApplicationToken) {
+        var selection = FamilyActivitySelection()
+        selection.applicationTokens = [token]
+        addGroupedApps(selection)
+    }
+
+    /// Moves a known, unprotected category back into the list.
+    func protectKnownCategory(_ token: ActivityCategoryToken) {
+        var selection = FamilyActivitySelection(includeEntireCategory: false)
+        selection.categoryTokens = [token]
+        addGroupedApps(selection)
+    }
+
+    var availableAppTokens: [ApplicationToken] { GroupedApps.availableTokens }
+    var availableCategoryTokens: [ActivityCategoryToken] { GroupedApps.availableCategories }
+
+    /// Removing is the only way an app leaves the list; the UI asks first.
+    func removeGroupedApp(_ token: ApplicationToken) {
         reload()
         guard !snapshot.isStrictModeActive else { lastError = AppLocalization.string("Strict mode is active"); return }
-        guard BlockingRules.supportsApplicationCount(selection.applicationTokens.count) else {
-            lastError = String(format: String(localized: "Select up to %d apps to enable blocking.", table: "Interface"),
-                               BlockingRules.maximumSelectedApplications)
+        guard canEditDuringDetectionRest() else { return }
+        var tokens = Set(GroupedApps.orderedTokens)
+        guard tokens.remove(token) != nil else { return }
+        let youtube = snapshot.youtubeSelectionData.flatMap { try? JSONDecoder().decode(FamilyActivitySelection.self, from: $0) }
+        commitGroupedTokens(tokens, categories: Set(GroupedApps.orderedCategories)) {
+            try GroupedApps.remember([token])
+            try GroupedApps.forget(token)
+            if youtube?.applicationTokens.contains(token) == true { try SharedStore.setYouTubeSelectionData(nil) }
+        }
+    }
+
+    /// Same deliberate removal as an app; Strict mode and a detection rest refuse it.
+    func removeGroupedCategory(_ token: ActivityCategoryToken) {
+        reload()
+        guard !snapshot.isStrictModeActive else { lastError = AppLocalization.string("Strict mode is active"); return }
+        guard canEditDuringDetectionRest() else { return }
+        var categories = Set(GroupedApps.orderedCategories)
+        guard categories.remove(token) != nil else { return }
+        commitGroupedTokens(Set(GroupedApps.orderedTokens), categories: categories) {
+            try GroupedApps.rememberCategories([token])
+            try GroupedApps.forgetCategory(token)
+        }
+    }
+
+    func groupedAppAddedDate(_ token: ApplicationToken) -> Date? { GroupedApps.addedDate(for: token) }
+    func groupedCategoryAddedDate(_ token: ActivityCategoryToken) -> Date? { GroupedApps.categoryAddedDate(for: token) }
+
+    private func commitGroupedTokens(_ tokens: Set<ApplicationToken>, categories: Set<ActivityCategoryToken>,
+                                     afterSave: () throws -> Void) {
+        guard BlockingRules.supportsApplicationCount(tokens.count),
+              BlockingRules.supportsCategoryCount(categories.count) else {
+            lastError = String(format: String(localized: "%1$d single apps. iOS blocks up to %2$d.", table: "Interface"),
+                               tokens.count, BlockingRules.maximumSelectedApplications)
             return
         }
-        guard selection.categoryTokens.isEmpty || (selection.includeEntireCategory && !selection.applicationTokens.isEmpty) else {
-            lastError = String(localized: "Could not expand this category. Select individual apps.", table: "Interface"); return
-        }
         var appsOnly = FamilyActivitySelection()
-        appsOnly.applicationTokens = selection.applicationTokens
+        appsOnly.applicationTokens = tokens
+        appsOnly.categoryTokens = categories
         let previous = GroupedApps.data
         let wasEnabled = GroupedApps.isEnabled
         var committed = false
         do {
-            try SharedStore.withSelectionRollback(key: GroupedApps.key) {
+            try Self.withRollback(keys: [GroupedApps.key, GroupedApps.settingsKey, GroupedApps.exceptionsKey,
+                                         GroupedApps.categorySettingsKey,
+                                         GroupedApps.libraryKey, GroupedApps.categoryLibraryKey,
+                                         SharedStoreKey.youtubeSelectionData]) {
                 try IOSPauseCoordinator.selectionDidChange(target: "apps", previousSelection: previous) {
                     try GroupedApps.migrateSettings()
                     AppGroup.defaults.set(try JSONEncoder().encode(appsOnly), forKey: GroupedApps.key)
                     AppGroup.defaults.set(true, forKey: "groupedApps.enabled.v1")
                     AppGroup.defaults.synchronize()
+                    try afterSave()
                 }
             }
             committed = true
@@ -286,12 +371,29 @@ final class AppState: ObservableObject {
             }
             restoreRealtimeShieldAfterAppActivation()
         } catch IOSPauseError.busy {
-            lastError = String(localized: "Pause", table: "Interface")
+            lastError = String(localized: "Take a short pause", table: "Interface")
         } catch {
             if !wasEnabled && !committed { AppGroup.defaults.set(false, forKey: "groupedApps.enabled.v1") }
             lastError = AppLocalization.string("Could not save")
         }
         reload()
+    }
+
+    private static func withRollback(keys: ArraySlice<String>, _ save: () throws -> Void) throws {
+        guard let key = keys.first else { return try save() }
+        try SharedStore.withSelectionRollback(key: key) { try withRollback(keys: keys.dropFirst(), save) }
+    }
+
+    /// Apps chosen before Add/Remove existed get today as their added date, once.
+    /// Also seeds Choose apps with apps picked for the older per-service settings.
+    private func prepareAppLists() {
+        try? GroupedApps.stampMissingAddedDates(at: Date())
+        let legacy = [snapshot.youtubeSelectionData, SharedStore.instagramSelectionData(),
+                      SharedStore.facebookSelectionData(), SharedStore.xSelectionData()]
+            + PauseOnlyApps.targets.map { PauseOnlyApps.data($0) }
+        let tokens = legacy.compactMap { $0 }.compactMap { try? JSONDecoder().decode(FamilyActivitySelection.self, from: $0) }
+            .reduce(into: Set<ApplicationToken>()) { $0.formUnion($1.applicationTokens) }
+        try? GroupedApps.remember(tokens)
     }
 
     func saveGroupedYouTube(_ selection: FamilyActivitySelection) {
@@ -303,9 +405,8 @@ final class AppState: ObservableObject {
             lastError = AppLocalization.string("Choose exactly one app."); return
         }
         do {
-            var all = GroupedApps.selection ?? FamilyActivitySelection()
-            all.applicationTokens.formUnion(selection.applicationTokens)
-            saveGroupedSelection(all)
+            lastError = nil
+            addGroupedApps(selection)
             guard lastError == nil else { return }
             try SharedStore.setYouTubeSelectionData(JSONEncoder().encode(selection))
             _ = try SharedStore.setRealtimeYouTubeBlockingEnabled(true)

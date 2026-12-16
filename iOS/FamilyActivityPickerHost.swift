@@ -12,12 +12,15 @@ struct FamilyActivityPickerWrapper: View {
     var onDone: ((FamilyActivitySelection) -> Void)?
     var onCancel: (() -> Void)?
 
-    private var exceedsApplicationLimit: Bool {
-        allowsMultiple && !BlockingRules.supportsApplicationCount(selection.applicationTokens.count)
+    /// Unchecked apps stay protected, so the limit counts the union with the saved
+    /// list. A saved list already over the limit is replaced, so only the pick counts.
+    private var resultingApplicationCount: Int {
+        GroupedApps.exceedsLimit ? selection.applicationTokens.count : GroupedApps.adding(selection.applicationTokens).count
     }
 
-    private var invalidGroupSelection: Bool {
-        allowsMultiple && !selection.categoryTokens.isEmpty && (!selection.includeEntireCategory || selection.applicationTokens.isEmpty)
+    /// Whole categories have no such limit; only single apps do.
+    private var exceedsApplicationLimit: Bool {
+        allowsMultiple && !BlockingRules.supportsApplicationCount(resultingApplicationCount)
     }
 
     var body: some View {
@@ -35,21 +38,21 @@ struct FamilyActivityPickerWrapper: View {
                             .font(.headline)
                             .accessibilityIdentifier("apps.selection.pause")
                         }
+                        // The limit is mentioned only once it is exceeded.
+                        if exceedsApplicationLimit {
+                            ApplicationLimitBanner(count: resultingApplicationCount)
+                        }
                         if allowsMultiple {
-                            Text(String(format: String(localized: "Select up to %d apps to enable blocking.", table: "Interface"),
-                                        BlockingRules.maximumSelectedApplications))
-                                .foregroundStyle(exceedsApplicationLimit ? Color.red : Color.primary)
+                            Label(String(localized: "Apps you pick are added to your list. Unchecking an app here doesn't remove it — use Remove in Slowth.", table: "Interface"),
+                                  systemImage: "plus.circle")
                                 .font(.footnote)
                                 .fixedSize(horizontal: false, vertical: true)
-                                .accessibilityIdentifier("apps.selection.limit")
-                            Text(verbatim: "\(selection.applicationTokens.count) / \(BlockingRules.maximumSelectedApplications)")
-                                .font(.footnote.monospacedDigit())
-                                .foregroundStyle(exceedsApplicationLimit ? Color.red : Color.secondary)
+                                .accessibilityIdentifier("apps.selection.addOnly")
                         }
-                        Text(invalidGroupSelection ? String(localized: "Could not expand this category. Select individual apps.", table: "Interface") : allowsMultiple ? String(localized: "Choose apps or categories. Only apps are saved; websites are ignored. Reselect a category after installing new apps.", table: "Interface") : appName.map {
+                        Text(allowsMultiple ? String(localized: "Tick a category to block all its apps, including ones you install later. Or pick single apps. Websites are ignored.", table: "Interface") : appName.map {
                             String(format: String(localized: "Tap Search below, enter %@, and select the app.", table: "Interface"), $0)
                         } ?? AppLocalization.string("Pick a single app, not a whole category or \"All Apps\" — that would block everything."))
-                            .foregroundStyle(invalidGroupSelection ? Color.red : Color.primary)
+                            .foregroundStyle(Color.primary)
                             .font(.footnote)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -57,7 +60,7 @@ struct FamilyActivityPickerWrapper: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(.regularMaterial)
                 }
-                .navigationTitle(allowsMultiple ? String(localized: "Selected apps", table: "Interface") : appName.map {
+                .navigationTitle(allowsMultiple ? String(localized: "Add apps", table: "Interface") : appName.map {
                     String(format: String(localized: "Choose %@", table: "Interface"), $0)
                 } ?? String(localized: "Block apps"))
                 .navigationBarTitleDisplayMode(.inline)
@@ -66,11 +69,41 @@ struct FamilyActivityPickerWrapper: View {
                         Button(String(localized: "Cancel")) { onCancel?() }
                     }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button(String(localized: "Done")) { onDone?(selection) }
-                            .disabled(invalidGroupSelection || exceedsApplicationLimit || selectionLockSeconds > 0)
+                        Button(allowsMultiple ? String(localized: "Add", table: "Interface") : String(localized: "Done")) { onDone?(selection) }
+                            .disabled(exceedsApplicationLimit || selectionLockSeconds > 0)
                     }
                 }
         }
+    }
+}
+#endif
+
+#if canImport(FamilyControls)
+/// Shown only past the limit: iOS shields nothing at all with more than 50
+/// single apps, while whole categories don't count toward it.
+struct ApplicationLimitBanner: View {
+    let count: Int
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "exclamationmark.circle")
+                .font(.title3)
+                .foregroundStyle(.red)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(String(format: String(localized: "%1$d single apps. iOS blocks up to %2$d.", table: "Interface"),
+                            count, BlockingRules.maximumSelectedApplications))
+                    .font(.subheadline.weight(.semibold))
+                Text(String(localized: "Tick their category instead: categories have no limit.", table: "Interface"))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .padding(12)
+        .background(Color.red.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("apps.selection.limit")
     }
 }
 #endif
