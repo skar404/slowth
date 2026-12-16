@@ -314,6 +314,10 @@ private let reportLocale: Locale = {
     return reportBundle.bundleURL.pathExtension == "lproj" ? Locale(identifier: language) : .current
 }()
 
+/// The system lays this process out for the iPhone's language, not for Slowth's own.
+private let reportDirection: LayoutDirection =
+    reportLocale.language.characterDirection == .rightToLeft ? .rightToLeft : .leftToRight
+
 private func text(_ key: String.LocalizationValue) -> String {
     String(localized: key, table: "InsightsReport", bundle: reportBundle, locale: reportLocale)
 }
@@ -409,6 +413,7 @@ struct InsightsReportView: View {
         .modifier(ReportTopBar())
         .tint(sage)
         .environment(\.locale, reportLocale)
+        .environment(\.layoutDirection, reportDirection)
     }
 
     private var isEmpty: Bool { !data.hasScreenTime && data.snapshot?.hasCounts != true }
@@ -631,6 +636,8 @@ struct ScreenTimeChart: View {
             }
             .chartLegend(position: .bottom, alignment: .leading, spacing: 10)
             .frame(height: 170)
+            // Seven labels side by side: larger ones overlap and squeeze the bars to nothing.
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
         }
         .accessibilityElement(children: .combine)
     }
@@ -657,5 +664,6 @@ struct InsightsChartView: View {
         }))
         .tint(sage)
         .environment(\.locale, reportLocale)
+        .environment(\.layoutDirection, reportDirection)
     }
 }

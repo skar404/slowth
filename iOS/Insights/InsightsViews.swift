@@ -143,6 +143,8 @@ struct InsightsSettingsCard: View {
     @ObservedObject var model: InsightsModel
     /// Shows the report under Settings (`InsightsUnderSettings`).
     let onOpen: () -> Void
+    /// The report can't tell its height: its title grows with the text size, its chart doesn't.
+    @ScaledMetric(relativeTo: .title) private var chartTitleHeight: CGFloat = 110
     #if canImport(FamilyControls)
     @ObservedObject private var authorization = AuthorizationCenter.shared
     #endif
@@ -225,7 +227,8 @@ private struct InsightsGearButton: View {
     @Binding var isPresented: Bool
     var body: some View {
         Button { isPresented = true } label: { Image(systemName: "gearshape") }
-            .accessibilityLabel(insightsText("Settings"))
+            // Not just "Settings": the back button beside it is called that.
+            .accessibilityLabel(insightsText("Insights") + ", " + insightsText("Settings"))
             .accessibilityIdentifier("insights.settings")
     }
 }
@@ -245,7 +248,7 @@ extension InsightsSettingsCard {
                         .id(model.reportGeneration)
                 }
             }
-            .frame(height: 300)
+            .frame(height: 190 + chartTitleHeight)
             .overlay { ReportTouchCover().accessibilityHidden(true) }
             .listRowInsets(EdgeInsets())
             Button { onOpen() } label: {
@@ -316,6 +319,8 @@ struct InsightsWeekChart: View {
             .chartYAxis(.hidden)
             .environment(\.locale, L10n.locale)
             .frame(height: 110)
+            // Seven numbers side by side: larger ones run into each other and the title.
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
         }
         .padding(.vertical, 6)
         .accessibilityElement(children: .combine)
