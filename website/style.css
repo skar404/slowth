@@ -382,3 +382,8 @@ td { color: var(--studio-muted); }
   .compare-table td::before { content: attr(data-label); display: block; color: var(--studio-muted); font: .72rem/1.5 var(--studio-mono); text-transform: uppercase; letter-spacing: .08em; }
   .compare-table td:last-child { padding: .7rem .85rem; border-radius: .6rem; }
 }
+
+/* App Store, Chrome Web Store and Firefox Add-ons badges. */
+.store-links { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.mac-copy .store-links { margin-block: 1.4rem; }
+.closing .store-links { justify-content: center; }
