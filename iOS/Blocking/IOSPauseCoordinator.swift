@@ -46,6 +46,32 @@ enum IOSPauseCoordinator {
             try ledger.resetQuotaForDebug(now: clock())
         }
     }
+
+    /// Empties every store this app shields with, including retired per-service ones.
+    static func clearShieldsForDebugOverride() throws {
+        try database().transaction { _ in
+            for store in ["group", "youtube", "instagram", "facebook", "x"] + PauseOnlyApps.targets {
+                write(store, selection: nil)
+            }
+        }
+    }
+
+    /// Same decision as the end of a pause: current settings, rests and the
+    /// recorder's latest request. A pause that is still running stays open.
+    static func restoreShieldsAfterDebugOverride() throws {
+        try database().transaction { ledger in
+            reconcile(&ledger, now: clock(), enforceApplications: true)
+            let state = SharedStore.snapshot()
+            for target in apps {
+                if let lease = ledger.lease, lease.kind == "application", lease.target == target,
+                   lease.phase == "active" { continue }
+                restore(IOSPauseLease(id: "debug-override", kind: "application", target: target,
+                                      selection: selection(target, state: state), started: clock(), day: ""),
+                        state: state, rest: ledger.detectionRests?[target],
+                        inferenceFailed: ledger.inferenceFailed(target, selection: selection(target, state: state)))
+            }
+        }
+    }
     #endif
 
     static func setPauseSeconds(_ seconds: Int) throws {
@@ -101,7 +127,11 @@ enum IOSPauseCoordinator {
     static func requestRest(target: String, prioritize: Bool = false,
                             expectedSelection: Data? = nil, expectedRevision: Int? = nil,
                             contentKinds: Set<GroupedContentRules.Kind>? = nil) throws -> IOSDetectionDisposition {
-        try database().transaction { ledger in
+        #if DEBUG
+        // No new rest may outlive the override and block afterwards.
+        if DebugBlockingOverride.isActive { return .suppressedByPause }
+        #endif
+        return try database().transaction { ledger in
             let state = SharedStore.snapshot()
             let selected = selection(target, state: state)
             guard decoded(selected) != nil else { throw IOSPauseError.unavailable }
@@ -806,6 +836,12 @@ enum IOSPauseCoordinator {
     }
 
     static func callback(_ activity: DeviceActivityName) {
+        #if DEBUG
+        if activity.rawValue == DebugBlockingOverride.activity.rawValue {
+            DebugBlockingOverride.finishIfEnded(tolerance: 60)
+            return
+        }
+        #endif
         guard activity.rawValue.hasPrefix(activityPrefix) else { return }
         _ = try? snapshot()
     }

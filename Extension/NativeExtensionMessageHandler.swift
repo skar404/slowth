@@ -92,7 +92,10 @@ enum NativeExtensionMessageHandler {
 
     private static func stateDict() -> [String: Any] {
         let s = SharedStore.snapshot()
-        let togglesRaw = s.toggles.mapValues { $0.dictionary }
+        var togglesRaw = s.toggles.mapValues { $0.dictionary }
+        #if DEBUG && (os(iOS) || PAUSE_TESTS)
+        togglesRaw = DebugBlockingOverride.webToggles(togglesRaw)
+        #endif
         var dict: [String: Any] = [
             "toggles": togglesRaw,
             "settingsVersion": 4,

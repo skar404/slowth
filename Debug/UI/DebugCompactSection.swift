@@ -22,6 +22,7 @@ struct DebugCompactSection: View {
                     #endif
                 }
             #if os(iOS)
+            DebugBlockingOverrideToggle()
             DebugSavedLeavesControl()
             Button(String(localized: "Reset rest progression", table: "Interface")) {
                 do { try IOSPauseCoordinator.resetRestProgressForDebug() }

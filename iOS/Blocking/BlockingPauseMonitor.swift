@@ -6,13 +6,22 @@ import DeviceActivity
 /// DeviceActivity scheduling for durable ordinary pauses.
 enum BlockingPauseMonitor {
     static func start(_ name: DeviceActivityName, lease: IOSPauseLease) throws {
+        stopEnded(now: Date(timeIntervalSince1970: lease.started.wall))
+        try schedule(name, endingAt: lease.expiresAt)
+    }
+    #if DEBUG
+    static func register(_ name: DeviceActivityName, end: Date) throws {
+        stopEnded()
+        try schedule(name, endingAt: end.timeIntervalSince1970)
+    }
+    #endif
+    private static func schedule(_ name: DeviceActivityName, endingAt expiresAt: Double) throws {
         var calendar = Calendar(identifier: .gregorian); calendar.timeZone = TimeZone(secondsFromGMT: 0)!
         func components(_ date: Double) -> DateComponents {
             var c = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: Date(timeIntervalSince1970: date))
             c.calendar = calendar; c.timeZone = calendar.timeZone; return c
         }
-        stopEnded(now: Date(timeIntervalSince1970: lease.started.wall))
-        let end = ceil(lease.expiresAt)
+        let end = ceil(expiresAt)
         let schedule = DeviceActivitySchedule(intervalStart: components(end - 900), intervalEnd: components(end), repeats: false)
         try DeviceActivityCenter().startMonitoring(name, during: schedule)
     }

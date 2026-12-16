@@ -86,6 +86,9 @@ struct UnscrollApp: App {
             }
         }
         .modifier(WebAppsPresentation())
+        #if DEBUG
+        .modifier(DebugBlockingOverrideBanner())
+        #endif
     }
     #endif
 }

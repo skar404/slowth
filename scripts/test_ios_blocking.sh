@@ -37,6 +37,10 @@ for mode in Release Debug; do
     swiftc "${flags[@]}" -DPAUSE_COORDINATOR_TESTS "${base[@]}" Shared/WebSettingsNotifications.swift Shared/WebAppService.swift \
         "$module/IOSPauseCoordinator.swift" "$module/BlockingClock.swift" "$module/InsightsStore.swift" \
         "$module/BlockingStorage.swift" "$module/BlockingShield.swift" "$module/BlockingCoordinator.swift" "$module/BlockingPauseMonitor.swift" \
-        tests/IOSPauses/CoordinatorTests.swift -o "$output/coordinator"
+        "$module/DebugBlockingOverride.swift" tests/IOSPauses/CoordinatorTests.swift -o "$output/coordinator"
     "$output/coordinator"
+    swiftc "${flags[@]}" Shared/AppLocalization.swift Shared/WebSettingsNotifications.swift Shared/SharedStore.swift \
+        Shared/AppGroup.swift Shared/FeatureFlags.swift Extension/NativeExtensionMessageHandler.swift \
+        "$module/DebugBlockingOverride.swift" tests/IOSPauses/DebugWebOverrideTests.swift -o "$output/web-override"
+    "$output/web-override"
 done

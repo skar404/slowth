@@ -63,6 +63,7 @@ struct DebugToolsView: View {
                         Text(state.snapshot.broadcastActive ? "Stop recording to change Debug mode or the model." : "End Strict mode to change Debug mode or the model.")
                     }
                 }
+                DebugBlockingOverrideSection()
                 Section("Detection") {
                     NavigationLink {
                         detectionSettings

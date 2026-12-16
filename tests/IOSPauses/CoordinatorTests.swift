@@ -1020,5 +1020,136 @@ enum DebugMode { static var isEnabled = true }
         assert(shield("group") == nil, "A usage event cannot end the user's pause")
         print("PASS: independent soft apps, stale events, registration failure, rest priority and active user pause")
 
+        #if DEBUG
+        // Debug blocking override: one clock for the window and the pause ledger.
+        DebugBlockingOverride.now = { Date(timeIntervalSince1970: CoordinatorTestEnvironment.now.wall) }
+        func ledger() throws -> Data { try encoder.encode(IOSPauseCoordinator.presentationSnapshot()) }
+        func category() -> Set<String>? {
+            guard case let .specific(tokens)? = ManagedSettingsStore(named: .init("RealtimeShield.group")).shield.applicationCategories else { return nil }
+            return tokens
+        }
+        func protectedGroup(recording: Bool = false) throws {
+            reset()
+            GroupedApps.isEnabled = true
+            GroupedApps.usesAppSettings = true
+            GroupedApps.data = try JSONEncoder().encode(FamilyActivitySelection(
+                applicationTokens: group.applicationTokens, categoryTokens: ["social"]))
+            SharedStore.state.broadcastActive = recording
+            SharedStore.state.isStrictModeActive = true
+            SharedStore.pausesAllowedInStrictMode = false
+            DeviceActivityCenter.schedules = [:]
+            BlockingCoordinator.hostOpened(facebookSupported: true, xSupported: true)
+        }
+        func everyWriter() {
+            BlockingCoordinator.hostOpened(facebookSupported: true, xSupported: true)
+            BlockingCoordinator.hostClosed(facebookSupported: true, xSupported: true)
+            BlockingCoordinator.enforceAtRest(SharedStore.state, facebookSupported: true, xSupported: true)
+            BlockingCoordinator.settingsChanged(.recordingProtection, enabled: true, facebookSupported: true, xSupported: true)
+            for target in IOSPauseCoordinator.apps {
+                _ = IOSPauseCoordinator.intercept(target: target, requested: group)
+            }
+            try? IOSPauseCoordinator.refreshGroupedContentSettings()
+            if let session = GroupedApps.softSession {
+                for event in session.events.keys {
+                    _ = try? IOSPauseCoordinator.groupedSoftThreshold(generation: session.generation, event: event)
+                }
+            }
+        }
+        func open() -> Bool {
+            ManagedSettingsStore.stores.values.allSatisfy { $0.applications == nil && $0.applicationCategories == nil }
+        }
+        let callback = DebugBlockingOverride.activity
+
+        try protectedGroup()
+        assert(!DebugBlockingOverride.isActive, "Off by default")
+        assert(shield("group") == group.applicationTokens && category() == ["social"])
+        DebugMode.isEnabled = false
+        expectFailure { try DebugBlockingOverride.begin() }
+        assert(!open() && !DebugBlockingOverride.isActive)
+        DebugMode.isEnabled = true
+        let ledgerBefore = try ledger()
+        try DebugBlockingOverride.begin()
+        assert(open(), "Strict mode must not keep a shield")
+        try check(ledger() == ledgerBefore)
+        everyWriter()
+        Bundle.main.bundleIdentifier = "test.Slowth.Broadcast"
+        everyWriter()
+        Bundle.main.bundleIdentifier = "test.Slowth"
+        assert(open(), "No process may shield again")
+        IOSPauseCoordinator.callback(callback)
+        assert(open() && DebugBlockingOverride.isActive, "The interval start callback is not the end")
+        try DebugBlockingOverride.end()
+        assert(shield("group") == group.applicationTokens && category() == ["social"])
+        assert(SharedStore.state.isStrictModeActive && !SharedStore.pausesAllowedInStrictMode)
+        assert(!DeviceActivityCenter.monitored.contains(callback.rawValue))
+
+        // Expiry with Slowth closed: only the system callback runs.
+        try DebugBlockingOverride.begin()
+        assert(DeviceActivityCenter.monitored.contains(callback.rawValue))
+        CoordinatorTestEnvironment.inExtension = true
+        advance(DebugBlockingOverride.duration - 61)
+        IOSPauseCoordinator.callback(callback)
+        assert(open() && DebugBlockingOverride.isActive)
+        advance(61)
+        assert(!DebugBlockingOverride.isActive)
+        IOSPauseCoordinator.callback(callback)
+        assert(shield("group") == group.applicationTokens && category() == ["social"])
+        IOSPauseCoordinator.callback(callback)
+        assert(shield("group") == group.applicationTokens)
+
+        // A clock moved back ends the window; a failed monitor never opens anything.
+        try protectedGroup()
+        try DebugBlockingOverride.begin()
+        CoordinatorTestEnvironment.now.wall -= 60
+        assert(!DebugBlockingOverride.isActive)
+        try DebugBlockingOverride.end()
+        for index in 0..<20 { DeviceActivityCenter.schedules["other-\(index)"] =
+            DeviceActivitySchedule(intervalStart: .init(), intervalEnd: .init(), repeats: true) }
+        expectFailure { try DebugBlockingOverride.begin() }
+        assert(!DebugBlockingOverride.isActive && shield("group") == group.applicationTokens)
+        DeviceActivityCenter.schedules = [:]
+
+        // Recording: detections during the window leave no rest; an older rest still applies.
+        try protectedGroup(recording: true)
+        try DebugBlockingOverride.begin()
+        try check(IOSPauseCoordinator.requestRest(target: "apps", contentKinds: [.shortVideos]) == .suppressedByPause)
+        try check(IOSPauseCoordinator.presentationSnapshot().detectionRests?["apps"] == nil)
+        try DebugBlockingOverride.end()
+        try IOSPauseCoordinator.requestRest(target: "apps", contentKinds: [.shortVideos])
+        _ = IOSPauseCoordinator.intercept(target: "apps", requested: group)
+        let restShield = shield("group")
+        assert(restShield != nil)
+        try DebugBlockingOverride.begin()
+        everyWriter()
+        assert(open())
+        try DebugBlockingOverride.end()
+        assert(shield("group") == restShield)
+
+        // A running pause stays open after the override and still ends normally.
+        try protectedGroup()
+        SharedStore.pausesAllowedInStrictMode = true
+        try IOSPauseCoordinator.startApplication(target: "apps", id: "override-pause")
+        try DebugBlockingOverride.begin()
+        try DebugBlockingOverride.end()
+        assert(open())
+        try check(IOSPauseCoordinator.presentationSnapshot().lease?.id == "override-pause")
+        try IOSPauseCoordinator.finish(id: "override-pause")
+        assert(shield("group") == group.applicationTokens)
+
+        // Per-service stores and pause-only apps from older installs.
+        reset()
+        PauseOnlyApps.selections = ["tiktok": try selected("tiktok-app")]
+        SharedStore.state.broadcastActive = false
+        BlockingCoordinator.hostOpened(facebookSupported: true, xSupported: true)
+        assert(shield("youtube") == ["youtube-original"] && shield("tiktok") == ["tiktok-app"])
+        try DebugBlockingOverride.begin()
+        everyWriter()
+        assert(open())
+        try DebugBlockingOverride.end()
+        assert(shield("youtube") == ["youtube-original"] && shield("instagram") == ["instagram-original"]
+               && shield("tiktok") == ["tiktok-app"])
+        print("PASS: Debug override opens every shield path in Strict mode and restores it on end and expiry")
+        #endif
+
     }
 }
