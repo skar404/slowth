@@ -382,3 +382,32 @@ td { color: var(--studio-muted); }
   .compare-table td::before { content: attr(data-label); display: block; color: var(--studio-muted); font: .72rem/1.5 var(--studio-mono); text-transform: uppercase; letter-spacing: .08em; }
   .compare-table td:last-child { padding: .7rem .85rem; border-radius: .6rem; }
 }
+
+/* App Store, Chrome Web Store and Firefox Add-ons badges. */
+.store-links { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.mac-copy .store-links { margin-block: 1.4rem; }
+.closing .store-links { justify-content: center; }
+/* Height, outline, corners and type measured from the App Store artwork.
+   Its lettering is SF Pro: the system font on Apple devices, the nearest sans elsewhere. */
+.store-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 135px;
+  height: 45px;
+  padding-inline: 8px 11px;
+  border: 1px solid #a6a6a6;
+  border-radius: 7.5px;
+  background: #000;
+  color: #fff;
+  direction: ltr;
+  text-align: left;
+  font: 500 19.8px/18px -apple-system, BlinkMacSystemFont, Inter, "Segoe UI", Roboto, sans-serif;
+  letter-spacing: -.02em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.store-badge:hover { color: #fff; }
+.store-badge img { width: 24px; height: 24px; }
+.store-badge small { display: block; font-size: 9.5px; line-height: 10px; letter-spacing: 0; }

@@ -29,6 +29,8 @@ Open http://127.0.0.1:8794/website/. No build step, executable frontend JavaScri
 - “The quiet math” table: daily minutes → days per year. Pure arithmetic (minutes × 365 ÷ 1,440), no external survey.
 - “Screen Time App Limits vs Slowth” table; on narrow screens rows become cards using `data-label`.
 
+- Chrome Web Store and Firefox Add-ons badges next to the App Store badge, and a “Slowth for Chrome and Firefox” section (`#browsers`). Both browser badges are our own CSS buttons, styled after the black App Store badge; `img/browser-stores/` holds unmodified browser icons, served locally. Minimum versions come from `BrowserExtensions/*/target.json`.
+
 ## Content sources
 
 Copy was checked on 17 November 2026 against the public US App Store listing (`2026.11.1`) and Release paths in Slowth source at `4cbd53e` (build 34). These are separate observations; matching the marketing version does not identify the uploaded binary.

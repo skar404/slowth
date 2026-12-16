@@ -28,7 +28,9 @@
   "license": "https://www.gnu.org/licenses/gpl-3.0.html",
   "sameAs": [
     "https://github.com/skar404/slowth",
-    "https://apps.apple.com/app/id6764140763"
+    "https://apps.apple.com/app/id6764140763",
+    "https://chromewebstore.google.com/detail/slowth/gkjfheckfpocohpejhaljilbdofagpnh",
+    "https://addons.mozilla.org/en-US/firefox/addon/slowth/"
   ],
   "featureList": [
     "{{sfbb216009327}}",

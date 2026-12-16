@@ -55,8 +55,8 @@
     "source": "<b>Inside your apps</b><span>iPhone &amp; iPad</span>",
     "format": "html"
   },
-  "s9e941b334ebd": {
-    "source": "<b>Also in Safari</b><span>iPhone, iPad &amp; Mac</span>",
+  "sc3322ed78988": {
+    "source": "<b>Also in your browser</b><span>Safari, Chrome, Firefox</span>",
     "format": "html"
   },
   "sb50b795fdf12": {
@@ -207,8 +207,20 @@
     "source": "Keep the rest of the site available while hiding distracting sections, or block a supported website altogether.",
     "format": "html"
   },
-  "s52075c585c1c": {
-    "source": "Mac support is for Safari. In-app recognition and screen monitoring are iPhone and iPad features.",
+  "s8c9bc16fea1d": {
+    "source": "In-app recognition and screen monitoring are iPhone and iPad features.",
+    "format": "html"
+  },
+  "s86ffd3d934bf": {
+    "source": "Slowth for Chrome and Firefox",
+    "format": "html"
+  },
+  "sfc2763e1d906": {
+    "source": "Hide Shorts, Reels and endless feeds, or block whole sites, on your computer. The extension is free and works without the Slowth app.",
+    "format": "html"
+  },
+  "sa8a88778a151": {
+    "source": "Settings stay in your browser and do not sync with the app. Requires Chrome 111 or Firefox 142, or later.",
     "format": "html"
   },
   "s25e17ee2b1dc": {
