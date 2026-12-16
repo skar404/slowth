@@ -42,15 +42,15 @@ final class SlowthInsightsLoadingUITests: XCTestCase {
         // Quick in and out, as when loading hung.
         for _ in 0..<3 {
             details.tap()
-            _ = app.otherElements["insights.view"].waitForExistence(timeout: 3)
+            _ = app.descendants(matching: .any)["insights.view"].firstMatch.waitForExistence(timeout: 3)
             usleep(300_000)
-            app.navigationBars.buttons.element(boundBy: 0).tap()
+            app.buttons["insights.back"].tap()
             usleep(300_000)
         }
 
         details.tap()
         watch("2-details", from: Date(), until: 120)
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.buttons["insights.back"].tap()
         watch("3-settings-again", from: Date(), until: 20)
 
         // Switching tabs away and back.

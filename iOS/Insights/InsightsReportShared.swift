@@ -61,6 +61,7 @@ struct InsightsSiteSnapshot: Codable, Equatable {
     var period: String
     var sites: [String: Counts]
     var daysSinceStart = 1
+    var startedAt: Date?
     var stopped = 0
     var rests = 0
     var feedsHidden = 0

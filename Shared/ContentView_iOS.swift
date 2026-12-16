@@ -75,6 +75,8 @@ struct ContentView: View {
     @StateObject private var tipStore = TipStore()
     // Not observed here: Insights updates must not re-render this whole screen.
     private let insights = InsightsModel.shared
+    // Nor opening it: redrawing everything at that moment made the slide stutter.
+    private let insightsScreen = InsightsScreenState.shared
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @AppStorage("iosWelcomeV1Handled") private var welcomeHandled = false
     @AppStorage("shieldNotificationOfferHandled") private var notificationOfferHandled = false
@@ -559,7 +561,8 @@ struct ContentView: View {
     private func settingsPanelContent(duo: Bool) -> some View {
         NavigationStack {
             settingsLayout(in: CGSize(width: 384, height: 0), section: 2)
-                .navigationTitle(sectionTitle(2))
+                .modifier(InsightsUnderSettings(model: insights, screen: insightsScreen, settingsTitle: sectionTitle(2),
+                                                backLabel: sectionTitle(2)) { EmptyView() })
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
@@ -605,9 +608,15 @@ struct ContentView: View {
     private func sectionNavigation(_ section: Int) -> some View {
         NavigationStack {
             GeometryReader { geometry in
-                settingsLayout(in: geometry.size, section: section)
+                if section == 2 {
+                    settingsLayout(in: geometry.size, section: section)
+                        .modifier(InsightsUnderSettings(model: insights, screen: insightsScreen, settingsTitle: "",
+                                                        backLabel: sectionTitle(2)) { sectionLabel(section) })
+                } else {
+                    settingsLayout(in: geometry.size, section: section)
+                        .navigationTitle("")
+                }
             }
-            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 sectionToolbar(section)
@@ -646,11 +655,14 @@ struct ContentView: View {
         if section == 1 {
             ToolbarItem(placement: .navigationBarTrailing) { webAppsEditButton }
         }
-        if #available(iOS 26.0, *) {
-            ToolbarItem(placement: .navigationBarLeading) { sectionLabel(section) }
-                .sharedBackgroundVisibility(.hidden)
-        } else {
-            ToolbarItem(placement: .navigationBarLeading) { sectionLabel(section) }
+        // In Settings `InsightsUnderSettings` shows the label or the back button.
+        if section != 2 {
+            if #available(iOS 26.0, *) {
+                ToolbarItem(placement: .navigationBarLeading) { sectionLabel(section) }
+                    .sharedBackgroundVisibility(.hidden)
+            } else {
+                ToolbarItem(placement: .navigationBarLeading) { sectionLabel(section) }
+            }
         }
     }
 
@@ -700,7 +712,7 @@ struct ContentView: View {
                     #endif
                 } else {
                     strictModeBanner
-                    InsightsSettingsCard(model: insights)
+                    InsightsSettingsCard(model: insights) { insightsScreen.isOpen = true }
                     AppIconSection()
                     PauseDurationSettings(strict: disabledByStrict)
                         .disabled(state.groupSelectionRestSeconds > 0)

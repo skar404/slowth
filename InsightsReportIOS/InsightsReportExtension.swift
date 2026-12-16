@@ -347,6 +347,38 @@ enum InsightsReportFormat {
     }
 }
 
+/// The app's title bar can't tell that a report scrolls under it, so the report draws the
+/// bar's background itself: clear at the top of the list, blurred once scrolled.
+private struct ReportTopBar: ViewModifier {
+    @State private var scrolled = false
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content
+                .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 1 } action: { scrolled = $1 }
+                .overlay { if scrolled { bar } }
+        } else {
+            // No scroll position here: always blurred.
+            content.overlay { bar }
+        }
+    }
+
+    private var bar: some View {
+        GeometryReader { geometry in
+            // Zero where the report doesn't continue under a bar.
+            let height = geometry.safeAreaInsets.top
+            if height > 0 {
+                Rectangle().fill(.bar)
+                    .overlay(alignment: .bottom) { Divider() }
+                    .frame(height: height)
+                    .offset(y: -height)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
 struct InsightsReportView: View {
     let data: InsightsReportData
 
@@ -364,10 +396,17 @@ struct InsightsReportView: View {
                 byAppSection
                 bySiteSection
             }
-            // Collected since, Delete and the footer follow under this report, in the
-            // app's own rows: a link from here can't open Slowth.
+            Section {
+                if let startedAt = data.snapshot?.startedAt {
+                    LabeledContent(text("Collected since"),
+                                   value: startedAt.formatted(.dateTime.month(.abbreviated).day().locale(reportLocale)))
+                }
+            } footer: {
+                Text(text("Sites count Safari and Slowth web apps. Stored on this iPhone only."))
+            }
         }
         .listStyle(.insetGrouped)
+        .modifier(ReportTopBar())
         .tint(sage)
         .environment(\.locale, reportLocale)
     }

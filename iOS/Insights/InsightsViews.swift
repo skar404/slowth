@@ -22,12 +22,10 @@ final class InsightsModel: ObservableObject {
     @Published private(set) var weekDays: [InsightsSummary.Day] = []
     /// The report extension reads the snapshot when it renders; show it only after it's written.
     @Published private(set) var snapshotReady = false
-    /// Bumped only when the snapshot the report reads actually changes: the report is a
-    /// remote view that only re-renders for a new identity or filter, and every new
-    /// identity makes Screen Time load the data again.
+    /// Bumped only when the report on screen would be wrong: data deleted, or other apps
+    /// selected. A new identity can wait up to a minute for iOS, while a shown report is
+    /// rebuilt every minute and reads the new counters then (both measured on device).
     @Published private(set) var reportGeneration = 0
-    /// Set by the delete row at the bottom of the Insights screen; it asks first.
-    @Published var deleteRequested = false
     /// Week only for now; Day / Month / 60 days stay in the code for later.
     let period: InsightsPeriod = .week
 
@@ -69,7 +67,7 @@ final class InsightsModel: ObservableObject {
             let summary = InsightsSummary(ledger: ledger, startedAt: startedAt, now: now, period: period)
             let week = InsightsSummary.dailyStops(ledger: ledger, now: now)
             let webApps = InsightsSummary.dailyWebAppSeconds(ledger: ledger, now: now)
-            let changed = InsightsModel.writeSnapshot(summary, period: period, appTokens: appTokens, webAppSecondsByDay: webApps)
+            let changed = InsightsModel.writeSnapshot(summary, period: period, startedAt: startedAt, appTokens: appTokens, webAppSecondsByDay: webApps)
             await MainActor.run {
                 guard self.period == period else { return }
                 if changed && self.snapshotReady { self.reportGeneration += 1 }
@@ -90,15 +88,17 @@ final class InsightsModel: ObservableObject {
         #endif
     }
 
-    /// Returns whether the snapshot differs from the one already stored.
+    /// Returns whether the report must be replaced at once: other apps, or a new start.
+    /// Counters alone are picked up at its next refresh.
     @discardableResult
-    nonisolated static func writeSnapshot(_ summary: InsightsSummary, period: InsightsPeriod, appTokens: Data?,
+    nonisolated static func writeSnapshot(_ summary: InsightsSummary, period: InsightsPeriod, startedAt: Date, appTokens: Data?,
                                           webAppSecondsByDay: [String: Int]) -> Bool {
         var snapshot = InsightsSiteSnapshot(period: period.rawValue, sites: summary.sites.mapValues {
             .init(shortsHidden: $0.shortsHidden, feedHidden: $0.feedHidden, redirects: $0.redirects,
                   blockedAttempts: $0.blockedAttempts, webAppSeconds: $0.webAppSeconds)
         })
         snapshot.daysSinceStart = summary.daysSinceStart
+        snapshot.startedAt = startedAt
         snapshot.stopped = summary.stopped
         snapshot.rests = summary.rests
         snapshot.feedsHidden = summary.feedsHidden
@@ -112,8 +112,10 @@ final class InsightsModel: ObservableObject {
         encoder.outputFormatting = .sortedKeys
         guard let data = try? encoder.encode(snapshot) else { return false }
         if AppGroup.defaults.data(forKey: InsightsKey.siteSnapshot) == data { return false }
+        let old = AppGroup.defaults.data(forKey: InsightsKey.siteSnapshot)
+            .flatMap { try? JSONDecoder().decode(InsightsSiteSnapshot.self, from: $0) }
         AppGroup.defaults.set(data, forKey: InsightsKey.siteSnapshot)
-        return true
+        return old?.appTokens != snapshot.appTokens || old?.startedAt != snapshot.startedAt
     }
 
     func enable() { Insights.enable(); reload() }
@@ -139,35 +141,92 @@ final class InsightsModel: ObservableObject {
 /// shows Slowth's own counts.
 struct InsightsSettingsCard: View {
     @ObservedObject var model: InsightsModel
-    @State private var confirmDisable = false
+    /// Shows the report under Settings (`InsightsUnderSettings`).
+    let onOpen: () -> Void
     #if canImport(FamilyControls)
     @ObservedObject private var authorization = AuthorizationCenter.shared
     #endif
 
     var body: some View {
         Section {
-            // The chart comes first; turned off, the section folds into the switch alone.
+            // Once on, the switch and Delete are in the Insights screen's own settings.
             if model.enabled {
                 chart
+            } else {
+                Toggle(isOn: Binding(get: { model.enabled }, set: { if $0 { model.enable() } })) {
+                    Label(insightsText("Insights"), systemImage: "chart.bar.xaxis")
+                }
+                .accessibilityIdentifier("settings.insights.toggle")
             }
-            Toggle(isOn: Binding(
-                get: { model.enabled },
-                set: { on in if on { model.enable() } else { confirmDisable = true } })) {
-                Label(insightsText("Insights"), systemImage: "chart.bar.xaxis")
-            }
-            .accessibilityIdentifier("settings.insights.toggle")
         } footer: {
             if !model.enabled {
                 Text(insightsText("Counts blocks, rests and pauses, and reads app time from Screen Time. Everything stays on this iPhone."))
             }
         }
-        .confirmationDialog(insightsText("Turn off Insights?"), isPresented: $confirmDisable, titleVisibility: .visible) {
-            Button(insightsText("Keep data")) { model.disable(erasingData: false) }
-            Button(insightsText("Delete data"), role: .destructive) { model.disable(erasingData: true) }
-            Button(String(localized: "Cancel"), role: .cancel) {}
-        } message: {
-            Text(insightsText("Slowth stops counting. You can keep what was collected or erase it."))
+    }
+}
+
+/// Opened by the gear in the Insights bar: the report can't hold controls of ours.
+struct InsightsSettingsSheet: View {
+    @ObservedObject var model: InsightsModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var confirmDisable = false
+    @State private var confirmDelete = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Toggle(isOn: Binding(
+                        get: { model.enabled },
+                        set: { on in if on { model.enable() } else { confirmDisable = true } })) {
+                        Label(insightsText("Insights"), systemImage: "chart.bar.xaxis")
+                    }
+                    .accessibilityIdentifier("insights.settings.toggle")
+                    .confirmationDialog(insightsText("Turn off Insights?"), isPresented: $confirmDisable, titleVisibility: .visible) {
+                        Button(insightsText("Keep data")) { model.disable(erasingData: false); dismiss() }
+                        Button(insightsText("Delete data"), role: .destructive) { model.disable(erasingData: true); dismiss() }
+                        Button(String(localized: "Cancel"), role: .cancel) {}
+                    } message: {
+                        Text(insightsText("Slowth stops counting. You can keep what was collected or erase it."))
+                    }
+                } footer: {
+                    Text(insightsText("Counts blocks, rests and pauses, and reads app time from Screen Time. Everything stays on this iPhone."))
+                }
+                Section {
+                    Button(insightsText("Delete insights data"), role: .destructive) { confirmDelete = true }
+                        .foregroundStyle(.red)
+                        .accessibilityIdentifier("insights.settings.delete")
+                        .disabled(model.startedAt == nil)
+                        .confirmationDialog(insightsText("Delete insights data?"), isPresented: $confirmDelete, titleVisibility: .visible) {
+                            Button(insightsText("Delete"), role: .destructive) { model.erase(); dismiss() }
+                                .accessibilityIdentifier("insights.delete.confirm")
+                            Button(String(localized: "Cancel"), role: .cancel) {}
+                        } message: {
+                            Text(insightsText("All counts and history will be erased from this iPhone. This can't be undone."))
+                        }
+                }
+            }
+            .navigationTitle(insightsText("Settings"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(String(localized: "Done")) { dismiss() }
+                        .accessibilityIdentifier("insights.settings.done")
+                }
+            }
         }
+        .tint(SlowthAppearance.sage)
+        .presentationDetents([.medium, .large])
+    }
+}
+
+private struct InsightsGearButton: View {
+    @Binding var isPresented: Bool
+    var body: some View {
+        Button { isPresented = true } label: { Image(systemName: "gearshape") }
+            .accessibilityLabel(insightsText("Settings"))
+            .accessibilityIdentifier("insights.settings")
     }
 }
 
@@ -180,19 +239,27 @@ extension InsightsSettingsCard {
         if FamilyControlsAuth.isAuthorized(authorization.authorizationStatus),
            let filter = InsightsFilters.filter(for: model.period, startedAt: model.startedAt,
                                                screenTimeSince: Insights.screenTimeSince) {
-            InsightsReportLoading {
+            InsightsReportLoading(delay: .zero) {
                 if model.snapshotReady {
                     DeviceActivityReport(DeviceActivityReport.Context(InsightsReportKind.contextName(.chart, model.period)), filter: filter)
                         .id(model.reportGeneration)
                 }
             }
             .frame(height: 300)
+            .overlay { ReportTouchCover().accessibilityHidden(true) }
             .listRowInsets(EdgeInsets())
-            NavigationLink {
-                InsightsView(model: model)
-            } label: {
-                Text(insightsText("Show details"))
+            Button { onOpen() } label: {
+                HStack {
+                    Text(insightsText("Show details"))
+                    Spacer()
+                    Image(systemName: "chevron.forward")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .accessibilityHidden(true)
+                }
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
             .accessibilityIdentifier("settings.insights")
         } else {
             countersChart
@@ -266,6 +333,193 @@ struct InsightsRootView: View {
         }
     }
 }
+
+/// Whether Insights is open, apart from `ContentView` so that only the slide is redrawn.
+@MainActor
+final class InsightsScreenState: ObservableObject {
+    static let shared = InsightsScreenState()
+    @Published var isOpen = false
+}
+
+/// The Insights report, always mounted just beside Settings; opening it slides it over them.
+/// A pushed screen can't do this: iOS answers reports asked for together at once but a
+/// later one only at its next refresh, up to a minute on, and a report moved between
+/// screens is sometimes emptied until then (both measured on device). So this one is
+/// asked for together with the Settings chart and stays in the same view tree.
+struct InsightsUnderSettings<Label: View>: ViewModifier {
+    @ObservedObject var model: InsightsModel
+    @ObservedObject var screen: InsightsScreenState
+    let settingsTitle: String
+    let backLabel: String
+    /// Leading in the bar while Settings show.
+    @ViewBuilder let label: () -> Label
+    private var isOpen: Bool { screen.isOpen }
+    @State private var showSettings = false
+    @Environment(\.layoutDirection) private var layoutDirection
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    #if canImport(FamilyControls)
+    @ObservedObject private var authorization = AuthorizationCenter.shared
+    #endif
+
+    func body(content: Content) -> some View {
+        screenBody(content)
+            .navigationTitle(isOpen ? insightsText("Insights") : settingsTitle)
+            .toolbar {
+                leadingItem
+                if isOpen {
+                    ToolbarItem(placement: .navigationBarTrailing) { InsightsGearButton(isPresented: $showSettings) }
+                }
+            }
+            .sheet(isPresented: $showSettings) { InsightsSettingsSheet(model: model) }
+    }
+
+    #if canImport(FamilyControls)
+    private func report(filter: DeviceActivityFilter, topInset: CGFloat) -> some View {
+        InsightsReportLoading(delay: .zero, topInset: topInset) {
+            if model.snapshotReady {
+                DeviceActivityReport(DeviceActivityReport.Context(InsightsReportKind.contextName(.screen, model.period)), filter: filter)
+                    .id(model.reportGeneration)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // On under the bars, as any list: iOS itself keeps the report's ends clear of them.
+        .ignoresSafeArea(.container, edges: .vertical)
+        // Touches on the report go to its own process: swiping back needs a strip of ours.
+        .overlay(alignment: .leading) {
+            ReportTouchCover()
+                .frame(width: 20)
+                .gesture(DragGesture(minimumDistance: 20).onEnded { drag in
+                    let forward = layoutDirection == .rightToLeft ? -drag.translation.width : drag.translation.width
+                    if forward > 50 { screen.isOpen = false }
+                })
+                .accessibilityHidden(true)
+        }
+    }
+    #endif
+
+    @ToolbarContentBuilder private var leadingItem: some ToolbarContent {
+        if isOpen {
+            ToolbarItem(placement: .navigationBarLeading) {
+                Button { screen.isOpen = false } label: { Image(systemName: "chevron.backward") }
+                    .accessibilityLabel(backLabel)
+                    .accessibilityIdentifier("insights.back")
+            }
+        } else if Label.self != EmptyView.self {
+            if #available(iOS 26.0, *) {
+                ToolbarItem(placement: .navigationBarLeading) { label() }
+                    .sharedBackgroundVisibility(.hidden)
+            } else {
+                ToolbarItem(placement: .navigationBarLeading) { label() }
+            }
+        }
+    }
+
+    @ViewBuilder private func screenBody(_ content: Content) -> some View {
+        #if canImport(FamilyControls)
+        let filter = model.enabled && FamilyControlsAuth.isAuthorized(authorization.authorizationStatus)
+            ? InsightsFilters.filter(for: model.period, startedAt: model.startedAt, screenTimeSince: Insights.screenTimeSince) : nil
+        GeometryReader { geometry in
+            ZStack {
+                // Stays put, unlike under a system push: moving the list lays it out again.
+                content
+                    .accessibilityHidden(isOpen)
+                if let filter {
+                    InsightsSlide(isOpen: isOpen, animated: !reduceMotion) {
+                        report(filter: filter, topInset: geometry.safeAreaInsets.top)
+                    }
+                    .ignoresSafeArea(.container, edges: .vertical)
+                    // Closed, it's an empty layer over Settings.
+                    .allowsHitTesting(isOpen)
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("insights.view")
+                    .accessibilityHidden(!isOpen)
+                    // Keeps VoiceOver out of Settings, which is only covered by the report.
+                    .accessibilityAddTraits(isOpen ? .isModal : [])
+                    .accessibilityAction(.escape) { screen.isOpen = false }
+                }
+            }
+        }
+        // Otherwise the bar keeps the blur of scrolled Settings over the report.
+        .toolbarBackground(isOpen ? .hidden : .automatic, for: .navigationBar)
+        .onChange(of: filter == nil) { gone in if gone { screen.isOpen = false } }
+        .task(id: isOpen) {
+            // After the slide: new numbers redraw the Settings chart.
+            guard isOpen, (try? await Task.sleep(for: .milliseconds(600))) != nil else { return }
+            model.reload()
+        }
+        #else
+        content
+        #endif
+    }
+}
+
+#if canImport(FamilyControls)
+/// Slides a view in over the screen, as a push does. Core Animation moves it, so the system
+/// draws every frame from what is already on screen: a SwiftUI offset is worked out by the
+/// app frame by frame, and with a report from another process inside it stuttered on device.
+private struct InsightsSlide<Content: View>: UIViewControllerRepresentable {
+    let isOpen: Bool
+    let animated: Bool
+    @ViewBuilder let content: () -> Content
+
+    func makeUIViewController(context: Context) -> InsightsSlideController<Content> {
+        InsightsSlideController(content: content(), isOpen: isOpen)
+    }
+
+    func updateUIViewController(_ controller: InsightsSlideController<Content>, context: Context) {
+        controller.host.rootView = content()
+        controller.setOpen(isOpen, animated: animated)
+    }
+}
+
+private final class InsightsSlideController<Content: View>: UIViewController {
+    let host: UIHostingController<Content>
+    private var isOpen: Bool
+
+    init(content: Content, isOpen: Bool) {
+        host = UIHostingController(rootView: content)
+        self.isOpen = isOpen
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .clear
+        // On iPad the closed report would lie over the next column.
+        view.clipsToBounds = true
+        host.view.backgroundColor = .systemGroupedBackground
+        addChild(host)
+        view.addSubview(host.view)
+        host.didMove(toParent: self)
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        // Not `frame`: it has no meaning under a transform.
+        host.view.bounds = CGRect(origin: .zero, size: view.bounds.size)
+        host.view.center = CGPoint(x: view.bounds.midX, y: view.bounds.midY)
+        host.view.transform = target
+    }
+
+    func setOpen(_ open: Bool, animated: Bool) {
+        guard open != isOpen else { return }
+        isOpen = open
+        guard animated, view.window != nil else { host.view.transform = target; return }
+        UIView.animate(withDuration: 0.45, delay: 0, usingSpringWithDamping: 1, initialSpringVelocity: 0,
+                       options: [.beginFromCurrentState, .allowUserInteraction]) {
+            self.host.view.transform = self.target
+        }
+    }
+
+    private var target: CGAffineTransform {
+        let width = view.effectiveUserInterfaceLayoutDirection == .rightToLeft ? -view.bounds.width : view.bounds.width
+        return isOpen ? .identity : CGAffineTransform(translationX: width, y: 0)
+    }
+}
+#endif
 
 // MARK: - Opt-in
 
@@ -349,6 +603,8 @@ struct InsightsReportLoading<Report: View>: View {
     /// then starts no Screen Time load that the next visit would have to wait behind.
     /// A report already loaded (`InsightsReportCache`) needs no wait.
     var delay: Duration = .milliseconds(400)
+    /// Height of the bar the report continues under; the spinner stays below it.
+    var topInset: CGFloat = 0
     @ViewBuilder let report: () -> Report
     @State private var requested = false
 
@@ -361,8 +617,9 @@ struct InsightsReportLoading<Report: View>: View {
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity)
-            .padding(.top, 48)
-            if requested { report() }
+            .padding(.top, 48 + topInset)
+            // A report already loaded is there from the first frame, with no spinner flash.
+            if requested || delay == .zero { report() }
         }
         .task {
             if delay > .zero { try? await Task.sleep(for: delay) }
@@ -371,64 +628,16 @@ struct InsightsReportLoading<Report: View>: View {
     }
 }
 
-/// Collected since and Delete, after the report, styled like the report's own list rows.
-struct InsightsDataCard: View {
-    @ObservedObject var model: InsightsModel
-
-    private var radius: CGFloat {
-        if #available(iOS 26, *) { return 26 }
-        return 10
+/// Lies over a report so that drags on it scroll our page. iOS hands touches on a report
+/// to the extension even with hit testing turned off on our side (checked on device);
+/// only a view of ours on top keeps them. Nearly clear, as iOS may look through clear views.
+struct ReportTouchCover: UIViewRepresentable {
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.backgroundColor = UIColor(white: 0.5, alpha: 0.01)
+        return view
     }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            VStack(alignment: .leading, spacing: 0) {
-                if let startedAt = model.startedAt {
-                    LabeledContent(insightsText("Collected since"),
-                                   value: startedAt.formatted(.dateTime.month(.abbreviated).day().locale(L10n.locale)))
-                        .padding(.horizontal, 16)
-                        .frame(minHeight: 48)
-                    Divider().padding(.leading, 16)
-                }
-                Button(role: .destructive) { model.deleteRequested = true } label: {
-                    Text(insightsText("Delete insights data"))
-                        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-                        .padding(.horizontal, 16)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(.red)
-                .accessibilityIdentifier("insights.delete")
-                .disabled(model.startedAt == nil)
-            }
-            .background(SlowthAppearance.card, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
-            Text(insightsText("Sites count Safari and Slowth web apps. Stored on this iPhone only."))
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 16)
-        }
-        .padding(.horizontal, 16)
-    }
-}
-
-extension InsightsModel {
-    /// The report's height, from what it will show: the chart, Slowth's counters, a row
-    /// per selected app and up to every tracked site. It can't measure itself for the
-    /// app, so this errs long; a little space before the rows below beats clipping.
-    var estimatedReportHeight: CGFloat {
-        let scale = UIFontMetrics.default.scaledValue(for: 1)
-        var height: CGFloat = 40 + 420           // header and the screen-time chart
-        let counters = [summary.stopped, summary.rests, summary.feedsHidden, summary.pausesUsed].filter { $0 > 0 }.count
-        if counters > 0 { height += 36 + CGFloat(counters) * 48 * scale }
-        #if canImport(FamilyControls)
-        let apps = GroupedApps.orderedTokens.count
-        #else
-        let apps = 0
-        #endif
-        if apps > 0 { height += 52 + CGFloat(apps) * 62 * scale }
-        height += 52 + CGFloat(InsightsTracked.sites.count) * 62 * scale
-        return height + 24
-    }
+    func updateUIView(_ view: UIView, context: Context) {}
 }
 
 #if canImport(FamilyControls)
@@ -527,6 +736,7 @@ enum InsightsFilters {
 
 struct InsightsView: View {
     @ObservedObject var model: InsightsModel
+    @State private var showSettings = false
     #if canImport(FamilyControls)
     @ObservedObject private var authorization = AuthorizationCenter.shared
     private var screenTimeAuthorized: Bool { FamilyControlsAuth.isAuthorized(authorization.authorizationStatus) }
@@ -539,14 +749,13 @@ struct InsightsView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .tint(SlowthAppearance.sage)
             .navigationTitle(insightsText("Insights"))
-            .confirmationDialog(insightsText("Delete insights data?"), isPresented: $model.deleteRequested, titleVisibility: .visible) {
-                Button(insightsText("Delete"), role: .destructive) { model.erase() }
-                    .accessibilityIdentifier("insights.delete.confirm")
-                Button(String(localized: "Cancel"), role: .cancel) {}
-            } message: {
-                Text(insightsText("All counts and history will be erased from this iPhone. This can't be undone."))
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) { InsightsGearButton(isPresented: $showSettings) }
             }
+            .sheet(isPresented: $showSettings) { InsightsSettingsSheet(model: model) }
             .onAppear { model.reload() }
+            // A container, or its identifier would replace those of the rows inside.
+            .accessibilityElement(children: .contain)
             .accessibilityIdentifier("insights.view")
     }
 
@@ -554,24 +763,18 @@ struct InsightsView: View {
         #if canImport(FamilyControls)
         if screenTimeAuthorized, let filter = InsightsFilters.filter(for: model.period, startedAt: model.startedAt,
                                                                     screenTimeSince: Insights.screenTimeSince) {
-            // The report can't reach the app (a link from it doesn't open Slowth), so it
-            // gets a height estimated from what it will show, and the app's own rows
-            // follow it on one scrolling page.
-            ScrollView {
-                VStack(spacing: 0) {
-                    let key = InsightsReportCache.key(model: model, filter: filter)
-                    InsightsReportLoading(delay: InsightsReportCache.shared.has(key) ? .zero : .milliseconds(400)) {
-                        if model.snapshotReady {
-                            CachedInsightsReport(key: key) {
-                                DeviceActivityReport(DeviceActivityReport.Context(InsightsReportKind.contextName(.screen, model.period)), filter: filter)
-                            }
-                        }
+            // The report fills the screen and scrolls its own list: iOS gives it every touch
+            // on it, so it can't sit inside a scrolling page of ours, and it can't tell us
+            // its height. Nor can it tell us about a tap, so Delete is behind the gear.
+            let key = InsightsReportCache.key(model: model, filter: filter)
+            InsightsReportLoading(delay: InsightsReportCache.shared.has(key) ? .zero : .milliseconds(400)) {
+                if model.snapshotReady {
+                    CachedInsightsReport(key: key) {
+                        DeviceActivityReport(DeviceActivityReport.Context(InsightsReportKind.contextName(.screen, model.period)), filter: filter)
                     }
-                    .frame(height: model.estimatedReportHeight)
-                    InsightsDataCard(model: model)
-                        .padding(.bottom, 24)
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color(uiColor: .systemGroupedBackground))
         } else {
             countersOnly
@@ -629,9 +832,6 @@ struct InsightsView: View {
                     LabeledContent(insightsText("Collected since"),
                                    value: startedAt.formatted(.dateTime.month(.abbreviated).day().locale(L10n.locale)))
                 }
-                Button(insightsText("Delete insights data"), role: .destructive) { model.deleteRequested = true }
-                    .accessibilityIdentifier("insights.delete")
-                    .disabled(model.startedAt == nil)
             } footer: {
                 Text(insightsText("Sites count Safari and Slowth web apps. Stored on this iPhone only."))
             }
