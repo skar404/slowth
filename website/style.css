@@ -387,3 +387,24 @@ td { color: var(--studio-muted); }
 .store-links { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
 .mac-copy .store-links { margin-block: 1.4rem; }
 .closing .store-links { justify-content: center; }
+/* Same height, outline and corners as the App Store artwork. */
+.store-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  height: 45px;
+  padding-inline: .55rem .6rem;
+  border: 1px solid #a6a6a6;
+  border-radius: 7.5px;
+  background: #000;
+  color: #fff;
+  direction: ltr;
+  text-align: left;
+  font: 500 1.02rem/1 var(--studio-sans);
+  letter-spacing: -.03em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.store-badge:hover { color: #fff; }
+.store-badge img { width: 26px; height: 26px; }
+.store-badge small { display: block; margin-block-end: .16rem; font-size: .62rem; font-weight: 400; letter-spacing: .01em; }
