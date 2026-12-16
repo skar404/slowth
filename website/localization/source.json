@@ -823,6 +823,10 @@
     "source": "Slowth is a Safari extension with a companion app for iPhone, iPad, and Mac. It reads supported pages locally to hide or redirect the content you choose to block. Browsing history, page content, and blocking choices are not sent to the developer.",
     "format": "html"
   },
+  "s282d809b5797": {
+    "source": "This separate extension reads supported pages on your device to apply your filters. Settings stay in your browser and are not sent to the developer. It downloads the same public rules from GitHub Gist; the request contains no browsing history, page content or settings.",
+    "format": "html"
+  },
   "s487e49c99c0a": {
     "source": "Real-time Blocking (Beta) — iPhone and iPad",
     "format": "html"
@@ -835,8 +839,8 @@
     "source": "Screen frames are not saved or uploaded during normal use of the App Store app. Audio samples are not processed. You can stop monitoring using the recording controls. Developer capture and upload tools are restricted to debug builds and are not available in the App Store app.",
     "format": "html"
   },
-  "saf2e37988f45": {
-    "source": "On Mac, Slowth blocks content only in Safari; it does not monitor the screen or block content inside other apps.",
+  "sdb94bb9eb7ec": {
+    "source": "The Slowth app for Mac works only in Safari; it does not monitor the screen or block content inside other apps.",
     "format": "html"
   },
   "scdb6fae2d96a": {
@@ -1015,12 +1019,12 @@
     "source": "Beta",
     "format": "text"
   },
-  "s3fc5131562b0": {
-    "source": "Last updated: 14 December 2026",
+  "sb5526519f095": {
+    "source": "Last updated: 17 December 2026",
     "format": "html"
   },
-  "s1d4c0a7b2e91": {
-    "source": "What changed: a note about the LaunchNest badge on the English home page — <a href=\"#website\">Website and external services</a>.",
+  "s702e0d480f71": {
+    "source": "What changed: <a href=\"#browser-extensions\">Slowth for Chrome and Firefox</a>.",
     "format": "html"
   },
   "s7e1c8ee8b985": {
