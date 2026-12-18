@@ -1,0 +1,203 @@
+{
+ "package": "com.zhiliaoapp.musically",
+ "appVersion": "48.2.4",
+ "note": "Friends tab: stories tray over the friends' video feed; only ids, story-ring labels and the bottom bar kept from a real Pixel 7 Pro dump, names and video removed",
+ "screen": [
+  1080,
+  2340
+ ],
+ "root": {
+  "b": [
+   0,
+   0,
+   1080,
+   2340
+  ],
+  "children": [
+   {
+    "id": "android:id/content",
+    "b": [
+     0,
+     0,
+     1080,
+     2340
+    ],
+    "children": [
+     {
+      "id": "com.zhiliaoapp.musically:id/viewpager",
+      "b": [
+       0,
+       0,
+       1080,
+       2340
+      ],
+      "children": [
+       {
+        "id": "com.zhiliaoapp.musically:id/view_pager",
+        "b": [
+         0,
+         0,
+         1080,
+         2277
+        ],
+        "children": [
+         {
+          "id": "com.zhiliaoapp.musically:id/viewpager_container",
+          "b": [
+           0,
+           581,
+           1080,
+           2277
+          ],
+          "children": [
+           {
+            "id": "com.zhiliaoapp.musically:id/viewpager",
+            "b": [
+             0,
+             581,
+             1080,
+             2277
+            ],
+            "children": [
+             {
+              "id": "com.zhiliaoapp.musically:id/view_rootview",
+              "b": [
+               0,
+               581,
+               1080,
+               2277
+              ],
+              "children": [
+               {
+                "id": "com.zhiliaoapp.musically:id/long_press_layout",
+                "b": [
+                 0,
+                 581,
+                 1080,
+                 2277
+                ],
+                "desc": "Video"
+               },
+               {
+                "id": "com.zhiliaoapp.musically:id/player_view",
+                "b": [
+                 0,
+                 581,
+                 1080,
+                 2277
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "com.zhiliaoapp.musically:id/jvl",
+          "b": [
+           0,
+           248,
+           1080,
+           581
+          ],
+          "children": [
+           {
+            "b": [
+             274,
+             270,
+             515,
+             511
+            ],
+            "desc": "storyringhas_consumed_story_false"
+           },
+           {
+            "b": [
+             537,
+             270,
+             778,
+             511
+            ],
+            "desc": "storyringhas_consumed_story_false"
+           },
+           {
+            "b": [
+             800,
+             270,
+             1041,
+             511
+            ],
+            "desc": "storyringhas_consumed_story_false"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "com.zhiliaoapp.musically:id/q47",
+        "b": [
+         0,
+         2148,
+         1080,
+         2277
+        ],
+        "children": [
+         {
+          "id": "com.zhiliaoapp.musically:id/q3z",
+          "b": [
+           0,
+           2148,
+           216,
+           2277
+          ],
+          "desc": "Home"
+         },
+         {
+          "id": "com.zhiliaoapp.musically:id/q3y",
+          "b": [
+           216,
+           2148,
+           432,
+           2277
+          ],
+          "desc": "Friends"
+         },
+         {
+          "id": "com.zhiliaoapp.musically:id/q3v",
+          "b": [
+           432,
+           2148,
+           648,
+           2277
+          ],
+          "desc": "Create"
+         },
+         {
+          "id": "com.zhiliaoapp.musically:id/q40",
+          "b": [
+           648,
+           2148,
+           864,
+           2277
+          ],
+          "desc": "Inbox"
+         },
+         {
+          "id": "com.zhiliaoapp.musically:id/q41",
+          "b": [
+           864,
+           2148,
+           1080,
+           2277
+          ],
+          "desc": "Profile"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

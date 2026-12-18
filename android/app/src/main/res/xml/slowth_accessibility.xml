@@ -3,7 +3,7 @@
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/accessibility_description"
     android:summary="@string/accessibility_summary"
-    android:packageNames="com.google.android.youtube,com.instagram.android,com.facebook.katana,com.twitter.android,com.zhiliaoapp.musically,com.ss.android.ugc.trill"
+    android:packageNames="com.google.android.youtube,com.instagram.android,com.facebook.katana,com.twitter.android,com.snapchat.android,com.zhiliaoapp.musically,com.ss.android.ugc.trill"
     android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged"
     android:accessibilityFeedbackType="feedbackGeneric"
     android:accessibilityFlags="flagReportViewIds|flagIncludeNotImportantViews"

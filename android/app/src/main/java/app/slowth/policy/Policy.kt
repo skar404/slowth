@@ -8,8 +8,8 @@ class PausesForbiddenException : IllegalStateException("Pauses are not allowed i
 
 data class PolicyState(
     val enabledServices: Set<Service> = Service.entries.toSet(),
-    val blockShortVideo: Boolean = true,
-    val blockStories: Boolean = true,
+    /** Families the user turned off in one app, e.g. Stories in Instagram. Everything else is blocked. */
+    val disabledFamilies: Set<Pair<Service, Family>> = emptySet(),
     val pause: Span? = null,
     val strict: Span? = null,
     val strictAllowsPauses: Boolean = true,
@@ -42,14 +42,12 @@ object Policy {
     /** Families to block right now for [service]; empty means "leave it alone". */
     fun enabledFamilies(s: PolicyState, service: Service, clock: Clock): Set<Family> {
         if (service !in s.enabledServices || isPaused(s, clock)) return emptySet()
-        return service.families.filterTo(mutableSetOf()) {
-            when (it) {
-                Family.SHORT_VIDEO -> s.blockShortVideo
-                Family.STORIES -> s.blockStories
-                Family.WHOLE_APP -> true
-            }
-        }
+        return service.families.filterTo(mutableSetOf()) { isFamilyEnabled(s, service, it) }
     }
+
+    /** The per-app switch for one family, regardless of pause and of the app's own switch. */
+    fun isFamilyEnabled(s: PolicyState, service: Service, family: Family): Boolean =
+        family == Family.WHOLE_APP || (service to family) !in s.disabledFamilies
 
     fun setServiceEnabled(s: PolicyState, service: Service, enabled: Boolean, clock: Clock): PolicyState {
         if (!enabled && isStrictActive(s, clock)) throw StrictModeActiveException()
@@ -57,13 +55,12 @@ object Policy {
         return s.copy(enabledServices = set)
     }
 
-    fun setFamilyEnabled(s: PolicyState, family: Family, enabled: Boolean, clock: Clock): PolicyState {
+    fun setFamilyEnabled(s: PolicyState, service: Service, family: Family, enabled: Boolean, clock: Clock): PolicyState {
+        require(family in service.families) { "${service.key} has no ${family.key}" }
+        if (family == Family.WHOLE_APP) return s
         if (!enabled && isStrictActive(s, clock)) throw StrictModeActiveException()
-        return when (family) {
-            Family.SHORT_VIDEO -> s.copy(blockShortVideo = enabled)
-            Family.STORIES -> s.copy(blockStories = enabled)
-            Family.WHOLE_APP -> s
-        }
+        val key = service to family
+        return s.copy(disabledFamilies = if (enabled) s.disabledFamilies - key else s.disabledFamilies + key)
     }
 
     fun startPause(s: PolicyState, minutes: Int, clock: Clock): PolicyState {

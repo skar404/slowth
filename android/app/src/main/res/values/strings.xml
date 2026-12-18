@@ -31,14 +31,13 @@
 
     <string name="services_title">Apps</string>
     <string name="service_not_installed">Not installed</string>
-    <string name="service_note_whole_app">Whole app</string>
+    <string name="service_note_feed_locked">Opens, but the feed does not scroll</string>
     <string name="service_note_beta">Beta</string>
 
-    <string name="content_title">What to block</string>
-    <string name="content_short">Short videos</string>
-    <string name="content_short_desc">Shorts, Reels, vertical video feeds</string>
-    <string name="content_stories">Stories</string>
-    <string name="content_stories_desc">Instagram and Facebook</string>
+    <string name="family_reels">Reels</string>
+    <string name="family_stories">Stories</string>
+    <string name="family_spotlight">Spotlight</string>
+    <string name="family_feed">Feed</string>
 
     <string name="strict_title">Strict mode</string>
     <string name="strict_body">Locks your choices for 24 hours: you can add restrictions, not remove them. You can cancel within the first minute. Android still lets you turn the service off in system settings, so this is a commitment to yourself, not parental control.</string>
@@ -63,7 +62,7 @@
     <string name="reliability_button">Battery settings</string>
 
     <string name="about_title">About</string>
-    <string name="about_privacy">No account, no analytics, no ads. Slowth only sees the five apps above, and only to recognize the feed. Nothing leaves your phone.</string>
+    <string name="about_privacy">No account, no analytics, no ads. Slowth only sees the apps above, and only to recognize the feed. Nothing leaves your phone.</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_source">Source code (GPLv3)</string>
 

@@ -1,14 +1,16 @@
 {
   "schema": 1,
-  "version": 1,
+  "version": 5,
   "note": "Bundled detection rules. Unknown keys are ignored. Rules marked unverified still need a dump from a real device (Settings -> version x7 -> Inspector).",
   "apps": {
     "com.google.android.youtube": [
+      { "family": "short_video", "descEquals": "Shorts", "action": "cover", "note": "Shorts tab in the bottom bar (no view id); checked on 21.50.522" },
       { "family": "short_video", "viewId": "reel_recycler", "minScreenFraction": 0.5 },
       { "family": "short_video", "viewId": "reel_player_page_container", "minScreenFraction": 0.5 },
       { "family": "short_video", "viewId": "reel_watch_player", "minScreenFraction": 0.5 }
     ],
     "com.instagram.android": [
+      { "family": "short_video", "viewId": "clips_tab", "action": "cover", "note": "Reels tab in the bottom bar; checked on 459.0.0.47.68" },
       { "family": "short_video", "viewId": "clips_viewer_view_pager", "minScreenFraction": 0.5 },
       { "family": "short_video", "viewId": "clips_viewer_container", "minScreenFraction": 0.5 },
       { "family": "stories", "viewId": "reel_viewer_root", "minScreenFraction": 0.5, "note": "Instagram calls Stories 'reel' internally" },
@@ -19,14 +21,24 @@
       { "family": "stories", "descContains": "Story", "minScreenFraction": 0.7, "note": "unverified" }
     ],
     "com.twitter.android": [
-      { "family": "short_video", "viewId": "immersive_media_viewer", "minScreenFraction": 0.6, "note": "unverified" },
-      { "family": "short_video", "viewId": "video_player_view", "minScreenFraction": 0.8, "note": "unverified: fullscreen vertical video" }
+      { "family": "short_video", "viewId": "ImmersiveVideo", "minScreenFraction": 0.6, "note": "Compose test tag of the swipeable video viewer, no package prefix; checked on 12.52.0" }
+    ],
+    "com.snapchat.android": [
+      { "family": "short_video", "viewId": "ngs_spotlight_icon_container", "action": "cover", "note": "Spotlight tab in the bottom bar; checked on 14.37.0.56" },
+      { "family": "short_video", "viewId": "spotlight_container", "minScreenFraction": 0.5, "note": "Spotlight feed only, not Camera, Chat or Stories; checked on 14.37.0.56" },
+      { "family": "stories", "viewId": "ngs_community_icon_container", "action": "cover", "note": "Stories tab. The story viewer (opera_viewer) is shared with private Snaps, so it is not blocked; checked on 14.37.0.56" }
     ],
     "com.zhiliaoapp.musically": [
-      { "family": "whole_app", "action": "home" }
+      { "family": "short_video", "action": "cover", "viewId": "view_pager_layout_wrapper", "note": "Swipeable video feed (For You, Following, search results) above the tab bar: the app opens, the feed cannot be scrolled; checked on 48.2.4" },
+      { "family": "short_video", "action": "cover", "viewId": "viewpager_container", "aboveViewId": "q47", "note": "Friends feed, which runs under the tab bar (q47, an obfuscated id that may change). Without the tab bar on screen (story viewer) it does not apply; checked on 48.2.4" },
+      { "family": "stories", "viewId": "vp_story_immersive_feed", "minScreenFraction": 0.5, "note": "Story viewer, opened from the Friends or Inbox tray; checked on 48.2.4" },
+      { "family": "stories", "viewId": "vp_story_collection", "minScreenFraction": 0.5 }
     ],
     "com.ss.android.ugc.trill": [
-      { "family": "whole_app", "action": "home" }
+      { "family": "short_video", "action": "cover", "viewId": "view_pager_layout_wrapper", "note": "Swipeable video feed (For You, Following, search results) above the tab bar: the app opens, the feed cannot be scrolled; checked on 48.2.4" },
+      { "family": "short_video", "action": "cover", "viewId": "viewpager_container", "aboveViewId": "q47", "note": "Friends feed, which runs under the tab bar (q47, an obfuscated id that may change). Without the tab bar on screen (story viewer) it does not apply; checked on 48.2.4" },
+      { "family": "stories", "viewId": "vp_story_immersive_feed", "minScreenFraction": 0.5, "note": "Story viewer, opened from the Friends or Inbox tray; checked on 48.2.4" },
+      { "family": "stories", "viewId": "vp_story_collection", "minScreenFraction": 0.5 }
     ]
   }
 }

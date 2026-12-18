@@ -25,12 +25,14 @@ class SlowthAccessibilityService : AccessibilityService() {
     private val throttle = ActionThrottle()
     private val main = Handler(Looper.getMainLooper())
     private lateinit var app: SlowthApp
+    private lateinit var overlays: CoverOverlays
     private var lastEvalUptime = 0L
     private var lastToastUptime = 0L
 
     override fun onServiceConnected() {
         super.onServiceConnected()
         app = application as SlowthApp
+        overlays = CoverOverlays(this)
         running = true
         Inspector.onArm = { delay -> main.postDelayed(::dumpActiveWindow, delay) }
         maybeUpdateRules()
@@ -61,21 +63,24 @@ class SlowthAccessibilityService : AccessibilityService() {
         val service = Service.forPackage(pkg) ?: return
         val now = SystemClock.uptimeMillis()
         lastEvalUptime = now
-        if (Inspector.isArmed(now)) return
+        if (Inspector.isArmed(now)) return clearCovers()
 
         val settings = app.settings
         val families = Policy.enabledFamilies(settings.current, service, settings.clock)
-        if (families.isEmpty()) return
+        if (families.isEmpty()) return clearCovers()
 
         val root = rootInActiveWindow
         // The active window can be the keyboard, a system dialog or the previous app during a
-        // transition; only judge the app's own window. The delayed recheck covers the transition.
+        // transition; only judge the app's own window. The delayed recheck covers the transition,
+        // and the cover tick removes overlays once the app is no longer in front.
         if (root != null && root.packageName?.toString() != pkg) return
+        val uiRoot = root?.let(::AccessibilityUiNode)
+        updateCovers(pkg, uiRoot, families)
         val metrics = resources.displayMetrics
         val detection = try {
             detector.detect(
                 packageName = pkg,
-                root = root?.let(::AccessibilityUiNode),
+                root = uiRoot,
                 rules = app.rules.current,
                 enabledFamilies = families,
                 screenArea = metrics.widthPixels.toLong() * metrics.heightPixels,
@@ -97,6 +102,7 @@ class SlowthAccessibilityService : AccessibilityService() {
             when (action) {
                 Action.BACK -> GLOBAL_ACTION_BACK
                 Action.HOME -> GLOBAL_ACTION_HOME
+                Action.COVER -> return // never returned by detect(); covers are drawn in updateCovers
             },
         )
         app.counters.record(detection.family)
@@ -108,6 +114,37 @@ class SlowthAccessibilityService : AccessibilityService() {
         // If Back did not leave the screen, the recheck sees it again and the throttle escalates to Home.
         main.removeCallbacks(recheck)
         main.postDelayed(recheck, RECHECK_DELAY_MS + 300)
+    }
+
+    private fun updateCovers(pkg: String, root: UiNode?, families: Set<Family>) {
+        val rects = if (root == null) {
+            // No tree for a moment (mid-transition): an empty answer here would drop the overlays
+            // and stop the tick until the app happens to send another event.
+            null
+        } else try {
+            detector.covers(pkg, root, app.rules.current, families)
+        } catch (e: RuntimeException) {
+            // Stale nodes mid-redraw: keep the current overlays and look again on the next tick.
+            Log.d(TAG, "cover walk failed", e)
+            null
+        }
+        if (rects != null) overlays.show(rects)
+        main.removeCallbacks(coverTick)
+        if (overlays.isShowing) main.postDelayed(coverTick, COVER_TICK_MS)
+    }
+
+    private fun clearCovers() {
+        main.removeCallbacks(coverTick)
+        if (::overlays.isInitialized) overlays.clear()
+    }
+
+    /**
+     * Events come only from the watched apps, so leaving one (Home, another app, the shade) sends
+     * nothing. While an overlay is up, poll the active window and drop the overlay once the app is gone.
+     */
+    private val coverTick = Runnable {
+        val pkg = rootInActiveWindow?.packageName?.toString()
+        if (pkg == null || Service.forPackage(pkg) == null) clearCovers() else evaluate(pkg)
     }
 
     private fun toastText(d: Detection): String = when (d.family) {
@@ -151,6 +188,7 @@ class SlowthAccessibilityService : AccessibilityService() {
     override fun onDestroy() {
         running = false
         Inspector.onArm = null
+        clearCovers()
         main.removeCallbacksAndMessages(null)
         super.onDestroy()
     }
@@ -160,6 +198,7 @@ class SlowthAccessibilityService : AccessibilityService() {
         private const val MIN_EVAL_GAP_MS = 150L
         private const val TOAST_GAP_MS = 4_000L
         private const val RECHECK_DELAY_MS = 500L
+        private const val COVER_TICK_MS = 250L
 
         /** True while the system has the service bound in this process. */
         @Volatile var running = false

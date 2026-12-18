@@ -4,10 +4,12 @@
 <li>YouTube: Shorts</li>
 <li>Instagram: Reels and Stories</li>
 <li>Facebook: Reels and Stories (beta)</li>
-<li>X: vertical video feed (beta)</li>
-<li>TikTok: the whole app</li>
+<li>X: swipeable video viewer</li>
+<li>Snapchat: Spotlight and the Stories tab</li>
+<li>TikTok: the app opens, but the feed can't be scrolled; Stories close</li>
 </ul>
+<p>Each app has its own switches, for example Instagram Reels and Instagram Stories separately. Tabs that lead straight into the feed, such as Shorts in YouTube and Reels in Instagram, get an invisible cover that ignores taps.</p>
 <p>Pause for 5, 15 or 30 minutes when you need to. Strict mode locks your choices for 24 hours.</p>
-<p><b>Private by construction.</b> No account, analytics, ads or tracking. Slowth uses the Android Accessibility service to read the screen layout of the five apps above only, and only to recognize the feed. It does not record the screen and nothing leaves your phone. A public rules file is downloaded from GitHub to keep up with app updates; this can be turned off.</p>
+<p><b>Private by construction.</b> No account, analytics, ads or tracking. Slowth uses the Android Accessibility service to read the screen layout of the six apps above only, and only to recognize the feed. It does not record the screen and nothing leaves your phone. A public rules file is downloaded from GitHub to keep up with app updates; this can be turned off.</p>
 <p>Slowth is not an assistive tool for people with disabilities. Recognition depends on the apps' layout and can miss or misfire after they update.</p>
 <p>Free and open source (GPLv3). Also available for iPhone, iPad and Mac.</p>

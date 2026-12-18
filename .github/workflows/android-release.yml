@@ -4,8 +4,10 @@ name: Android release
 # (plain v* tags, release-tag.yml) and the browser ports (browser-release.yml).
 # Bump versionName/versionCode in android/app/build.gradle.kts on main, add
 # android/fastlane/metadata/android/en-US/changelogs/<versionCode>.txt, then push
-# a tag such as android-2026.12.1. The signed APK and its SHA-256 are attached to
-# a GitHub Release.
+# a tag such as android-2026.12.1. The app is distributed through F-Droid, which
+# builds and signs it from this tag itself, so nothing is signed or published
+# here: the workflow checks the tag, runs the tests and keeps the unsigned APK
+# as a workflow artifact for comparison.
 on:
   push:
     tags: ['android-[0-9]*']
@@ -22,8 +24,6 @@ jobs:
     if: github.event.created && !github.event.deleted
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    permissions:
-      contents: write
     defaults:
       run:
         working-directory: android
@@ -49,35 +49,9 @@ jobs:
         run: bash scripts/verify-gradle-wrapper.sh
       - name: Test, lint and build
         run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleRelease
-      - name: Sign the APK
-        env:
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          VERSION: ${{ steps.tag.outputs.version }}
-        run: |
-          [[ -n "$KEYSTORE_B64" ]] || { echo "::error::ANDROID_KEYSTORE_B64 secret is not set"; exit 1; }
-          umask 077
-          keystore="$RUNNER_TEMP/release.jks"
-          trap 'rm -f "$keystore"' EXIT
-          echo "$KEYSTORE_B64" | base64 -d > "$keystore"
-          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          "$tools/zipalign" -p -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
-          "$tools/apksigner" sign --ks "$keystore" --ks-pass env:KEYSTORE_PASSWORD \
-            --ks-key-alias "$KEY_ALIAS" --key-pass env:KEY_PASSWORD \
-            --out "Slowth-android-$VERSION.apk" "$RUNNER_TEMP/aligned.apk"
-          "$tools/apksigner" verify --print-certs "Slowth-android-$VERSION.apk"
-          sha256sum "Slowth-android-$VERSION.apk" > "Slowth-android-$VERSION.apk.sha256"
-      - name: Publish the GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
-          VERSION: ${{ steps.tag.outputs.version }}
-          CODE: ${{ steps.tag.outputs.code }}
-        run: |
-          # --latest=false keeps the app release as the repository's latest release.
-          gh release create "$TAG" "Slowth-android-$VERSION.apk" "Slowth-android-$VERSION.apk.sha256" \
-            --verify-tag --latest=false --prerelease \
-            --title "Slowth for Android $VERSION" \
-            --notes-file "fastlane/metadata/android/en-US/changelogs/$CODE.txt"
+      - name: Keep the unsigned APK
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: Slowth-android-${{ steps.tag.outputs.version }}-unsigned
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error

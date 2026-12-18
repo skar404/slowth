@@ -31,14 +31,13 @@
 
     <string name="services_title">Приложения</string>
     <string name="service_not_installed">Не установлено</string>
-    <string name="service_note_whole_app">Всё приложение</string>
+    <string name="service_note_feed_locked">Открывается, но лента не листается</string>
     <string name="service_note_beta">Бета</string>
 
-    <string name="content_title">Что блокировать</string>
-    <string name="content_short">Короткие видео</string>
-    <string name="content_short_desc">Shorts, Reels, вертикальные видеоленты</string>
-    <string name="content_stories">Stories</string>
-    <string name="content_stories_desc">Instagram и Facebook</string>
+    <string name="family_reels">Reels</string>
+    <string name="family_stories">Stories</string>
+    <string name="family_spotlight">Spotlight</string>
+    <string name="family_feed">Лента</string>
 
     <string name="strict_title">Строгий режим</string>
     <string name="strict_body">Фиксирует выбор на 24 часа: ограничения можно добавлять, но не снимать. Отменить можно в первую минуту. Отключить сервис в системных настройках Android всё равно позволяет, так что это обязательство перед собой, а не родительский контроль.</string>
@@ -63,7 +62,7 @@
     <string name="reliability_button">Настройки батареи</string>
 
     <string name="about_title">О приложении</string>
-    <string name="about_privacy">Без аккаунта, аналитики и рекламы. Slowth видит только пять приложений выше и только для того, чтобы распознать ленту. Ничего не покидает телефон.</string>
+    <string name="about_privacy">Без аккаунта, аналитики и рекламы. Slowth видит только приложения выше и только для того, чтобы распознать ленту. Ничего не покидает телефон.</string>
     <string name="about_version">Версия %1$s</string>
     <string name="about_source">Исходный код (GPLv3)</string>
 

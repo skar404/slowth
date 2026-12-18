@@ -19,7 +19,7 @@ class PolicyTest {
 
     @Test fun defaultsBlockEverySupportedFamily() {
         assertEquals(setOf(Family.SHORT_VIDEO, Family.STORIES), Policy.enabledFamilies(base, Service.INSTAGRAM, clock))
-        assertEquals(setOf(Family.WHOLE_APP), Policy.enabledFamilies(base, Service.TIKTOK, clock))
+        assertEquals(setOf(Family.SHORT_VIDEO, Family.STORIES), Policy.enabledFamilies(base, Service.TIKTOK, clock))
     }
 
     @Test fun pauseOpensEverythingThenExpires() {
@@ -68,12 +68,22 @@ class PolicyTest {
     }
 
     @Test fun strictAllowsOnlyStrengthening() {
-        val weak = Policy.setFamilyEnabled(base, Family.STORIES, false, clock)
+        val weak = Policy.setFamilyEnabled(base, Service.INSTAGRAM, Family.STORIES, false, clock)
         val s = Policy.setStrict(weak, true, clock)
         clock.advance(120_000)
         assertThrows<StrictModeActiveException> { Policy.setServiceEnabled(s, Service.YOUTUBE, false, clock) }
-        assertThrows<StrictModeActiveException> { Policy.setFamilyEnabled(s, Family.SHORT_VIDEO, false, clock) }
-        assertTrue(Policy.setFamilyEnabled(s, Family.STORIES, true, clock).blockStories)
+        assertThrows<StrictModeActiveException> { Policy.setFamilyEnabled(s, Service.INSTAGRAM, Family.SHORT_VIDEO, false, clock) }
+        val strong = Policy.setFamilyEnabled(s, Service.INSTAGRAM, Family.STORIES, true, clock)
+        assertTrue(Policy.isFamilyEnabled(strong, Service.INSTAGRAM, Family.STORIES))
+    }
+
+    @Test fun familiesAreSwitchedPerApp() {
+        val s = Policy.setFamilyEnabled(base, Service.INSTAGRAM, Family.STORIES, false, clock)
+        assertEquals(setOf(Family.SHORT_VIDEO), Policy.enabledFamilies(s, Service.INSTAGRAM, clock))
+        // Facebook Stories and Instagram Reels are untouched.
+        assertEquals(setOf(Family.SHORT_VIDEO, Family.STORIES), Policy.enabledFamilies(s, Service.FACEBOOK, clock))
+        val noReels = Policy.setFamilyEnabled(base, Service.INSTAGRAM, Family.SHORT_VIDEO, false, clock)
+        assertEquals(setOf(Family.STORIES), Policy.enabledFamilies(noReels, Service.INSTAGRAM, clock))
     }
 
     @Test fun strictWithoutPausesRejectsAndInvalidatesPauses() {

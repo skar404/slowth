@@ -2,17 +2,20 @@
 
 **Block Reels & Shorts. Inside your apps.** The Android counterpart of Slowth for iPhone, iPad and Mac, with the same goal: take the endless feed out of social media and leave the rest. It lives in this repository but shares no code with the Apple apps or the browser ports; it is built, tested and released on its own.
 
-When Reels, Shorts or Stories open, Slowth presses Back for you. Messages, search, profiles and subscriptions keep working.
+When Reels, Shorts or Stories open, Slowth presses Back for you, and the tabs that lead into them stop responding to taps. Messages, search, profiles and subscriptions keep working.
 
 | App | What is blocked |
 | --- | --- |
 | YouTube | Shorts |
 | Instagram | Reels, Stories |
 | Facebook | Reels, Stories (beta) |
-| X | Vertical video feed (beta) |
-| TikTok | The whole app (Home) |
+| X | Swipeable video viewer |
+| Snapchat | Spotlight; Stories tab |
+| TikTok | Scrolling the feed (the app still opens), Stories |
 
-Also: pauses for 5/15/30 minutes, a 24-hour Strict mode (cancellable in its first minute, afterwards you can only strengthen), and local counters. English and Russian.
+Each app with more than one kind of content has its own switches (for example Instagram Reels and Instagram Stories). Tabs that lead straight into the feed (YouTube Shorts, Instagram Reels, Snapchat Spotlight and Stories) get an invisible cover that swallows taps. In TikTok the cover lies over the video feed itself (on the Friends tab, only above the tab bar): messages, search and the profile stay usable, but the feed cannot be swiped. TikTok Stories are closed with Back.
+
+Also: pauses for 5/15/30 minutes, a 24-hour Strict mode (cancellable in its first minute, afterwards you can only strengthen), and local counters. English and Russian. No network access except the optional rules updates.
 
 ## Why it is simpler than on iOS
 
@@ -20,7 +23,7 @@ On iOS, Slowth cannot look inside another app. It records the screen with Replay
 
 - no ML model, no screen recording, no frames;
 - only the forbidden screen is closed, not the whole app;
-- the service receives events **only from the six watched packages** (`android:packageNames` in `res/xml/slowth_accessibility.xml`), so Android sends it nothing from other apps.
+- the service receives events **only from the watched packages** (`android:packageNames` in `res/xml/slowth_accessibility.xml`; TikTok has two package names), so Android sends it nothing from other apps.
 
 The cost: rules depend on the apps' layout and break when an app renames its views. That is why the rules are data, not code, and can be updated.
 
@@ -49,14 +52,15 @@ A debounced recheck 500 ms after the last event catches screens that settle with
 ### Rules format
 
 ```json
-{ "schema": 1, "version": 2, "apps": {
+{ "schema": 1, "version": 5, "apps": {
   "com.instagram.android": [
     { "family": "short_video", "viewId": "clips_viewer_view_pager", "minScreenFraction": 0.5 },
     { "family": "stories", "viewId": "reel_viewer_root", "minScreenFraction": 0.5 } ],
-  "com.zhiliaoapp.musically": [ { "family": "whole_app", "action": "home" } ] } }
+  "com.google.android.youtube": [
+    { "family": "short_video", "descEquals": "Shorts", "action": "cover" } ] } }
 ```
 
-All matchers of a rule must hold on one visible node: `viewId` (short or fully qualified), `descEquals`, `descContains`, `textEquals` (case-insensitive), `minScreenFraction` (filters small previews of Shorts inside an ordinary feed). Families: `short_video`, `stories`, `whole_app`. Actions: `back` (default), `home`. Unknown keys such as `note` are ignored.
+All matchers of a rule must hold on one visible node: `viewId` (short or fully qualified), `descEquals`, `descContains`, `textEquals` (case-insensitive), `minScreenFraction` (filters small previews of Shorts inside an ordinary feed). Families: `short_video`, `stories`, `whole_app`. Actions: `back` (default), `home`, `cover`. `cover` does not leave the screen: it puts an invisible overlay over every matched element (such as the Reels or Shorts tab) that swallows taps, and removes it as soon as the app leaves the screen. A `cover` rule may name `aboveViewId`: the cover then stops at the top edge of that element, so it stays usable (TikTok's tab bar under the Friends feed). Unknown keys such as `note` are ignored, and so are rules with an action this build does not know, so newer rules files stay readable by older builds.
 
 When auto-update is on, Slowth fetches `slowth_android_rules_v1.json` from the project's public Gist every 6 hours and keeps it only if it parses and its `version` is higher than the current one. Rule changes wait while Strict mode is active, as on iOS.
 
@@ -69,7 +73,7 @@ When auto-update is on, Slowth fetches `slowth_android_rules_v1.json` from the p
 
 ## Status of the rules
 
-The YouTube and Instagram ids come from known builds of those apps. Facebook and X rules are **unverified** guesses marked `beta`. All of them still need dumps from current app versions on a real phone. The pipeline itself (event → detection → Back → toast → counter, pause, Strict, inspector) was checked end to end on an Android 15 emulator with a stand-in app. The emulator's preinstalled YouTube is too old to load Shorts.
+YouTube, Instagram, X and Snapchat rules were checked on a Pixel 7 Pro (Android 17) against the app versions named in each rule's `note`. Facebook rules are still **unverified** guesses marked `beta`. Known view ids, including ones reported by other open-source blockers, are collected in [docs/view-ids.md](docs/view-ids.md). The pipeline itself (event → detection → Back → toast → counter, pause, Strict, inspector) was checked end to end on an Android 15 emulator with a stand-in app. The emulator's preinstalled YouTube is too old to load Shorts.
 
 ## Build
 
@@ -90,9 +94,9 @@ No third-party libraries, Google Play Services, Firebase or analytics. Only Andr
 
 ## Distribution
 
-- **GitHub Releases:** pushing an `android-<versionName>` tag (for example `android-2026.12.1`) on `main` runs `.github/workflows/android-release.yml`. It checks the tag against `versionName`, signs the APK with the keystore from repository secrets (`ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) and publishes it with a SHA-256 file as a pre-release that does not replace the app's latest release. Plain `v*` tags remain the iOS/macOS release.
-- **F-Droid:** store texts are in `android/fastlane/metadata/android/`; the F-Droid recipe needs `subdir: android`. The build has no proprietary dependencies and no dependency-info blob. Remaining step: a merge request to `fdroiddata`.
-- **Google Play:** needs the Accessibility API declaration (non-accessibility-tool use, `isAccessibilityTool="false"`), a review video and Data safety "no data collected". The in-app disclosure dialog shown before opening the system settings is the required prominent disclosure. Google may still reject this use of the API, which is why GitHub and F-Droid come first.
+- **F-Droid (coming):** the only planned channel for now. F-Droid builds and signs the app from source; the store texts are in `android/fastlane/metadata/android/`, and the recipe needs `subdir: android`. The build has no proprietary dependencies and no dependency-info blob. Remaining step: a merge request to `fdroiddata`.
+- **Release tags:** pushing an `android-<versionName>` tag (for example `android-2026.12.1`) on `main` runs `.github/workflows/android-release.yml`. It checks the tag against `versionName` and the changelog, runs the tests and keeps the unsigned APK as a workflow artifact. Nothing is signed or published to GitHub Releases; plain `v*` tags remain the iOS/macOS release.
+- **Google Play:** needs the Accessibility API declaration (non-accessibility-tool use, `isAccessibilityTool="false"`), a review video and Data safety "no data collected". The in-app disclosure dialog shown before opening the system settings is the required prominent disclosure. Google may still reject this use of the API, which is why F-Droid comes first.
 
 **Installing an APK on Android 13+:** Android marks Accessibility as a restricted setting for apps installed outside a store, and the switch is greyed out. Open App info → ⋮ → *Allow restricted settings*, then turn Slowth on. The app explains this on its main screen.
 

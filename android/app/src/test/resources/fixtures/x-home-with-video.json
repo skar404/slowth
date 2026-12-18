@@ -1,0 +1,108 @@
+{
+ "package": "com.twitter.android",
+ "appVersion": "12.52.0",
+ "note": "Home timeline with an inline video; only test tags and labels kept from a real Pixel 7 Pro dump, post text and names removed",
+ "screen": [
+  1080,
+  2340
+ ],
+ "root": {
+  "b": [
+   0,
+   0,
+   1080,
+   2340
+  ],
+  "children": [
+   {
+    "id": "com.twitter.android:id/action_bar_root",
+    "b": [
+     0,
+     0,
+     1080,
+     2340
+    ],
+    "children": [
+     {
+      "id": "android:id/content",
+      "b": [
+       0,
+       0,
+       1080,
+       2340
+      ],
+      "children": [
+       {
+        "id": "MainLanding",
+        "b": [
+         0,
+         0,
+         1080,
+         2340
+        ],
+        "children": [
+         {
+          "id": "scaffold_home_tabbed",
+          "b": [
+           0,
+           0,
+           1080,
+           2340
+          ],
+          "children": [
+           {
+            "id": "timeline_post",
+            "b": [
+             168,
+             239,
+             885,
+             267
+            ]
+           },
+           {
+            "desc": "Video",
+            "b": [
+             200,
+             937,
+             1016,
+             1396
+            ]
+           },
+           {
+            "desc": "Home",
+            "b": [
+             68,
+             2172,
+             131,
+             2235
+            ]
+           },
+           {
+            "desc": "Explore",
+            "b": [
+             289,
+             2172,
+             352,
+             2235
+            ]
+           },
+           {
+            "desc": "Messages",
+            "b": [
+             949,
+             2172,
+             1012,
+             2235
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

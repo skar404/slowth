@@ -21,6 +21,15 @@ class RulesTest {
         assertEquals(Action.HOME, r.forPackage("p").single().action)
     }
 
+    @Test fun skipsRulesWithUnknownAction() {
+        val r = RuleSet.parse(
+            """{"schema":1,"version":3,"apps":{"p":[
+                {"family":"short_video","viewId":"a","action":"teleport"},
+                {"family":"short_video","viewId":"b"}]}}""",
+        )
+        assertEquals(listOf("b"), r.forPackage("p").map { it.viewId })
+    }
+
     @Test(expected = IllegalArgumentException::class) fun rejectsMatcherlessContentRule() {
         RuleSet.parse("""{"schema":1,"version":3,"apps":{"p":[{"family":"short_video"}]}}""")
     }

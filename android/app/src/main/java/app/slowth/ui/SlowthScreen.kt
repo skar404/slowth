@@ -156,27 +156,29 @@ fun SlowthScreen(app: SlowthApp) {
             Section(stringResource(R.string.services_title)) {
                 Service.entries.forEach { service ->
                     val note = listOfNotNull(
-                        if (service == Service.TIKTOK) stringResource(R.string.service_note_whole_app) else null,
-                        if (service == Service.FACEBOOK || service == Service.X) stringResource(R.string.service_note_beta) else null,
+                        if (service == Service.TIKTOK) stringResource(R.string.service_note_feed_locked) else null,
+                        if (service == Service.FACEBOOK) stringResource(R.string.service_note_beta) else null,
                         if (service !in installed) stringResource(R.string.service_not_installed) else null,
                     ).joinToString(" · ")
+                    val serviceOn = service in state.enabledServices
                     SwitchRow(
                         title = service.displayName,
                         subtitle = note.ifEmpty { null },
-                        checked = service in state.enabledServices,
+                        checked = serviceOn,
                         onChange = { on -> apply { Policy.setServiceEnabled(it, service, on, clock) } },
                     )
+                    // Apps with more than one family (Instagram, Facebook) get a switch per family.
+                    if (serviceOn && service.families.size > 1) {
+                        service.families.forEach { family ->
+                            SwitchRow(
+                                title = stringResource(familyLabel(service, family)),
+                                subtitle = null,
+                                checked = Policy.isFamilyEnabled(state, service, family),
+                                indent = true,
+                            ) { on -> apply { Policy.setFamilyEnabled(it, service, family, on, clock) } }
+                        }
+                    }
                 }
-            }
-
-            // Content families
-            Section(stringResource(R.string.content_title)) {
-                SwitchRow(
-                    stringResource(R.string.content_short), stringResource(R.string.content_short_desc), state.blockShortVideo,
-                ) { on -> apply { Policy.setFamilyEnabled(it, Family.SHORT_VIDEO, on, clock) } }
-                SwitchRow(
-                    stringResource(R.string.content_stories), stringResource(R.string.content_stories_desc), state.blockStories,
-                ) { on -> apply { Policy.setFamilyEnabled(it, Family.STORIES, on, clock) } }
             }
 
             // Strict mode
@@ -326,12 +328,18 @@ private fun Section(title: String, highlight: Boolean = false, content: @Composa
 }
 
 @Composable
-private fun SwitchRow(title: String, subtitle: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun SwitchRow(
+    title: String,
+    subtitle: String?,
+    checked: Boolean,
+    indent: Boolean = false,
+    onChange: (Boolean) -> Unit,
+) {
     Row(
         Modifier
             .fillMaxWidth()
             .clickable { onChange(!checked) }
-            .padding(vertical = 4.dp),
+            .padding(start = if (indent) 24.dp else 0.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -340,6 +348,14 @@ private fun SwitchRow(title: String, subtitle: String?, checked: Boolean, onChan
         }
         Switch(checked = checked, onCheckedChange = onChange)
     }
+}
+
+/** Label for a per-app family switch: each app has its own name for short videos. */
+private fun familyLabel(service: Service, family: Family): Int = when {
+    family == Family.STORIES -> R.string.family_stories
+    service == Service.SNAPCHAT -> R.string.family_spotlight
+    service == Service.TIKTOK -> R.string.family_feed
+    else -> R.string.family_reels
 }
 
 private fun formatRemaining(ctx: Context, ms: Long): String {

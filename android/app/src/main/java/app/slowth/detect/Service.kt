@@ -6,7 +6,8 @@ enum class Service(val key: String, val displayName: String, val packages: Set<S
     INSTAGRAM("instagram", "Instagram", setOf("com.instagram.android"), setOf(Family.SHORT_VIDEO, Family.STORIES)),
     FACEBOOK("facebook", "Facebook", setOf("com.facebook.katana"), setOf(Family.SHORT_VIDEO, Family.STORIES)),
     X("x", "X", setOf("com.twitter.android"), setOf(Family.SHORT_VIDEO)),
-    TIKTOK("tiktok", "TikTok", setOf("com.zhiliaoapp.musically", "com.ss.android.ugc.trill"), setOf(Family.WHOLE_APP));
+    SNAPCHAT("snapchat", "Snapchat", setOf("com.snapchat.android"), setOf(Family.SHORT_VIDEO, Family.STORIES)),
+    TIKTOK("tiktok", "TikTok", setOf("com.zhiliaoapp.musically", "com.ss.android.ugc.trill"), setOf(Family.SHORT_VIDEO, Family.STORIES));
 
     companion object {
         fun forPackage(pkg: CharSequence?): Service? =
@@ -29,7 +30,10 @@ enum class Family(val key: String) {
 
 enum class Action(val key: String) {
     BACK("back"),
-    HOME("home");
+    HOME("home"),
+
+    /** Not a global action: puts an invisible overlay over the matched element that swallows its taps. */
+    COVER("cover");
 
     companion object {
         fun forKey(key: String): Action? = entries.firstOrNull { it.key == key }

@@ -15,6 +15,11 @@ data class Rule(
     val textEquals: String? = null,
     /** Minimum share of the screen area the matched node must cover (0..1). Filters feed previews. */
     val minScreenFraction: Float = 0f,
+    /**
+     * Cover rules only: apply while a visible element with this view id is on screen (a tab bar),
+     * and stop the cover at its top edge so the element stays usable.
+     */
+    val aboveViewId: String? = null,
 ) {
     val hasMatchers: Boolean
         get() = viewId != null || descEquals != null || descContains != null || textEquals != null
@@ -41,18 +46,22 @@ data class RuleSet(val version: Int, val apps: Map<String, List<Rule>>) {
             val apps = buildMap {
                 for (pkg in appsObj.keys()) {
                     val arr = appsObj.getJSONArray(pkg)
-                    val rules = (0 until arr.length()).map { i -> parseRule(pkg, arr.getJSONObject(i)) }
+                    val rules = (0 until arr.length()).mapNotNull { i -> parseRule(pkg, arr.getJSONObject(i)) }
                     put(pkg, rules)
                 }
             }
             return RuleSet(version, apps)
         }
 
-        private fun parseRule(pkg: String, o: JSONObject): Rule {
+        /**
+         * Returns null for a rule whose action this build does not know: a newer rules file may use
+         * actions added later, and older builds must skip those rules instead of rejecting the file.
+         */
+        private fun parseRule(pkg: String, o: JSONObject): Rule? {
             val family = Family.forKey(o.optString("family"))
                 ?: throw IllegalArgumentException("rules[$pkg]: bad family '${o.optString("family")}'")
             val action = if (o.has("action")) {
-                Action.forKey(o.getString("action")) ?: throw IllegalArgumentException("rules[$pkg]: bad action")
+                Action.forKey(o.getString("action")) ?: return null
             } else if (family == Family.WHOLE_APP) Action.HOME else Action.BACK
             val fraction = o.optDouble("minScreenFraction", 0.0).toFloat()
             require(fraction in 0f..1f) { "rules[$pkg]: minScreenFraction out of range" }
@@ -64,9 +73,12 @@ data class RuleSet(val version: Int, val apps: Map<String, List<Rule>>) {
                 descContains = o.optStringOrNull("descContains"),
                 textEquals = o.optStringOrNull("textEquals"),
                 minScreenFraction = fraction,
+                aboveViewId = o.optStringOrNull("aboveViewId"),
             )
             // A matcher-less rule blocks every screen of the app; allow it only for whole-app blocking.
             require(rule.hasMatchers || family == Family.WHOLE_APP) { "rules[$pkg]: rule without matchers" }
+            require(action != Action.COVER || rule.hasMatchers) { "rules[$pkg]: cover rule without matchers" }
+            require(rule.aboveViewId == null || action == Action.COVER) { "rules[$pkg]: aboveViewId on a non-cover rule" }
             return rule
         }
 

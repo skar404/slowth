@@ -2,6 +2,7 @@ package app.slowth.policy
 
 import android.content.Context
 import android.content.SharedPreferences
+import app.slowth.detect.Family
 import app.slowth.detect.Service
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -40,8 +41,7 @@ class SettingsStore(context: Context, val clock: Clock = SystemClocks) {
         return PolicyState(
             enabledServices = prefs.getStringSet(K_SERVICES, null)
                 ?.mapNotNull(Service::forKey)?.toSet() ?: d.enabledServices,
-            blockShortVideo = prefs.getBoolean(K_SHORT, d.blockShortVideo),
-            blockStories = prefs.getBoolean(K_STORIES, d.blockStories),
+            disabledFamilies = loadDisabledFamilies(),
             pause = readSpan("pause"),
             strict = readSpan("strict"),
             strictAllowsPauses = prefs.getBoolean(K_STRICT_PAUSES, d.strictAllowsPauses),
@@ -52,12 +52,32 @@ class SettingsStore(context: Context, val clock: Clock = SystemClocks) {
     private fun save(s: PolicyState) {
         prefs.edit()
             .putStringSet(K_SERVICES, s.enabledServices.map { it.key }.toSet())
-            .putBoolean(K_SHORT, s.blockShortVideo)
-            .putBoolean(K_STORIES, s.blockStories)
+            .putStringSet(K_DISABLED_FAMILIES, s.disabledFamilies.map { (sv, f) -> "${sv.key}.${f.key}" }.toSet())
+            .remove(K_SHORT)
+            .remove(K_STORIES)
             .putBoolean(K_STRICT_PAUSES, s.strictAllowsPauses)
             .putBoolean(K_RULES_AUTO, s.rulesAutoUpdate)
             .also { writeSpan(it, "pause", s.pause); writeSpan(it, "strict", s.strict) }
             .commit()
+    }
+
+    /**
+     * Per-app family switches ("instagram.stories"). Before they existed there were two global
+     * switches; a global "off" becomes "off" in every app that has that family.
+     */
+    private fun loadDisabledFamilies(): Set<Pair<Service, Family>> {
+        prefs.getStringSet(K_DISABLED_FAMILIES, null)?.let { keys ->
+            return keys.mapNotNull { k ->
+                val service = Service.forKey(k.substringBefore('.')) ?: return@mapNotNull null
+                val family = Family.forKey(k.substringAfter('.')) ?: return@mapNotNull null
+                (service to family).takeIf { family in service.families }
+            }.toSet()
+        }
+        val legacyOff = buildList {
+            if (!prefs.getBoolean(K_SHORT, true)) add(Family.SHORT_VIDEO)
+            if (!prefs.getBoolean(K_STORIES, true)) add(Family.STORIES)
+        }
+        return Service.entries.flatMap { sv -> legacyOff.filter { it in sv.families }.map { sv to it } }.toSet()
     }
 
     private fun readSpan(name: String): Span? {
@@ -81,6 +101,8 @@ class SettingsStore(context: Context, val clock: Clock = SystemClocks) {
 
     private companion object {
         const val K_SERVICES = "services"
+        const val K_DISABLED_FAMILIES = "families.disabled"
+        // Global family switches before 2026-12; read once for migration, then removed.
         const val K_SHORT = "family.shortVideo"
         const val K_STORIES = "family.stories"
         const val K_STRICT_PAUSES = "strict.allowsPauses"
