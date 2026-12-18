@@ -88,7 +88,7 @@ The Android app in [`android/`](android/README.md) reads the layout of six apps 
 | Snapchat | Leaves Spotlight; the Spotlight and Stories tabs ignore taps |
 | TikTok | The app opens, but the feed can't be scrolled; Stories close |
 
-Pauses and Strict mode work as on iPhone. The app has no network access except optional rules updates, and it is GPL-3.0 like the rest of the repository. It is not published yet: F-Droid is the planned channel, and there is no APK download.
+Pauses and Strict mode work as on iPhone. The app has no network access except optional rules updates, and it is GPL-3.0 like the rest of the repository. A signed APK is on [GitHub Releases](https://github.com/skar404/slowth/releases?q=android-&expanded=true) under `android-*` tags; F-Droid is coming.
 
 ### In Safari, Chrome, Firefox and the built-in Web apps
 
