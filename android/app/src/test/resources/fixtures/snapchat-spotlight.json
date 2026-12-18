@@ -1,0 +1,195 @@
+{
+ "package": "com.snapchat.android",
+ "appVersion": "14.37.0.56",
+ "note": "Spotlight feed; only ids and the bottom bar kept from a real Pixel 7 Pro dump, video content removed",
+ "screen": [
+  1080,
+  2340
+ ],
+ "root": {
+  "b": [
+   0,
+   0,
+   1080,
+   2340
+  ],
+  "children": [
+   {
+    "id": "android:id/content",
+    "b": [
+     0,
+     0,
+     1080,
+     2340
+    ],
+    "children": [
+     {
+      "id": "com.snapchat.android:id/base_open_view",
+      "b": [
+       0,
+       0,
+       1080,
+       2340
+      ],
+      "children": [
+       {
+        "id": "com.snapchat.android:id/spotlight_container",
+        "b": [
+         0,
+         0,
+         1080,
+         2340
+        ],
+        "children": [
+         {
+          "id": "com.snapchat.android:id/opera_viewer",
+          "b": [
+           0,
+           0,
+           1080,
+           2340
+          ],
+          "children": [
+           {
+            "b": [
+             0,
+             0,
+             1080,
+             2093
+            ]
+           },
+           {
+            "id": "com.snapchat.android:id/favorite",
+            "b": [
+             948,
+             1197,
+             1066,
+             1356
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "b": [
+         0,
+         2114,
+         1080,
+         2277
+        ],
+        "children": [
+         {
+          "id": "com.snapchat.android:id/ngs_map_icon_container",
+          "desc": "Map",
+          "b": [
+           0,
+           2114,
+           241,
+           2272
+          ],
+          "children": [
+           {
+            "desc": "Map",
+            "b": [
+             100,
+             2151,
+             184,
+             2235
+            ]
+           }
+          ]
+         },
+         {
+          "id": "com.snapchat.android:id/ngs_chat_icon_container",
+          "desc": "Chat",
+          "b": [
+           241,
+           2114,
+           440,
+           2272
+          ],
+          "children": [
+           {
+            "desc": "Chat",
+            "b": [
+             299,
+             2151,
+             383,
+             2235
+            ]
+           }
+          ]
+         },
+         {
+          "id": "com.snapchat.android:id/ngs_camera_icon_container",
+          "desc": "Camera",
+          "b": [
+           440,
+           2114,
+           639,
+           2272
+          ],
+          "children": [
+           {
+            "desc": "Camera",
+            "b": [
+             498,
+             2151,
+             582,
+             2235
+            ]
+           }
+          ]
+         },
+         {
+          "id": "com.snapchat.android:id/ngs_community_icon_container",
+          "desc": "Stories",
+          "b": [
+           639,
+           2114,
+           838,
+           2272
+          ],
+          "children": [
+           {
+            "desc": "Stories",
+            "b": [
+             697,
+             2151,
+             781,
+             2235
+            ]
+           }
+          ]
+         },
+         {
+          "id": "com.snapchat.android:id/ngs_spotlight_icon_container",
+          "desc": "Spotlight",
+          "b": [
+           838,
+           2114,
+           1079,
+           2272
+          ],
+          "children": [
+           {
+            "desc": "Spotlight",
+            "b": [
+             896,
+             2151,
+             980,
+             2235
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

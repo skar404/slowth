@@ -1,0 +1,246 @@
+{
+ "package": "com.zhiliaoapp.musically",
+ "appVersion": "48.2.4",
+ "note": "For You feed; only ids, the top tabs and the bottom bar kept from a real Pixel 7 Pro dump, video content removed",
+ "screen": [
+  1080,
+  2340
+ ],
+ "root": {
+  "b": [
+   0,
+   0,
+   1080,
+   2340
+  ],
+  "children": [
+   {
+    "id": "android:id/content",
+    "b": [
+     0,
+     0,
+     1080,
+     2340
+    ],
+    "children": [
+     {
+      "id": "com.zhiliaoapp.musically:id/viewpager",
+      "b": [
+       0,
+       0,
+       1080,
+       2340
+      ],
+      "children": [
+       {
+        "id": "com.zhiliaoapp.musically:id/q4r",
+        "b": [
+         0,
+         0,
+         1080,
+         2340
+        ],
+        "children": [
+         {
+          "id": "com.zhiliaoapp.musically:id/viewpager",
+          "b": [
+           0,
+           0,
+           1080,
+           2277
+          ],
+          "children": [
+           {
+            "id": "com.zhiliaoapp.musically:id/viewpager_container",
+            "b": [
+             0,
+             0,
+             1080,
+             2277
+            ],
+            "children": [
+             {
+              "id": "com.zhiliaoapp.musically:id/view_pager_layout_wrapper",
+              "b": [
+               0,
+               0,
+               1080,
+               2148
+              ],
+              "children": [
+               {
+                "id": "com.zhiliaoapp.musically:id/viewpager",
+                "b": [
+                 0,
+                 0,
+                 1080,
+                 2148
+                ],
+                "children": [
+                 {
+                  "id": "com.zhiliaoapp.musically:id/view_rootview",
+                  "b": [
+                   0,
+                   0,
+                   1080,
+                   2148
+                  ],
+                  "children": [
+                   {
+                    "id": "com.zhiliaoapp.musically:id/long_press_layout",
+                    "b": [
+                     0,
+                     0,
+                     1080,
+                     2148
+                    ],
+                    "desc": "Video"
+                   },
+                   {
+                    "id": "com.zhiliaoapp.musically:id/player_view",
+                    "b": [
+                     0,
+                     0,
+                     1080,
+                     2148
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "id": "com.zhiliaoapp.musically:id/title_bar_container",
+            "b": [
+             0,
+             0,
+             1080,
+             2277
+            ],
+            "children": [
+             {
+              "id": "com.zhiliaoapp.musically:id/wdu",
+              "b": [
+               0,
+               106,
+               1080,
+               258
+              ],
+              "children": [
+               {
+                "b": [
+                 181,
+                 106,
+                 460,
+                 258
+                ],
+                "desc": "Community"
+               },
+               {
+                "b": [
+                 460,
+                 106,
+                 698,
+                 258
+                ],
+                "desc": "Following"
+               },
+               {
+                "b": [
+                 698,
+                 106,
+                 899,
+                 258
+                ],
+                "desc": "For You"
+               }
+              ]
+             },
+             {
+              "id": "com.zhiliaoapp.musically:id/ls6",
+              "b": [
+               933,
+               108,
+               1080,
+               255
+              ],
+              "desc": "Search"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "com.zhiliaoapp.musically:id/q47",
+          "b": [
+           0,
+           2148,
+           1080,
+           2277
+          ],
+          "children": [
+           {
+            "id": "com.zhiliaoapp.musically:id/q3z",
+            "b": [
+             0,
+             2148,
+             216,
+             2277
+            ],
+            "desc": "Home"
+           },
+           {
+            "id": "com.zhiliaoapp.musically:id/q3y",
+            "b": [
+             216,
+             2148,
+             432,
+             2277
+            ],
+            "desc": "Friends"
+           },
+           {
+            "id": "com.zhiliaoapp.musically:id/q3v",
+            "b": [
+             432,
+             2148,
+             648,
+             2277
+            ],
+            "desc": "Create"
+           },
+           {
+            "id": "com.zhiliaoapp.musically:id/q40",
+            "b": [
+             648,
+             2148,
+             864,
+             2277
+            ],
+            "desc": "Inbox"
+           },
+           {
+            "id": "com.zhiliaoapp.musically:id/q41",
+            "b": [
+             864,
+             2148,
+             1080,
+             2277
+            ],
+            "desc": "Profile"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

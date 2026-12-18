@@ -1,0 +1,48 @@
+{
+ "package": "com.instagram.android",
+ "synthetic": true,
+ "screen": [
+  1080,
+  2400
+ ],
+ "root": {
+  "b": [
+   0,
+   0,
+   1080,
+   2400
+  ],
+  "children": [
+   {
+    "b": [
+     0,
+     0,
+     1080,
+     2250
+    ],
+    "id": "com.instagram.android:id/feed"
+   },
+   {
+    "b": [
+     0,
+     0,
+     1080,
+     2400
+    ],
+    "id": "com.instagram.android:id/tab_container",
+    "visible": false,
+    "children": [
+     {
+      "b": [
+       0,
+       0,
+       1080,
+       2400
+      ],
+      "id": "com.instagram.android:id/clips_viewer_view_pager"
+     }
+    ]
+   }
+  ]
+ }
+}

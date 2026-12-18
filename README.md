@@ -75,6 +75,21 @@ The current recognition model covers YouTube Shorts, Instagram Reels and Stories
 
 Any other app in Apple's Screen Time picker, such as TikTok, Snapchat or a game, can be selected for whole-app blocking. Selecting an app does not teach the model to recognize its content.
 
+### On Android (prototype, coming to F-Droid)
+
+The Android app in [`android/`](android/README.md) reads the layout of six apps through an Accessibility service and leaves the feed for you, with no screen recording and no model. Each app has its own switches.
+
+| App | What it does |
+| --- | --- |
+| YouTube | Leaves Shorts; the Shorts tab ignores taps |
+| Instagram | Leaves Reels and Stories; the Reels tab ignores taps |
+| Facebook | Leaves Reels and Stories (beta) |
+| X | Leaves the swipeable video viewer |
+| Snapchat | Leaves Spotlight; the Spotlight and Stories tabs ignore taps |
+| TikTok | The app opens, but the feed can't be scrolled; Stories close |
+
+Pauses and Strict mode work as on iPhone. The app has no network access except optional rules updates, and it is GPL-3.0 like the rest of the repository. It is not published yet: F-Droid is the planned channel, and there is no APK download.
+
 ### In Safari, Chrome, Firefox and the built-in Web apps
 
 Eight services, each with its own switches. Combine the filters or block the whole site.
@@ -157,7 +172,7 @@ Strict mode is a voluntary commitment tool, not tamper-proof parental control or
 - **iOS can stop a broadcast.** Slowth cannot silently restart one for you; return to the app and start monitoring again.
 - **Web filters follow site layouts.** Sites can change in ways that require rule updates.
 - **The Mac app is Safari only.** Screen monitoring and native app blocking are iPhone and iPad features.
-- **No Android app.** Android is a proposed research and prototype workstream, not an available product.
+- **Android is an unreleased prototype.** The rules follow the apps' layout and were checked on one phone; an app update can break them until the rules are updated. Android lets anyone turn the Accessibility service off, even during Strict mode.
 
 <details>
 <summary>Native app protection in detail</summary>
@@ -204,6 +219,7 @@ You can also visit [Slowth Support](https://slowth.app/support.html) or write to
 | `Shared/`, `App/`, `iOS/` | SwiftUI host apps, settings and platform integration |
 | `WebExt/`, `Extension/`, `ExtensionIOS/` | Website filters, Safari extension and native messaging |
 | `BrowserExtensions/` | Chrome and Firefox builds of the same extension, kept out of the Xcode project ([details](BrowserExtensions/README.md)) |
+| `android/` | Android prototype: an Accessibility service that leaves Shorts, Reels and Stories; shares no code with the Apple apps ([details](android/README.md)) |
 | `iOS/WebApps/` | Embedded WebKit browser, profiles, permissions and lifecycle |
 | `RealtimeShield/` | ReplayKit processing and on-device Core ML recognition |
 | `iOS/Blocking/` and iOS helper extensions | Screen Time enforcement, pauses and shields |

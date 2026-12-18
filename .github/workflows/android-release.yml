@@ -1,0 +1,57 @@
+name: Android release
+
+# The Android app is released on its own, independent of the iOS/macOS release
+# (plain v* tags, release-tag.yml) and the browser ports (browser-release.yml).
+# Bump versionName/versionCode in android/app/build.gradle.kts on main, add
+# android/fastlane/metadata/android/en-US/changelogs/<versionCode>.txt, then push
+# a tag such as android-2026.12.1. The app is distributed through F-Droid, which
+# builds and signs it from this tag itself, so nothing is signed or published
+# here: the workflow checks the tag, runs the tests and keeps the unsigned APK
+# as a workflow artifact for comparison.
+on:
+  push:
+    tags: ['android-[0-9]*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.event.created && !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate the tag against build.gradle.kts and main
+        id: tag
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' app/build.gradle.kts)
+          code=$(sed -n 's/^ *versionCode = \([0-9]*\)$/\1/p' app/build.gradle.kts)
+          [[ "$TAG" == "android-$version" ]] || { echo "::error::$TAG does not match versionName $version"; exit 1; }
+          [[ -f "fastlane/metadata/android/en-US/changelogs/$code.txt" ]] || { echo "::error::changelog for versionCode $code is missing"; exit 1; }
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD || { echo "::error::$TAG must point at a commit on main"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+      - name: Verify the Gradle wrapper against gradle.org checksums
+        run: bash scripts/verify-gradle-wrapper.sh
+      - name: Test, lint and build
+        run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleRelease
+      - name: Keep the unsigned APK
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: Slowth-android-${{ steps.tag.outputs.version }}-unsigned
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error

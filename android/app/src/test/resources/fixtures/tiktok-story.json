@@ -1,0 +1,101 @@
+{
+ "package": "com.zhiliaoapp.musically",
+ "appVersion": "48.2.4",
+ "note": "Story viewer opened from the Inbox tray; only ids kept from a real Pixel 7 Pro dump, names and media removed",
+ "screen": [
+  1080,
+  2340
+ ],
+ "root": {
+  "b": [
+   0,
+   0,
+   1080,
+   2340
+  ],
+  "children": [
+   {
+    "id": "android:id/content",
+    "b": [
+     0,
+     0,
+     1080,
+     2340
+    ],
+    "children": [
+     {
+      "id": "com.zhiliaoapp.musically:id/viewpager_container",
+      "b": [
+       0,
+       0,
+       1080,
+       2277
+      ],
+      "children": [
+       {
+        "id": "com.zhiliaoapp.musically:id/top_space",
+        "b": [
+         0,
+         0,
+         1080,
+         106
+        ]
+       },
+       {
+        "id": "com.zhiliaoapp.musically:id/viewpager",
+        "b": [
+         0,
+         106,
+         1080,
+         2277
+        ],
+        "children": [
+         {
+          "id": "com.zhiliaoapp.musically:id/vp_story_immersive_feed",
+          "b": [
+           0,
+           106,
+           1080,
+           2277
+          ],
+          "children": [
+           {
+            "id": "com.zhiliaoapp.musically:id/under_interaction_overlay",
+            "b": [
+             0,
+             106,
+             1080,
+             2277
+            ]
+           },
+           {
+            "id": "com.zhiliaoapp.musically:id/vp_story_collection",
+            "b": [
+             0,
+             127,
+             1080,
+             2109
+            ],
+            "children": [
+             {
+              "id": "com.zhiliaoapp.musically:id/long_press_layout",
+              "b": [
+               0,
+               127,
+               1080,
+               2109
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

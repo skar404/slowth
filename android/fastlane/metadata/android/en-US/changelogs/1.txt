@@ -1,0 +1,1 @@
+First Android release. Slowth leaves Shorts, Reels, Spotlight and Stories in YouTube, Instagram, Facebook, X and Snapchat. TikTok still opens, but its feed can't be scrolled and Stories close. Each app has its own switches. Pauses and Strict mode.

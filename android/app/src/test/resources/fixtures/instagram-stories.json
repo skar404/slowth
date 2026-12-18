@@ -1,0 +1,27 @@
+{
+ "package": "com.instagram.android",
+ "synthetic": true,
+ "screen": [
+  1080,
+  2400
+ ],
+ "root": {
+  "b": [
+   0,
+   0,
+   1080,
+   2400
+  ],
+  "children": [
+   {
+    "b": [
+     0,
+     0,
+     1080,
+     2400
+    ],
+    "id": "com.instagram.android:id/reel_viewer_root"
+   }
+  ]
+ }
+}

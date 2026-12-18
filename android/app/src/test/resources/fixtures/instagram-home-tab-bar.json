@@ -1,0 +1,175 @@
+{
+ "package": "com.instagram.android",
+ "appVersion": "459.0.0.47.68",
+ "note": "Home feed; only the bottom tab bar kept from a real Pixel 7 Pro dump, feed content removed",
+ "screen": [
+  1080,
+  2340
+ ],
+ "root": {
+  "b": [
+   0,
+   0,
+   1080,
+   2340
+  ],
+  "children": [
+   {
+    "id": "android:id/list",
+    "b": [
+     0,
+     108,
+     1080,
+     2340
+    ]
+   },
+   {
+    "id": "com.instagram.android:id/tab_bar",
+    "b": [
+     0,
+     2109,
+     1080,
+     2340
+    ],
+    "children": [
+     {
+      "id": "com.instagram.android:id/feed_tab",
+      "desc": "Home",
+      "b": [
+       63,
+       2141,
+       253,
+       2267
+      ],
+      "children": [
+       {
+        "id": "com.instagram.android:id/tab_icon",
+        "b": [
+         126,
+         2172,
+         189,
+         2235
+        ]
+       }
+      ]
+     },
+     {
+      "id": "com.instagram.android:id/clips_tab",
+      "desc": "Reels",
+      "b": [
+       253,
+       2141,
+       444,
+       2267
+      ],
+      "children": [
+       {
+        "id": "com.instagram.android:id/tab_icon",
+        "b": [
+         317,
+         2172,
+         380,
+         2235
+        ]
+       }
+      ]
+     },
+     {
+      "id": "com.instagram.android:id/direct_tab",
+      "desc": "Message",
+      "b": [
+       444,
+       2141,
+       635,
+       2267
+      ],
+      "children": [
+       {
+        "id": "com.instagram.android:id/tab_icon",
+        "b": [
+         508,
+         2172,
+         571,
+         2235
+        ]
+       }
+      ]
+     },
+     {
+      "id": "com.instagram.android:id/search_tab",
+      "desc": "Search and explore",
+      "b": [
+       635,
+       2141,
+       826,
+       2267
+      ],
+      "children": [
+       {
+        "id": "com.instagram.android:id/tab_icon",
+        "b": [
+         699,
+         2172,
+         762,
+         2235
+        ]
+       }
+      ]
+     },
+     {
+      "id": "com.instagram.android:id/profile_tab",
+      "desc": "Profile, updates",
+      "b": [
+       826,
+       2141,
+       1017,
+       2267
+      ],
+      "children": [
+       {
+        "id": "com.instagram.android:id/wrapper",
+        "b": [
+         826,
+         2141,
+         1017,
+         2267
+        ],
+        "children": [
+         {
+          "id": "com.instagram.android:id/container",
+          "b": [
+           882,
+           2165,
+           961,
+           2244
+          ],
+          "children": [
+           {
+            "id": "com.instagram.android:id/tab_avatar",
+            "b": [
+             882,
+             2165,
+             961,
+             2244
+            ]
+           }
+          ]
+         },
+         {
+          "id": "com.instagram.android:id/led_badge",
+          "b": [
+           940,
+           2217,
+           966,
+           2243
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}
