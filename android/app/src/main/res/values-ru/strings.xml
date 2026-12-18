@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="accessibility_summary">Уводит с Reels, Shorts и Stories в YouTube, Instagram, Facebook, X и TikTok.</string>
-    <string name="accessibility_description">Slowth читает разметку экрана только в YouTube, Instagram, Facebook, X и TikTok, чтобы распознать Reels, Shorts и Stories, и нажимает «Назад», когда они открываются. Другие приложения он не видит, ничего с экрана не сохраняет и не отправляет, аналитики нет.</string>
+    <string name="accessibility_summary">Уводит с Reels, Shorts, Spotlight и Stories в YouTube, Instagram, Facebook, X, Snapchat и TikTok.</string>
+    <string name="accessibility_description">Slowth читает разметку экрана только в YouTube, Instagram, Facebook, X, Snapchat и TikTok, чтобы распознать Reels, Shorts и Stories, и нажимает «Назад», когда они открываются, или закрывает ленту, чтобы её нельзя было листать. Другие приложения он не видит, ничего с экрана не сохраняет и не отправляет, аналитики нет.</string>
 
     <string name="toast_short_video">🦥 Slowth закрыл короткие видео в %1$s</string>
     <string name="toast_stories">🦥 Slowth закрыл Stories в %1$s</string>
@@ -75,11 +75,11 @@
     <string name="debug_share">Поделиться</string>
     <string name="debug_delete_all">Удалить дампы</string>
     <string name="debug_off">Выключить режим отладки</string>
-    <string name="inspector_not_watched">Инспектор: откройте YouTube, Instagram, Facebook, X или TikTok до конца таймера</string>
+    <string name="inspector_not_watched">Инспектор: откройте YouTube, Instagram, Facebook, X, Snapchat или TikTok до конца таймера</string>
     <string name="inspector_saved">Инспектор: сохранён %1$s</string>
 
     <string name="disclosure_title">Перед включением</string>
-    <string name="disclosure_body">Slowth использует сервис специальных возможностей Android.\n\nЧто читает: разметку экрана (названия и подписи элементов) в YouTube, Instagram, Facebook, X и TikTok. Из других приложений Android ему ничего не передаёт.\n\nЧто делает: когда открываются Reels, Shorts или Stories, нажимает за вас «Назад». TikTok закрывается целиком.\n\nЧего не делает: не записывает экран, не сохраняет и не отправляет увиденное, не собирает аналитику.\n\nSlowth не является вспомогательным инструментом для людей с ограниченными возможностями.</string>
+    <string name="disclosure_body">Slowth использует сервис специальных возможностей Android.\n\nЧто читает: разметку экрана (названия и подписи элементов) в YouTube, Instagram, Facebook, X, Snapchat и TikTok. Из других приложений Android ему ничего не передаёт.\n\nЧто делает: когда открываются Reels, Shorts или Stories, нажимает за вас «Назад». Некоторые ленты, например вкладка Shorts в YouTube и лента TikTok, закрываются невидимой накладкой: приложение открывается, но лента не листается.\n\nЧего не делает: не записывает экран, не сохраняет и не отправляет увиденное, не собирает аналитику.\n\nSlowth не является вспомогательным инструментом для людей с ограниченными возможностями.</string>
     <string name="disclosure_accept">Согласен, открыть настройки</string>
     <string name="disclosure_decline">Не сейчас</string>
 

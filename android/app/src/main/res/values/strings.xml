@@ -2,8 +2,8 @@
 <resources>
     <string name="app_name" translatable="false">Slowth</string>
     <string name="accessibility_label" translatable="false">Slowth</string>
-    <string name="accessibility_summary">Leaves Reels, Shorts and Stories in YouTube, Instagram, Facebook, X and TikTok.</string>
-    <string name="accessibility_description">Slowth reads the screen layout of YouTube, Instagram, Facebook, X and TikTok only, to recognize Reels, Shorts and Stories, and presses Back when one opens. It does not read other apps, does not store or send what is on screen, and has no analytics.</string>
+    <string name="accessibility_summary">Leaves Reels, Shorts, Spotlight and Stories in YouTube, Instagram, Facebook, X, Snapchat and TikTok.</string>
+    <string name="accessibility_description">Slowth reads the screen layout of YouTube, Instagram, Facebook, X, Snapchat and TikTok only, to recognize Reels, Shorts and Stories, and presses Back when one opens or covers a feed so it cannot be scrolled. It does not read other apps, does not store or send what is on screen, and has no analytics.</string>
 
     <string name="toast_short_video">🦥 Slowth closed short videos in %1$s</string>
     <string name="toast_stories">🦥 Slowth closed Stories in %1$s</string>
@@ -75,11 +75,11 @@
     <string name="debug_share">Share</string>
     <string name="debug_delete_all">Delete dumps</string>
     <string name="debug_off">Turn off debug mode</string>
-    <string name="inspector_not_watched">Inspector: open YouTube, Instagram, Facebook, X or TikTok before the timer ends</string>
+    <string name="inspector_not_watched">Inspector: open YouTube, Instagram, Facebook, X, Snapchat or TikTok before the timer ends</string>
     <string name="inspector_saved">Inspector: saved %1$s</string>
 
     <string name="disclosure_title">Before you turn it on</string>
-    <string name="disclosure_body">Slowth uses the Android Accessibility service.\n\nWhat it reads: the screen layout (element names and labels) of YouTube, Instagram, Facebook, X and TikTok. Android sends it nothing from other apps.\n\nWhat it does: when Reels, Shorts or Stories open, it presses Back for you. TikTok is closed entirely.\n\nWhat it doesn\'t do: record the screen, store or send what you see, or collect analytics.\n\nSlowth is not an assistive tool for people with disabilities.</string>
+    <string name="disclosure_body">Slowth uses the Android Accessibility service.\n\nWhat it reads: the screen layout (element names and labels) of YouTube, Instagram, Facebook, X, Snapchat and TikTok. Android sends it nothing from other apps.\n\nWhat it does: when Reels, Shorts or Stories open, it presses Back for you. Some feeds, such as the YouTube Shorts tab and the TikTok feed, get an invisible cover instead: the app opens, the feed does not scroll.\n\nWhat it doesn\'t do: record the screen, store or send what you see, or collect analytics.\n\nSlowth is not an assistive tool for people with disabilities.</string>
     <string name="disclosure_accept">Agree and open settings</string>
     <string name="disclosure_decline">Not now</string>
 
