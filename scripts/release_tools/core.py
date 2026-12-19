@@ -62,6 +62,9 @@ RUNTIME_HASH = next(item['sha256'] for item in ASSETS['runtime_metadata'] if ite
 RUNTIME_HASHES = {RUNTIME: RUNTIME_HASH}
 PACKAGE_FILES = {'Manifest.json', 'Data/com.apple.CoreML/model.mlmodel',
                  'Data/com.apple.CoreML/weights/weight.bin'}
+# Built and embedded only in Debug (behind a feature flag): never part of a
+# Release archive, so they need no distribution profile.
+DEBUG_ONLY_TARGETS = ('UnscrollInsightsReportIOS',)
 
 
 def require(condition, message):
@@ -215,7 +218,28 @@ def versions(source):
             'WebExtension version differs')
     labels = re.findall(r'Slowth v([0-9.]+)', (source / 'WebExt/app.html').read_text())
     require(labels == [version], 'UI version differs')
-    return version, build, spec
+    return version, build, release_spec(spec)
+
+
+def release_spec(spec):
+    """The spec every Release operation uses: Debug-only targets removed."""
+    for name in DEBUG_ONLY_TARGETS:
+        require(name in spec['targets'], f'Unknown Debug-only target: {name}')
+        del spec['targets'][name]
+    for owner, target in spec['targets'].items():
+        kept = []
+        for dependency in target.get('dependencies', []):
+            if dependency.get('target') in DEBUG_ONLY_TARGETS:
+                # Embedding would put it into the Release app; only Debug copies it.
+                require(dependency.get('embed') is False, f'{owner} must not embed {dependency["target"]}')
+                continue
+            kept.append(dependency)
+        if 'dependencies' in target:
+            target['dependencies'] = kept
+    for scheme in spec.get('schemes', {}).values():
+        targets = scheme.get('build', {}).get('targets', {})
+        require(not set(targets) & set(DEBUG_ONLY_TARGETS), 'A scheme builds a Debug-only target')
+    return spec
 
 
 def artifact_path(name):

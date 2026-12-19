@@ -16,6 +16,7 @@ final class BuildConfigurationTests: XCTestCase {
         XCTAssertFalse(DebugMode.resolve(stored: true))
         XCTAssertFalse(DebugMode.isEnabled)
         XCTAssertTrue(FeatureFlags.tipsEnabled) // Donations are enabled in production.
+        XCTAssertFalse(FeatureFlags.insightsEnabled) // Insights is not shipped yet.
         XCTAssertEqual(ModelSettings.defaultBackend, .flat18)
         XCTAssertEqual(ModelBackend.allCases, [.cascadeV6, .cascadeV7, .cascadeV8, .cascadeV10, .flat11, .flat12, .flat13, .flat14, .flat15, .flat16, .flat18])
         #endif

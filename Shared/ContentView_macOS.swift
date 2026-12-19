@@ -188,19 +188,21 @@ struct MacContentView: View {
 
             #if os(iOS)
             AppIconSection()
-            Section {
-                Button { showInsights = true } label: {
-                    Label(String(localized: "Insights", table: "Interface"), systemImage: "chart.bar.xaxis")
+            if FeatureFlags.insightsEnabled {
+                Section {
+                    Button { showInsights = true } label: {
+                        Label(String(localized: "Insights", table: "Interface"), systemImage: "chart.bar.xaxis")
+                    }
                 }
-            }
-            .sheet(isPresented: $showInsights) {
-                NavigationStack {
-                    InsightsRootView(model: insights)
-                        .toolbar {
-                            ToolbarItem(placement: .confirmationAction) {
-                                Button(String(localized: "Done")) { showInsights = false }
+                .sheet(isPresented: $showInsights) {
+                    NavigationStack {
+                        InsightsRootView(model: insights)
+                            .toolbar {
+                                ToolbarItem(placement: .confirmationAction) {
+                                    Button(String(localized: "Done")) { showInsights = false }
+                                }
                             }
-                        }
+                    }
                 }
             }
             #endif

@@ -127,6 +127,7 @@ class Signing:
 
     def configure(self, source, spec):
         # XCTest bundles run in the simulator and are not distributed in the app.
+        # Debug-only targets are already gone from the release spec (core.release_spec).
         # Keep the exact profile mapping check for every other iOS target.
         targets = {name: target for name, target in spec['targets'].items()
                    if target['platform'] == 'iOS'
@@ -138,7 +139,6 @@ class Signing:
             'UnscrollExtensionIOS': 'IOS_PROFILE_SAFARI_BASE64',
             'UnscrollBroadcastIOS': 'IOS_PROFILE_BROADCAST_BASE64',
             'UnscrollDeviceActivityIOS': 'IOS_PROFILE_DEVICE_ACTIVITY_BASE64',
-            'UnscrollInsightsReportIOS': 'IOS_PROFILE_INSIGHTS_REPORT_BASE64',
             'UnscrollShieldConfigIOS': 'IOS_PROFILE_SHIELD_CONFIG_BASE64',
             'UnscrollShieldActionIOS': 'IOS_PROFILE_SHIELD_ACTION_BASE64',
             'UnscrollPauseActivityIOS': 'IOS_PROFILE_PAUSE_ACTIVITY_BASE64',

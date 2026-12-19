@@ -63,7 +63,10 @@ def verify_app(app, catalogs, locales):
     assert app.is_dir(), app
     bundles = [app, *app.rglob('*.appex')]
     is_mac = (app / 'Contents').is_dir()
-    assert len(bundles) == (2 if is_mac else 8), (app, len(bundles))
+    # The Insights report extension is embedded only in Debug builds;
+    # verify_app_configuration.py checks that Release leaves it out.
+    insights = [b for b in bundles if b.name == 'UnscrollInsightsReportIOS.appex']
+    assert len(bundles) - len(insights) == (2 if is_mac else 7), (app, len(bundles))
     web_locales = {p.name for p in (ROOT / 'WebExt/_locales').iterdir() if (p / 'messages.json').exists()}
     for bundle in bundles:
         resources = bundle / 'Contents/Resources' if is_mac else bundle

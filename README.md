@@ -237,6 +237,8 @@ python3 scripts/release.py build \
 
 Choose a fresh output directory. This command builds and validates local Release archives; it does not publish or upload an app. Debug builds may reference private experimental resources.
 
+Insights (`iOS/Insights/`, `InsightsReportIOS/`) is unfinished: it sits behind `FeatureFlags.insightsEnabled`, which is off in production, and its Screen Time report extension is embedded only in Debug builds. Release apps don't ship it.
+
 Further reading:
 
 - [iOS blocking architecture](iOS/Blocking/README.md)

@@ -213,19 +213,22 @@ no secrets. Configure these values in Settings → Environments → app-store:
 | Secret | `IOS_PROFILE_SAFARI_BASE64` | Base64 App Store profile for `<prefix>.ios.Extension` |
 | Secret | `IOS_PROFILE_BROADCAST_BASE64` | Base64 App Store profile for `<prefix>.ios.Broadcast` |
 | Secret | `IOS_PROFILE_DEVICE_ACTIVITY_BASE64` | Base64 App Store profile for `<prefix>.ios.DeviceActivity` |
-| Secret | `IOS_PROFILE_INSIGHTS_REPORT_BASE64` | Base64 App Store profile for `<prefix>.ios.InsightsReport` (Family Controls) |
+| Secret | `IOS_PROFILE_PAUSE_ACTIVITY_BASE64` | Base64 App Store profile for `<prefix>.ios.PauseActivity` |
 | Secret | `IOS_PROFILE_SHIELD_CONFIG_BASE64` | Base64 App Store profile for `<prefix>.ios.ShieldConfig` |
 | Secret | `IOS_PROFILE_SHIELD_ACTION_BASE64` | Base64 App Store profile for `<prefix>.ios.ShieldAction` |
 
 Use a team API key permitted to read the app/builds and upload builds (Developer
 or another suitable App Store Connect role). An individual key without an issuer
-is not supported. Use App Store distribution profiles for the host and **all five
+is not supported. Use App Store distribution profiles for the host and **all six
 extensions**, including their approved Family Controls and App Group entitlements.
+The Insights Screen Time report extension (`<prefix>.ios.InsightsReport`) is
+Debug-only behind `FeatureFlags.insightsEnabled`: Release builds neither embed nor
+sign it, so it needs no profile (`DEBUG_ONLY_TARGETS` in `scripts/release_tools/core.py`).
 Debug/development, device-limited, expired and wrong-team profiles are rejected.
 Profiles with a legacy App Identifier Prefix different from the team ID are not
 supported by this initial workflow. Certificates/profiles are not created by CI.
 
-Store each profile in its own secret: combining all six base64 profiles can
+Store each profile in its own secret: combining all seven base64 profiles can
 exceed GitHub's per-secret size limit. Generate single-line base64 values, without
 line wrapping. CI verifies each decoded profile's bundle identifier against the
 target in `project.yml`.

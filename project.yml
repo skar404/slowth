@@ -270,8 +270,22 @@ targets:
         embed: true
       - target: UnscrollPauseActivityIOS
         embed: true
+      # Insights is Debug-only (FeatureFlags.insightsEnabled): built first, copied
+      # in by "Embed Insights (Debug)" below, never embedded or signed in Release.
+      # The release tooling drops this target (core.DEBUG_ONLY_TARGETS).
       - target: UnscrollInsightsReportIOS
-        embed: true
+        embed: false
+    postBuildScripts:
+      - name: Embed Insights (Debug)
+        basedOnDependencyAnalysis: false
+        script: |
+          set -euo pipefail
+          plugin="$TARGET_BUILD_DIR/$PLUGINS_FOLDER_PATH/UnscrollInsightsReportIOS.appex"
+          rm -rf "$plugin"
+          if [ "$CONFIGURATION" = "Debug" ]; then
+            mkdir -p "$(dirname "$plugin")"
+            ditto "$BUILT_PRODUCTS_DIR/UnscrollInsightsReportIOS.appex" "$plugin"
+          fi
 
   UnscrollPauseActivityIOS:
     type: app-extension
@@ -473,6 +487,7 @@ targets:
 
   # Insights: renders Screen Time numbers. Screen Time data never leaves this
   # extension; it reads only Slowth's own counter snapshot from the App Group.
+  # Debug-only for now: Release builds don't ship it (see UnscrollIOS).
   UnscrollInsightsReportIOS:
     type: app-extension
     platform: iOS
@@ -499,6 +514,10 @@ targets:
         CODE_SIGN_ENTITLEMENTS: InsightsReportIOS/UnscrollInsightsReport.entitlements
         SKIP_INSTALL: YES
         TARGETED_DEVICE_FAMILY: "1,2"
+      configs:
+        # Not shipped: a local Release build compiles it but never signs it.
+        Release:
+          CODE_SIGNING_ALLOWED: NO
 
   UnscrollShieldConfigIOS:
     type: app-extension

@@ -712,7 +712,9 @@ struct ContentView: View {
                     #endif
                 } else {
                     strictModeBanner
-                    InsightsSettingsCard(model: insights) { insightsScreen.isOpen = true }
+                    if FeatureFlags.insightsEnabled {
+                        InsightsSettingsCard(model: insights) { insightsScreen.isOpen = true }
+                    }
                     AppIconSection()
                     PauseDurationSettings(strict: disabledByStrict)
                         .disabled(state.groupSelectionRestSeconds > 0)

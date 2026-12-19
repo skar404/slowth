@@ -36,6 +36,7 @@ struct DebugToolsView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(DebugModelSettings.storageKey, store: AppGroup.defaults) private var debugModelBackend = DebugModelSettings.defaultBackend.rawValue
     @AppStorage(FeatureFlags.tipsOverrideStorageKey, store: AppGroup.defaults) private var tipsFeatureEnabled = false
+    @AppStorage(FeatureFlags.insightsOverrideStorageKey, store: AppGroup.defaults) private var insightsFeatureEnabled = false
     @AppStorage(DebugMode.shieldDiagnosticsStorageKey, store: AppGroup.defaults) private var shieldDiagnosticsEnabled = false
     @State private var showIconProbe = false
     @State private var showManagedSettings = false
@@ -150,6 +151,7 @@ struct DebugToolsView: View {
             }
             Section("Tips and rewards") {
                 Toggle("Tips", isOn: $tipsFeatureEnabled)
+                Toggle("Insights", isOn: $insightsFeatureEnabled)
                 DebugSavedLeavesControl()
             }
             Section("Resets") {

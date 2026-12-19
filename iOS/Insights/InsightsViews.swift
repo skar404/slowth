@@ -36,6 +36,8 @@ final class InsightsModel: ObservableObject {
     private var observer: NSObjectProtocol?
 
     private init() {
+        // Off by the feature flag: nothing is counted, by the app or its extensions.
+        if !FeatureFlags.insightsEnabled && Insights.isEnabled { Insights.disable(erasingData: false) }
         Insights.markFirstLaunchIfNeeded()
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("--seed-insights") { Insights.seedDemoData() }
@@ -366,7 +368,18 @@ struct InsightsUnderSettings<Label: View>: ViewModifier {
     @ObservedObject private var authorization = AuthorizationCenter.shared
     #endif
 
-    func body(content: Content) -> some View {
+    @ViewBuilder func body(content: Content) -> some View {
+        if FeatureFlags.insightsEnabled {
+            insightsBody(content)
+        } else {
+            // Insights is off: Settings keep only their title and bar label.
+            content
+                .navigationTitle(settingsTitle)
+                .toolbar { leadingItem }
+        }
+    }
+
+    private func insightsBody(_ content: Content) -> some View {
         screenBody(content)
             .navigationTitle(isOpen ? insightsText("Insights") : settingsTitle)
             .toolbar {

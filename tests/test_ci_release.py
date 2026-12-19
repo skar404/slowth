@@ -117,6 +117,21 @@ class SigningTests(unittest.TestCase):
                 secret.assert_not_called()
             signer.cleanup()
 
+    def test_release_spec_drops_debug_only_insights_extension(self):
+        _, _, spec = release.versions(release.ROOT)
+        self.assertEqual(release.DEBUG_ONLY_TARGETS, ('UnscrollInsightsReportIOS',))
+        self.assertNotIn('UnscrollInsightsReportIOS', spec['targets'])
+        for target in spec['targets'].values():
+            self.assertNotIn('UnscrollInsightsReportIOS',
+                             [dependency.get('target') for dependency in target.get('dependencies', [])])
+        raw = json.loads(release.run('xcodegen', 'dump', '--type', 'json', '--no-env',
+                                     cwd=release.ROOT, capture=True))
+        embedded = {**raw, 'targets': {**raw['targets'], 'UnscrollIOS': {
+            **raw['targets']['UnscrollIOS'],
+            'dependencies': [{'target': 'UnscrollInsightsReportIOS', 'embed': True}]}}}
+        with self.assertRaisesRegex(RuntimeError, 'must not embed'):
+            release.release_spec(embedded)
+
     def test_der_es256_conversion_and_rejection(self):
         self.assertEqual(ci_signing.jwt_signature(bytes.fromhex('3006020101020102')),
                          (1).to_bytes(32, 'big') + (2).to_bytes(32, 'big'))

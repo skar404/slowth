@@ -10,6 +10,7 @@ struct DebugCompactSection: View {
     let isReadyForReview: Bool
     @AppStorage(DebugModelSettings.storageKey, store: AppGroup.defaults) private var debugModelBackend = DebugModelSettings.defaultBackend.rawValue
     @AppStorage(FeatureFlags.tipsOverrideStorageKey, store: AppGroup.defaults) private var tipsFeatureEnabled = false
+    @AppStorage(FeatureFlags.insightsOverrideStorageKey, store: AppGroup.defaults) private var insightsFeatureEnabled = false
 
 
     var body: some View {
@@ -44,6 +45,9 @@ struct DebugCompactSection: View {
             DebugAppReviewControls(hasEnabledBlocking: state.hasEnabledBlockingForReview,
                                    isReady: isReadyForReview)
             Toggle("Tips", isOn: $tipsFeatureEnabled)
+            #if os(iOS)
+            Toggle("Insights", isOn: $insightsFeatureEnabled)
+            #endif
             Button("Reset Strict mode") {
                 state.resetStrictModeForDebug()
             }

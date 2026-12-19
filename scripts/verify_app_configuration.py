@@ -57,6 +57,11 @@ def verify(app, configuration):
     for filename in ('pause-policy.js', 'pause-background.js'):
         assert (safari / filename).read_bytes() == (ROOT / 'iOS/WebPause' / filename).read_bytes(), filename
     assert not list(app.rglob('Info-Release.plist')), 'Info template copied as a resource'
+    # Insights is Debug-only (FeatureFlags.insightsEnabled): its Screen Time report
+    # extension must never ship in a Release app.
+    insights = app / 'PlugIns/UnscrollInsightsReportIOS.appex'
+    assert insights.exists() != release, ('Insights report extension', configuration)
+    assert not [p for p in app.rglob('*.appex') if 'InsightsReport' in p.name and p != insights], 'Stray Insights extension'
     print(f'{configuration}: {sum(p.stat().st_size for p in app.rglob("*") if p.is_file()) / 1e6:.2f} MB')
 
 

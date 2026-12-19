@@ -24,6 +24,7 @@ enum DebugMode {
 
 enum FeatureFlags {
     static let tipsOverrideStorageKey = "featureFlags.tipsEnabled"
+    static let insightsOverrideStorageKey = "featureFlags.insightsEnabled"
 
     // Donations are available in production builds.
     private static let tipsEnabledInProduction = true
@@ -32,6 +33,16 @@ enum FeatureFlags {
     static var tipsEnabled: Bool {
         tipsEnabledInProduction || (
             DebugMode.isEnabled && AppGroup.defaults.bool(forKey: tipsOverrideStorageKey)
+        )
+    }
+
+    // Insights is not shipped yet: Release builds also leave out its Screen Time
+    // report extension (see project.yml), so it can only be tried in Debug.
+    private static let insightsEnabledInProduction = false
+
+    static var insightsEnabled: Bool {
+        insightsEnabledInProduction || (
+            DebugMode.isEnabled && AppGroup.defaults.bool(forKey: insightsOverrideStorageKey)
         )
     }
 }
