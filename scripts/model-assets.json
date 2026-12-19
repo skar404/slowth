@@ -284,14 +284,26 @@
     {
       "path": "flat-16-seed7-20261218/ios-resources/FlatDetector16.mlpackage",
       "profiles": [
-        "Debug",
-        "Release"
+        "Debug"
       ],
       "sha256": "c772b3674ca170bc21b45306aa6769f29e3085e51494e32d93130c91a7cb9dac",
       "files": {
         "Data/com.apple.CoreML/model.mlmodel": "eab6007e6ed418bb57e3e0f805d3021e7887b76601b60c8db4eb82073a62efc1",
         "Data/com.apple.CoreML/weights/weight.bin": "2b500ce7948b432f168f1c4f3f35c9c2905e78dcce5f0398ecc04569402a9469",
         "Manifest.json": "5750189d7aa905e2f42941d92bdf0a4cc5293b2f888f014ebf30c7dee04eac08"
+      }
+    },
+    {
+      "path": "flat-18-seed7-20261219/ios-resources/FlatDetector18.mlpackage",
+      "profiles": [
+        "Debug",
+        "Release"
+      ],
+      "sha256": "47e0dec447c1bc059fe6f916852d19233eb70a9c8b2f1f55d5c55ca6ac0eaf3c",
+      "files": {
+        "Data/com.apple.CoreML/model.mlmodel": "40689dc306efa48fdb55851f00b517ff34f4ed5dc35a7b95e4bd770e311ffb4e",
+        "Data/com.apple.CoreML/weights/weight.bin": "dc650e2e89d2b4a6103601b57e228b597f6b742c4d2f0a837bbab7768361fa85",
+        "Manifest.json": "a4122918202b5e25b725302a3c5692a8f9d7567ab752ff797e1cd503ed474fac"
       }
     },
     {
@@ -424,10 +436,17 @@
     {
       "path": "RealtimeShield/FlatDetector16Metadata.json",
       "profiles": [
+        "Debug"
+      ],
+      "sha256": "ae3bfb08cd90010021b0e23f1421a7ee8125b2aa106d14567f9026bc01a4a7e3"
+    },
+    {
+      "path": "RealtimeShield/FlatDetector18Metadata.json",
+      "profiles": [
         "Debug",
         "Release"
       ],
-      "sha256": "ae3bfb08cd90010021b0e23f1421a7ee8125b2aa106d14567f9026bc01a4a7e3"
+      "sha256": "15bbc8f23a31381b0d42cd8bd819b422ae6948ada9263e052e7c344b92e25356"
     }
   ]
 }

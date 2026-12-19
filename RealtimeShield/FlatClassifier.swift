@@ -14,6 +14,7 @@ final class FlatClassifier: SurfaceClassifying {
         case flat14
         case flat15
         case flat16
+        case flat18
         #if DEBUG
         case iphone13ProMax
         #endif
@@ -28,6 +29,9 @@ final class FlatClassifier: SurfaceClassifying {
                         "d117451e29c1cf4c3f004e049f1c040abc44ec6ec6a0b5dfcc8b2275b91cbeab")
             case .current:
                 return ("FlatDetector", FlatClassifier.version, FlatClassifier.metadataSHA256)
+            case .flat18:
+                return ("FlatDetector18", "flat-18-seed7-20261219",
+                        "15bbc8f23a31381b0d42cd8bd819b422ae6948ada9263e052e7c344b92e25356")
             case .flat16:
                 return ("FlatDetector16", "flat-16-seed7-20261218",
                         "ae3bfb08cd90010021b0e23f1421a7ee8125b2aa106d14567f9026bc01a4a7e3")

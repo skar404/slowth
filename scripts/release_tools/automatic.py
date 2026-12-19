@@ -10,8 +10,8 @@ from . import core, models, version
 
 FINGERPRINT = '68BEAF78936945EC66B7C5273E8FD639DD4791CC'
 # Prepared locally; publish and verify this model asset before the next app release.
-MODEL_RELEASE = 'models-flat-16-seed7-20261218'
-MODEL_SHA256 = 'bf0fb0b5367190b3fb52e8819c7e3d500a916d6e84c09697d4cfabb98656ed93'
+MODEL_RELEASE = 'models-flat-18-seed7-20261219'
+MODEL_SHA256 = '373b9ffc855ad7d5bcada9a3256af41478966e09b11e3c57bee1c1d5932d8adc'
 ASSETS = version.EVIDENCE | {models.ASSET, 'checksums-attestation.jsonl'}
 
 

@@ -2,6 +2,23 @@ import XCTest
 @testable import CascadeRuntime
 
 final class FlatClassifierTests: XCTestCase {
+    func testFlat18CompiledBundle() throws {
+        guard let path = ProcessInfo.processInfo.environment["FLAT18_BUNDLE"] else {
+            throw XCTSkip("Set FLAT18_BUNDLE to the Flat 18 bundle")
+        }
+        let bundle = try XCTUnwrap(Bundle(path: path))
+        let model = try FlatClassifier(bundle: bundle, candidate: .flat18, computeUnits: .cpuOnly)
+        XCTAssertEqual(model.metadata.modelVersion, "flat-18-seed7-20261219")
+        XCTAssertEqual(model.metadata.requiredConsecutiveHits, 3)
+        XCTAssertEqual(model.metadata.effectiveObservationWindowFrames, 5)
+        XCTAssertEqual(model.metadata.threshold(for: .youtubeShorts), 1.0)
+        let result = try model.predict(pixelBuffer: ClassifierTests().buffer(), enabledApps: Set(SurfaceApp.allCases))
+        XCTAssertEqual(result.jointProbabilities.count, 11)
+        XCTAssertEqual(result.jointProbabilities.values.reduce(0, +), 1, accuracy: 0.00001)
+        XCTAssertThrowsError(try FlatClassifier(bundle: bundle, candidate: .flat16, computeUnits: .cpuOnly))
+        XCTAssertThrowsError(try FlatClassifier(bundle: Bundle.main, candidate: .flat18, computeUnits: .cpuOnly))
+    }
+
     func testFlat16CompiledBundle() throws {
         guard let path = ProcessInfo.processInfo.environment["FLAT16_BUNDLE"] else {
             throw XCTSkip("Set FLAT16_BUNDLE to the Flat 16 bundle")

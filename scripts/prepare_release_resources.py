@@ -54,6 +54,9 @@ def resources(exports_root=None):
     flat16 = (ROOT / 'RealtimeShield/FlatDetector16Metadata.json').read_bytes()
     if hashlib.sha256(flat16).hexdigest() != 'ae3bfb08cd90010021b0e23f1421a7ee8125b2aa106d14567f9026bc01a4a7e3':
         raise ValueError('Flat 16 runtime metadata identity changed')
+    flat18 = (ROOT / 'RealtimeShield/FlatDetector18Metadata.json').read_bytes()
+    if hashlib.sha256(flat18).hexdigest() != '15bbc8f23a31381b0d42cd8bd819b422ae6948ada9263e052e7c344b92e25356':
+        raise ValueError('Flat 18 runtime metadata identity changed')
     info = plistlib.loads((ROOT / 'iOS/Info.plist').read_bytes())
     info.pop('NSPhotoLibraryAddUsageDescription', None)
     info.pop('NSPhotoLibraryUsageDescription', None)
@@ -66,6 +69,7 @@ def resources(exports_root=None):
         ROOT / 'RealtimeShield/FlatDetector14Metadata.json': flat14,
         ROOT / 'RealtimeShield/FlatDetector15Metadata.json': flat15,
         ROOT / 'RealtimeShield/FlatDetector16Metadata.json': flat16,
+        ROOT / 'RealtimeShield/FlatDetector18Metadata.json': flat18,
         ROOT / 'iOS/Info-Release.plist': plistlib.dumps(info, sort_keys=False),
     }
 

@@ -1,8 +1,59 @@
 # Flat model defaults
 
-## Flat 16 default (2026-12-18)
+## Flat 18 default (2026-12-19)
 
-Flat 16 (`flat-16-seed7-20261218`) is the shared default by explicit user choice.
+Flat 18 (`flat-18-seed7-20261219`) is the shared default by explicit user choice.
+It uses the same 13-class contract v9 as Flat 16, and `FlatClassifier` treats
+`snapchat_spotlight` and `tiktok_video` the same way (counted as `other_app`).
+Release includes only FlatDetector18 and its runtime metadata; Flat 16 and
+earlier remain local Debug options. The 3-of-5 temporal policy, fail-closed
+identity checks and macOS model resources are unchanged.
+
+Training used the Flat 16 recipe (seed 7, MPS, 60 epochs, `shuffle-all`) on
+23,643 train, 6,573 validation and 9,392 test frames. Best checkpoint: epoch 57,
+validation BA 90.23%. Thresholds were calibrated on validation only, as for
+Flat 16, and the runtime metadata is the export metadata byte for byte. The
+calibrated `youtube_shorts` threshold is exactly 1.0, so a YouTube Shorts frame
+counts only at a saturated probability.
+
+Test results (regression evidence, not an independent holdout; each model with
+its own thresholds):
+
+| Scope | Flat 15 BA | Flat 16 BA | Flat 18 BA |
+|---|---:|---:|---:|
+| Common (no Snapchat/TikTok), 8,479 frames | 61.6% | 71.3% | 79.7% |
+| All 13 classes, 9,392 frames | — | 71.3% | 76.0% |
+
+Known limitations:
+
+- **Old TikTok interface.** The only TikTok test session (725 frames, January
+  2025, old LIVE/Explore/Following/Friends/For You layout) is recognized in
+  2 of 725 frames (argmax), none above threshold; Flat 16 got 350. New-layout
+  TikTok sessions are recognized. TikTok is still blocked whole by pause-only
+  protection, so this does not affect shields, only the extra training signal.
+- **YouTube Shorts session recall** on test is 0.45, down from 0.55 (Flat 16)
+  and 0.70 (Flat 15), with no false blocks; frame recall rose to 96%.
+- Instagram Reels session recall is 0.91 (Flat 16: 0.97), with no false blocks
+  (Flat 16: 2). Snapchat Spotlight has 2 false blocks in the common scope.
+
+CPU Core ML parity on 6,573 validation + 9,392 test frames: zero argmax
+differences, zero threshold crossings, maximum probability error 0.00001,
+identical simulated session metrics. Physical iPhone/ANE/ReplayKit behavior
+remains unverified; with a threshold of 1.0, YouTube Shorts behavior is
+sensitive to on-device numeric precision.
+
+Checkpoint SHA-256: `843fade1b01c5525933b162d38b08ff8fbc729a593c8a39178ad0d29b1f2da79`.
+Package SHA-256: `47e0dec447c1bc059fe6f916852d19233eb70a9c8b2f1f55d5c55ca6ac0eaf3c`.
+Runtime metadata SHA-256: `15bbc8f23a31381b0d42cd8bd819b422ae6948ada9263e052e7c344b92e25356`.
+Local model asset `models-flat-18-seed7-20261219`, `Slowth-models.tar.gz` SHA-256
+`373b9ffc855ad7d5bcada9a3256af41478966e09b11e3c57bee1c1d5932d8adc`, is prepared
+but not published; publish it before the next app release. Version and build are
+unchanged.
+
+## Flat 16 (2026-12-18)
+
+Flat 16 (`flat-16-seed7-20261218`) was prepared as the shared default; Flat 18
+replaced it before any release, and Flat 16 is now a local Debug option.
 It is the first Flat model on the 13-class contract v9 of the private dataset:
 the eleven v8 classes plus `snapchat_spotlight` and `tiktok_video`, both
 short-video surfaces. TikTok and Snapchat stay blocked whole by pause-only
@@ -10,8 +61,8 @@ protection, so the app does not use those two classes to choose a shield:
 `FlatClassifier` adds their probability to `other_app` (and to the `.other` app
 total). The value of the new classes is in training: TikTok frames are extra
 examples of the Reels/Shorts format. Flat 11–15 bundles keep the 11-class contract
-and still load. Release includes only FlatDetector16 and its runtime metadata;
-Flat 15 and earlier remain local Debug options. The 3-of-5 temporal policy and
+and still load. As the default, Flat 16 was the only Release model;
+Flat 15 and earlier remained local Debug options. The 3-of-5 temporal policy and
 fail-closed identity checks are unchanged; macOS model resources are unchanged.
 
 Before training, 3,503 unassigned frames (87 sessions, all Instagram) were

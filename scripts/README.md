@@ -48,7 +48,7 @@ python3 scripts/prepare_models.py --configuration Debug --check --output-bundle 
 xcodegen generate
 ```
 
-Release uses Flat 15; Debug keeps all existing historical candidates. Preparation
+Release uses Flat 18; Debug keeps all existing historical candidates. Preparation
 checks every required file before installing it. Release archives retain their
 published `data-model/exports/` member names; import maps them to `Models/exports`.
 Debug archives contain private experimental metadata and must not be published.
