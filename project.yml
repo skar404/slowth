@@ -154,14 +154,17 @@ targets:
         # iOS compiles both ContentView_iOS.swift and ContentView_macOS.swift —
         # the iOS UI is default, macOS-style is a "Compact" alternative selected
         # at runtime via @AppStorage("uiMode").
-      # Flat 15 is the default; Flat 11/12/13/14 and V10 remain alternatives.
+      # Flat 16 is the default; Flat 11/12/13/14/15 and V10 remain alternatives.
       - path: RealtimeShield/FlatDetectorMetadata.json
       - path: RealtimeShield/FlatDetector12Metadata.json
       - path: RealtimeShield/FlatDetector13Metadata.json
       - path: RealtimeShield/FlatDetector14Metadata.json
       - path: RealtimeShield/FlatDetector15Metadata.json
+      - path: RealtimeShield/FlatDetector16Metadata.json
       - path: Models/exports/flat-11-seed7-20261015/FlatDetector.mlpackage
         optional: true
+      - path: Models/exports/flat-16-seed7-20261218/ios-resources/FlatDetector16.mlpackage
+        optional: true # Required in Release model assets.
       - path: Models/exports/flat-15-seed7-20261028/ios-resources/FlatDetector15.mlpackage
         optional: true # Required in Release model assets.
       - path: Models/exports/flat-14-seed7-20261028/ios-resources/FlatDetector14.mlpackage
@@ -323,9 +326,11 @@ targets:
           - "SurfaceDetector.mlpackage"
           - "SurfaceDetectorMetadata.json"
       # Release uses Cascade V10 with compact metadata; Debug retains legacy candidates.
-      # Flat 15 is the default; Flat 11/12/13/14 and V10 remain alternatives.
+      # Flat 16 is the default; Flat 11/12/13/14/15 and V10 remain alternatives.
       - path: Models/exports/flat-11-seed7-20261015/FlatDetector.mlpackage
         optional: true
+      - path: Models/exports/flat-16-seed7-20261218/ios-resources/FlatDetector16.mlpackage
+        optional: true # Required in Release model assets.
       - path: Models/exports/flat-15-seed7-20261028/ios-resources/FlatDetector15.mlpackage
         optional: true # Required in Release model assets.
       - path: Models/exports/flat-14-seed7-20261028/ios-resources/FlatDetector14.mlpackage
@@ -409,7 +414,7 @@ targets:
         Debug:
           EXCLUDED_SOURCE_FILE_NAMES: "$(inherited) CascadeV6RuntimeMetadata.json CascadeV7RuntimeMetadata.json CascadeV8RuntimeMetadata.json CascadeV10RuntimeMetadata.json"
         Release:
-          EXCLUDED_SOURCE_FILE_NAMES: "$(inherited) FlatDetector.mlpackage FlatDetectorMetadata.json FlatDetector12.mlpackage FlatDetector12Metadata.json FlatDetector13.mlpackage FlatDetector13Metadata.json FlatDetector14.mlpackage FlatDetector14Metadata.json FlatDetectorIPhone13ProMax.mlpackage FlatDetectorIPhone13ProMaxMetadata.json SurfaceDetectorV14.mlpackage SurfaceDetectorV14Metadata.json SurfaceDetectorV15.mlpackage SurfaceDetectorV15Metadata.json CascadeV6Metadata.json AppRouterV6.mlpackage YouTubeDetectorV6.mlpackage InstagramDetectorV6.mlpackage CascadeV6RuntimeMetadata.json CascadeV7Metadata.json CascadeV7RuntimeMetadata.json AppRouterV7.mlpackage YouTubeDetectorV7.mlpackage InstagramDetectorV7.mlpackage FacebookDetectorV7.mlpackage CascadeV8Metadata.json CascadeV8RuntimeMetadata.json AppRouterV8.mlpackage YouTubeDetectorV8.mlpackage InstagramDetectorV8.mlpackage FacebookDetectorV8.mlpackage XDetectorV8.mlpackage CascadeV10Metadata.json CascadeV10RuntimeMetadata.json AppRouterV10.mlpackage YouTubeDetectorV10.mlpackage InstagramDetectorV10.mlpackage FacebookDetectorV10.mlpackage XDetectorV10.mlpackage"
+          EXCLUDED_SOURCE_FILE_NAMES: "$(inherited) FlatDetector.mlpackage FlatDetectorMetadata.json FlatDetector12.mlpackage FlatDetector12Metadata.json FlatDetector13.mlpackage FlatDetector13Metadata.json FlatDetector14.mlpackage FlatDetector14Metadata.json FlatDetector15.mlpackage FlatDetector15Metadata.json FlatDetectorIPhone13ProMax.mlpackage FlatDetectorIPhone13ProMaxMetadata.json SurfaceDetectorV14.mlpackage SurfaceDetectorV14Metadata.json SurfaceDetectorV15.mlpackage SurfaceDetectorV15Metadata.json CascadeV6Metadata.json AppRouterV6.mlpackage YouTubeDetectorV6.mlpackage InstagramDetectorV6.mlpackage CascadeV6RuntimeMetadata.json CascadeV7Metadata.json CascadeV7RuntimeMetadata.json AppRouterV7.mlpackage YouTubeDetectorV7.mlpackage InstagramDetectorV7.mlpackage FacebookDetectorV7.mlpackage CascadeV8Metadata.json CascadeV8RuntimeMetadata.json AppRouterV8.mlpackage YouTubeDetectorV8.mlpackage InstagramDetectorV8.mlpackage FacebookDetectorV8.mlpackage XDetectorV8.mlpackage CascadeV10Metadata.json CascadeV10RuntimeMetadata.json AppRouterV10.mlpackage YouTubeDetectorV10.mlpackage InstagramDetectorV10.mlpackage FacebookDetectorV10.mlpackage XDetectorV10.mlpackage"
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).ios.Broadcast
         PRODUCT_NAME: UnscrollBroadcastIOS

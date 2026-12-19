@@ -13,6 +13,7 @@ final class FlatClassifier: SurfaceClassifying {
         case flat13
         case flat14
         case flat15
+        case flat16
         #if DEBUG
         case iphone13ProMax
         #endif
@@ -27,6 +28,9 @@ final class FlatClassifier: SurfaceClassifying {
                         "d117451e29c1cf4c3f004e049f1c040abc44ec6ec6a0b5dfcc8b2275b91cbeab")
             case .current:
                 return ("FlatDetector", FlatClassifier.version, FlatClassifier.metadataSHA256)
+            case .flat16:
+                return ("FlatDetector16", "flat-16-seed7-20261218",
+                        "ae3bfb08cd90010021b0e23f1421a7ee8125b2aa106d14567f9026bc01a4a7e3")
             case .flat15:
                 return ("FlatDetector15", "flat-15-seed7-20261028",
                         "6c99991c66cc6deee7d31794a0b1846198f44170dc8c14dce7ebaaa0e142540d")
@@ -41,6 +45,13 @@ final class FlatClassifier: SurfaceClassifying {
             }
         }
     }
+
+    /// Flat 16+ (contract v9) appends these short-video classes after the eleven v8 classes.
+    /// Their apps are blocked whole by pause-only protection, so the probabilities only
+    /// count toward `.other` here and never select a shield.
+    static let shortVideoOtherClasses = ["snapchat_spotlight", "tiktok_video"]
+    static let supportedLabelSets = [SurfaceClass.allCases.map(\.rawValue),
+                                     SurfaceClass.allCases.map(\.rawValue) + shortVideoOtherClasses]
 
     let metadata: SurfaceModelMetadata
     private let model: MLModel
@@ -68,22 +79,24 @@ final class FlatClassifier: SurfaceClassifying {
               creator["modelVersion"] == identity.version,
               creator["checkpointSHA256"] == metadata.checkpointSHA256,
               creator["experimental"] == "true",
-              let labels, try JSONDecoder().decode([String].self, from: labels) == SurfaceClass.allCases.map(\.rawValue) else {
+              let labels, Self.supportedLabelSets.contains(try JSONDecoder().decode([String].self, from: labels)) else {
             throw SurfaceClassifierError.invalidMetadata
         }
         imageResizer = try ModelImageResizer(width: metadata.inputWidth, height: metadata.inputHeight)
     }
 
     static func prediction(probabilities: [Double], enabledApps: Set<SurfaceApp>) throws -> SurfacePrediction {
-        try CascadePolicy.validateProbabilities(probabilities, count: 11)
+        let extra = Self.shortVideoOtherClasses.count
+        try CascadePolicy.validateProbabilities(probabilities, count: probabilities.count == 11 + extra ? 11 + extra : 11)
         let classes = SurfaceClass.allCases
         let apps: [SurfaceApp] = [.youtube, .youtube, .instagram, .instagram, .instagram, .other,
                                   .facebook, .facebook, .facebook, .x, .x]
-        var totals: [SurfaceApp: Double] = [:]
-        var scores: [SurfaceClass: Double] = [:]
+        let shortVideoOther = probabilities.dropFirst(classes.count).reduce(0, +)
+        var totals: [SurfaceApp: Double] = [.other: shortVideoOther]
+        var scores: [SurfaceClass: Double] = [.otherApp: shortVideoOther]
         for index in classes.indices {
             totals[apps[index], default: 0] += probabilities[index]
-            scores[classes[index]] = enabledApps.contains(apps[index]) || apps[index] == .other ? probabilities[index] : 0
+            scores[classes[index], default: 0] += enabledApps.contains(apps[index]) || apps[index] == .other ? probabilities[index] : 0
         }
         func conditional(_ index: Int) -> Double {
             let total = totals[apps[index], default: 0]

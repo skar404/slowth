@@ -2,6 +2,22 @@ import XCTest
 @testable import CascadeRuntime
 
 final class FlatClassifierTests: XCTestCase {
+    func testFlat16CompiledBundle() throws {
+        guard let path = ProcessInfo.processInfo.environment["FLAT16_BUNDLE"] else {
+            throw XCTSkip("Set FLAT16_BUNDLE to the Flat 16 bundle")
+        }
+        let bundle = try XCTUnwrap(Bundle(path: path))
+        let model = try FlatClassifier(bundle: bundle, candidate: .flat16, computeUnits: .cpuOnly)
+        XCTAssertEqual(model.metadata.modelVersion, "flat-16-seed7-20261218")
+        XCTAssertEqual(model.metadata.requiredConsecutiveHits, 3)
+        XCTAssertEqual(model.metadata.effectiveObservationWindowFrames, 5)
+        let result = try model.predict(pixelBuffer: ClassifierTests().buffer(), enabledApps: Set(SurfaceApp.allCases))
+        XCTAssertEqual(result.jointProbabilities.count, 11)
+        XCTAssertEqual(result.jointProbabilities.values.reduce(0, +), 1, accuracy: 0.00001)
+        XCTAssertThrowsError(try FlatClassifier(bundle: bundle, candidate: .flat15, computeUnits: .cpuOnly))
+        XCTAssertThrowsError(try FlatClassifier(bundle: Bundle.main, candidate: .flat16, computeUnits: .cpuOnly))
+    }
+
     func testFlat15CompiledBundle() throws {
         guard let path = ProcessInfo.processInfo.environment["FLAT15_BUNDLE"] else {
             throw XCTSkip("Set FLAT15_BUNDLE to the Flat 15 bundle")
@@ -94,6 +110,21 @@ final class FlatClassifierTests: XCTestCase {
         XCTAssertEqual(disabled.probability(for: .youtubeShorts), values[0])
         XCTAssertThrowsError(try FlatClassifier.prediction(probabilities: [1], enabledApps: []))
         XCTAssertThrowsError(try FlatClassifier.prediction(probabilities: Array(repeating: .nan, count: 11), enabledApps: []))
+    }
+
+    /// Flat 16 (contract v9) appends snapchat_spotlight and tiktok_video. Those apps are
+    /// blocked whole elsewhere, so their mass counts as other_app and never selects a shield.
+    func testShortVideoOtherClassesCountAsOtherApp() throws {
+        let values: [Double] = [0.02,0.03,0.04,0.05,0.06,0.1,0.05,0.05,0.05,0.05,0.05,0.15,0.3]
+        let prediction = try FlatClassifier.prediction(probabilities: values, enabledApps: Set(SurfaceApp.allCases))
+        XCTAssertEqual(prediction.topClass, .otherApp)
+        XCTAssertEqual(prediction.probability(for: .otherApp), 0.55, accuracy: 1e-12)
+        XCTAssertEqual(prediction.appProbabilities[.other] ?? 0, 0.55, accuracy: 1e-12)
+        XCTAssertEqual(prediction.jointProbabilities.values.reduce(0, +), 1, accuracy: 1e-12)
+        for (index, label) in SurfaceClass.allCases.enumerated() where label != .otherApp {
+            XCTAssertEqual(prediction.probability(for: label), values[index])
+        }
+        XCTAssertThrowsError(try FlatClassifier.prediction(probabilities: Array(values.prefix(12)), enabledApps: []))
     }
 
     func testCompiledBundle() throws {

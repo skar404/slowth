@@ -3,10 +3,10 @@ import XCTest
 @testable import CascadeRuntime
 
 final class BuildConfigurationTests: XCTestCase {
-    func testFlat15IsTheSharedDefault() {
-        XCTAssertEqual(ModelSettings.defaultBackend, .flat15)
-        XCTAssertTrue(ModelBackend.flat15.supportsFacebook)
-        XCTAssertTrue(ModelBackend.flat15.supportsX)
+    func testFlat16IsTheSharedDefault() {
+        XCTAssertEqual(ModelSettings.defaultBackend, .flat16)
+        XCTAssertTrue(ModelBackend.flat16.supportsFacebook)
+        XCTAssertTrue(ModelBackend.flat16.supportsX)
     }
     func testSavedDebugFlagCannotEnableToolsInRelease() {
         XCTAssertFalse(DebugMode.resolve(stored: false))
@@ -16,8 +16,8 @@ final class BuildConfigurationTests: XCTestCase {
         XCTAssertFalse(DebugMode.resolve(stored: true))
         XCTAssertFalse(DebugMode.isEnabled)
         XCTAssertTrue(FeatureFlags.tipsEnabled) // Donations are enabled in production.
-        XCTAssertEqual(ModelSettings.defaultBackend, .flat15)
-        XCTAssertEqual(ModelBackend.allCases, [.cascadeV6, .cascadeV7, .cascadeV8, .cascadeV10, .flat11, .flat12, .flat13, .flat14, .flat15])
+        XCTAssertEqual(ModelSettings.defaultBackend, .flat16)
+        XCTAssertEqual(ModelBackend.allCases, [.cascadeV6, .cascadeV7, .cascadeV8, .cascadeV10, .flat11, .flat12, .flat13, .flat14, .flat15, .flat16])
         #endif
     }
 

@@ -1,8 +1,66 @@
 # Flat model defaults
 
-## Flat 15 default (2026-10-28)
+## Flat 16 default (2026-12-18)
 
-Flat 15 (`flat-15-seed7-20261028`) is the shared default by explicit user choice.
+Flat 16 (`flat-16-seed7-20261218`) is the shared default by explicit user choice.
+It is the first Flat model on the 13-class contract v9 of the private dataset:
+the eleven v8 classes plus `snapchat_spotlight` and `tiktok_video`, both
+short-video surfaces. TikTok and Snapchat stay blocked whole by pause-only
+protection, so the app does not use those two classes to choose a shield:
+`FlatClassifier` adds their probability to `other_app` (and to the `.other` app
+total). The value of the new classes is in training: TikTok frames are extra
+examples of the Reels/Shorts format. Flat 11–15 bundles keep the 11-class contract
+and still load. Release includes only FlatDetector16 and its runtime metadata;
+Flat 15 and earlier remain local Debug options. The 3-of-5 temporal policy and
+fail-closed identity checks are unchanged; macOS model resources are unchanged.
+
+Before training, 3,503 unassigned frames (87 sessions, all Instagram) were
+split 30/30/40 into train/validation/test (1,044 / 1,055 / 1,404), keeping
+sessions and source batches together. The 60-epoch MPS run (`shuffle-all`)
+used 19,340 train, 5,757 validation and 8,577 test frames. Best checkpoint:
+epoch 8, validation BA 86.10%; later epochs fit train but did not improve
+validation. Most frames added since Flat 15 sit in validation/test, so the
+train split covers the new data poorly.
+
+Regression test results, each model with its own validation-calibrated thresholds:
+
+| Scope | Frames | Flat 14 BA | Flat 15 BA | Flat 16 BA |
+|---|---:|---:|---:|---:|
+| Common (no Snapchat/TikTok) | 7,761 | 66.67% | 63.98% | 75.18% |
+| Flat 15 test | 2,293 | — | 94.53% | 95.82% |
+| Flat 14 test | 1,939 | 96.10% | — | 95.80% |
+| Frames new since Flat 15 | 6,284 | — | — | 46.48% |
+
+On the common test, false blocks fall from 10 (Flat 15) and 7 (Flat 14) to 1.
+Session recall regresses: YouTube Shorts 74% → 58% (vs Flat 15), Facebook
+Reels 100% → 86%; Instagram Stories improves 88% → 97%. On new frames, YouTube
+Shorts, YouTube normal, Facebook normal and Instagram Reels frame recall stay
+low (0–37%) for every model. TikTok has only four sessions (2/1/1), so its
+metrics are not meaningful. The no-regression gates failed against both Flat 14 and
+Flat 15. This is regression evidence, not an independent holdout.
+
+CPU Core ML parity on 5,757 validation + 8,577 test frames: zero argmax
+differences, maximum probability error 0.0000057519, identical simulated
+temporal metrics. One validation frame crosses the `tiktok_video` threshold
+(0.2591979 PyTorch vs 0.2591993 Core ML at threshold 0.2591985); the app does
+not use that threshold. Physical iPhone/ANE/ReplayKit behavior remains unverified.
+
+Checkpoint SHA-256: `d211d843bb440ff6bd69464e8d798b2c76707680adeb2f413bbc26259b1fa4ed`.
+Package SHA-256: `c772b3674ca170bc21b45306aa6769f29e3085e51494e32d93130c91a7cb9dac`.
+Runtime metadata SHA-256: `ae3bfb08cd90010021b0e23f1421a7ee8125b2aa106d14567f9026bc01a4a7e3`.
+Local model asset `models-flat-16-seed7-20261218`, `Slowth-models.tar.gz` SHA-256
+`bf0fb0b5367190b3fb52e8819c7e3d500a916d6e84c09697d4cfabb98656ed93`, is prepared
+but not published; publish it before the next app release. Version and build are
+unchanged.
+
+Local verification: iOS Debug and Release simulator builds and macOS Release
+build; the iOS Release bundle contains only Flat 16 in the broadcast extension.
+Swift runtime tests (including the compiled Flat 16 bundle), 148 Python tests
+and `release.py check` passed.
+
+## Flat 15 historical default (2026-10-28)
+
+Flat 15 (`flat-15-seed7-20261028`) was the shared default by explicit user choice.
 Release includes only FlatDetector15 and its runtime metadata; previous models
 remain selectable in local Debug builds. Explicit saved Debug selections still
 win when Debug is enabled. Selection remains frozen at broadcast start.

@@ -102,7 +102,7 @@ class ModelAssetsTests(unittest.TestCase):
         references = set(re.findall(r'- path: Models/exports/(\S+)', (root / 'project.yml').read_text()))
         self.assertEqual(references, {entry['path'] for entry in registry['resources']})
         self.assertEqual([r['path'].split('/')[-1] for r in registry['resources'] if 'Release' in r['profiles']],
-                         ['FlatDetector15.mlpackage'])
+                         ['FlatDetector16.mlpackage'])
 
 
 if __name__ == '__main__':

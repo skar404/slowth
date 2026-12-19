@@ -14,7 +14,7 @@ def target_block(name):
 
 def test_both_ios_targets_ship_only_retained_models():
     expected = {
-        'FlatDetector.mlpackage', 'FlatDetector12.mlpackage', 'FlatDetector13.mlpackage', 'FlatDetector14.mlpackage', 'FlatDetector15.mlpackage',
+        'FlatDetector.mlpackage', 'FlatDetector12.mlpackage', 'FlatDetector13.mlpackage', 'FlatDetector14.mlpackage', 'FlatDetector15.mlpackage', 'FlatDetector16.mlpackage',
         'FlatDetectorIPhone13ProMax.mlpackage', 'FlatDetectorIPhone13ProMaxMetadata.json',
         'SurfaceDetectorV14.mlpackage', 'SurfaceDetectorV14Metadata.json',
         'SurfaceDetectorV15.mlpackage', 'SurfaceDetectorV15Metadata.json',
@@ -31,7 +31,7 @@ def test_both_ios_targets_ship_only_retained_models():
         block = target_block(target)
         resources = {Path(p).name for p in re.findall(r'- path: (.+)', block)
                      if p.endswith('.mlpackage') or p.endswith('Metadata.json')}
-        assert resources == expected | ({'FlatDetectorMetadata.json', 'FlatDetector12Metadata.json', 'FlatDetector13Metadata.json', 'FlatDetector14Metadata.json', 'FlatDetector15Metadata.json'} if target == 'UnscrollIOS' else set())
+        assert resources == expected | ({'FlatDetectorMetadata.json', 'FlatDetector12Metadata.json', 'FlatDetector13Metadata.json', 'FlatDetector14Metadata.json', 'FlatDetector15Metadata.json', 'FlatDetector16Metadata.json'} if target == 'UnscrollIOS' else set())
         assert 'SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) CASCADE_MODEL"' in block
     broadcast = target_block('UnscrollBroadcastIOS')
     assert '          - "SurfaceDetector.mlpackage"' in broadcast
@@ -43,8 +43,8 @@ def test_factory_uses_shared_default_and_has_no_retired_routes():
     factory = (ROOT / 'RealtimeShield/SurfaceClassifierFactory.swift').read_text().split('enum SurfaceClassifierFactory')[1]
     assert 'backend: ModelBackend = ModelSettings.defaultBackend' in factory
     # The outer Release branch ignores historical backend selections and uses Flat.
-    assert factory.rsplit('#else', 1)[1].split('#endif', 1)[0].strip() == 'return try FlatClassifier(candidate: .flat15)'
-    assert set(re.findall(r'case \.(\w+):', factory)) == {'v14', 'v15', 'cascadeV6', 'cascadeV7', 'cascadeV8', 'cascadeV10', 'flat11', 'flat11IPhone13ProMax', 'flat12', 'flat13', 'flat14', 'flat15'}
+    assert factory.rsplit('#else', 1)[1].split('#endif', 1)[0].strip() == 'return try FlatClassifier(candidate: .flat16)'
+    assert set(re.findall(r'case \.(\w+):', factory)) == {'v14', 'v15', 'cascadeV6', 'cascadeV7', 'cascadeV8', 'cascadeV10', 'flat11', 'flat11IPhone13ProMax', 'flat12', 'flat13', 'flat14', 'flat15', 'flat16'}
     for loader in ('SurfaceClassifier(resourceName: "SurfaceDetectorV14")',
                    'SurfaceClassifier(resourceName: "SurfaceDetectorV15")',
                    'CascadeClassifier(candidate: .v6)'):

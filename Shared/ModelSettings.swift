@@ -15,6 +15,7 @@ enum ModelBackend: String, CaseIterable {
     case flat13
     case flat14
     case flat15
+    case flat16
 
     /// Capability belongs to the frozen selection, even if loading that model fails.
     /// Failed loads retain the selection's capabilities for the blocking policy.
@@ -22,17 +23,17 @@ enum ModelBackend: String, CaseIterable {
         #if DEBUG
         if self == .flat11IPhone13ProMax { return true }
         #endif
-        return self == .cascadeV7 || self == .cascadeV8 || self == .cascadeV10 || self == .flat11 || self == .flat12 || self == .flat13 || self == .flat14 || self == .flat15
+        return self == .cascadeV7 || self == .cascadeV8 || self == .cascadeV10 || self == .flat11 || self == .flat12 || self == .flat13 || self == .flat14 || self == .flat15 || self == .flat16
     }
 
     var supportsX: Bool {
         #if DEBUG
         if self == .flat11IPhone13ProMax { return true }
         #endif
-        return self == .cascadeV8 || self == .cascadeV10 || self == .flat11 || self == .flat12 || self == .flat13 || self == .flat14 || self == .flat15
+        return self == .cascadeV8 || self == .cascadeV10 || self == .flat11 || self == .flat12 || self == .flat13 || self == .flat14 || self == .flat15 || self == .flat16
     }
 }
 
 enum ModelSettings {
-    static let defaultBackend: ModelBackend = .flat15
+    static let defaultBackend: ModelBackend = .flat16
 }

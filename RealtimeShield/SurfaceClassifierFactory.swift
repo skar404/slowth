@@ -6,6 +6,8 @@ enum SurfaceClassifierFactory {
         switch backend {
         case .flat11IPhone13ProMax:
             return try FlatClassifier(candidate: .iphone13ProMax)
+        case .flat16:
+            return try FlatClassifier(candidate: .flat16)
         case .flat15:
             return try FlatClassifier(candidate: .flat15)
         case .flat14:
@@ -50,7 +52,7 @@ enum SurfaceClassifierFactory {
             #endif
         }
         #else
-        return try FlatClassifier(candidate: .flat15)
+        return try FlatClassifier(candidate: .flat16)
         #endif
     }
 }

@@ -1,0 +1,72 @@
+{
+  "modelVersion": "flat-16-seed7-20261218",
+  "classes": [
+    "youtube_shorts",
+    "youtube_normal",
+    "instagram_reels",
+    "instagram_stories",
+    "instagram_normal",
+    "other_app",
+    "facebook_reels",
+    "facebook_stories",
+    "facebook_normal",
+    "x_reels",
+    "x_normal",
+    "snapchat_spotlight",
+    "tiktok_video"
+  ],
+  "checkpointSHA256": "d211d843bb440ff6bd69464e8d798b2c76707680adeb2f413bbc26259b1fa4ed",
+  "inputWidth": 192,
+  "inputHeight": 384,
+  "confidenceThresholds": {
+    "youtube_shorts": 0.9891316533088684,
+    "instagram_reels": 0.5288002535700798,
+    "instagram_stories": 0.9730768173933029,
+    "facebook_reels": 0.9998912811279297,
+    "facebook_stories": 0.9288447454571724,
+    "x_reels": 0.9717406034469604,
+    "snapchat_spotlight": 0.3208235502243042,
+    "tiktok_video": 0.25919851660728455
+  },
+  "inferenceIntervalSeconds": 0.25,
+  "requiredConsecutiveHits": 3,
+  "observationWindowFrames": 5,
+  "experimental": true,
+  "qualification": {
+    "status": "unqualified",
+    "reason": "No independent holdout or physical iPhone qualification"
+  },
+  "appLabels": [
+    "youtube",
+    "instagram",
+    "other",
+    "facebook",
+    "x",
+    "snapchat",
+    "tiktok"
+  ],
+  "youtubeContentLabels": [
+    "shorts",
+    "normal"
+  ],
+  "instagramContentLabels": [
+    "reels",
+    "stories",
+    "normal"
+  ],
+  "facebookContentLabels": [
+    "reels",
+    "stories",
+    "normal"
+  ],
+  "xContentLabels": [
+    "reels",
+    "normal"
+  ],
+  "snapchatContentLabels": [
+    "spotlight"
+  ],
+  "tiktokContentLabels": [
+    "video"
+  ]
+}

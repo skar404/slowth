@@ -54,9 +54,9 @@ RETIRED = ('RealtimeShield/SurfaceDetector.mlpackage/',
 ASSETS = json.loads((ROOT / 'scripts/model-assets.json').read_text())
 RELEASE_MODEL = next(item for item in ASSETS['resources'] if 'Release' in item['profiles'])
 MODEL_DIR = 'Models/exports/' + str(PurePosixPath(RELEASE_MODEL['path']).parent)
-MODEL_HASHES = {'FlatDetector15': RELEASE_MODEL['sha256']}
-MODEL_DIRS = {'FlatDetector15': MODEL_DIR}
-RUNTIME = 'RealtimeShield/FlatDetector15Metadata.json'
+MODEL_HASHES = {'FlatDetector16': RELEASE_MODEL['sha256']}
+MODEL_DIRS = {'FlatDetector16': MODEL_DIR}
+RUNTIME = 'RealtimeShield/FlatDetector16Metadata.json'
 RUNTIME_HASH = next(item['sha256'] for item in ASSETS['runtime_metadata'] if item['path'] == RUNTIME)
 RUNTIME_HASHES = {RUNTIME: RUNTIME_HASH}
 PACKAGE_FILES = {'Manifest.json', 'Data/com.apple.CoreML/model.mlmodel',

@@ -64,7 +64,7 @@ When a restricted screen is recognized, Slowth shields the selected apps for a s
 
 The published model bundle is under 1 MB. The model runs in the broadcast extension; the host app ships no copy of it. Enforcement is fail-closed: if the classifier or storage fails, the policy keeps protection on rather than clearing it.
 
-Deeper reading: [blocking architecture and policy](iOS/Blocking/README.md) · [model history and evaluation](docs/FLAT_MODEL.md) · [model metadata](RealtimeShield/FlatDetector15Metadata.json)
+Deeper reading: [blocking architecture and policy](iOS/Blocking/README.md) · [model history and evaluation](docs/FLAT_MODEL.md) · [model metadata](RealtimeShield/FlatDetector16Metadata.json)
 
 ## What it blocks
 
@@ -145,7 +145,7 @@ Strict mode is a voluntary commitment tool, not tamper-proof parental control or
 
 ## Limitations
 
-- **Recognition is experimental.** False detections, missed detections, and differences across devices and app versions are possible. The Release build uses Flat 15 (`flat-15-seed7-20261028`); the model metadata explicitly marks it as unqualified, with no independent holdout or physical-iPhone qualification. Automated tests are not a substitute for real-device validation.
+- **Recognition is experimental.** False detections, missed detections, and differences across devices and app versions are possible. The Release build uses Flat 16 (`flat-16-seed7-20261218`); the model metadata explicitly marks it as unqualified, with no independent holdout or physical-iPhone qualification. Automated tests are not a substitute for real-device validation.
 - **The shield covers the whole app.** Website filters and native app detection are different features. Slowth cannot directly remove interface elements from third-party native iOS apps; a detection can shield multiple selected apps according to their settings.
 - **The broadcast sees the whole screen.** While monitoring runs, ReplayKit supplies images of whatever is on screen, which can include other apps and sensitive information. Choosing apps limits what is blocked, not what the broadcast contains. See [Privacy](#privacy).
 - **iOS can stop a broadcast.** Slowth cannot silently restart one for you; return to the app and start monitoring again.
