@@ -60,7 +60,7 @@ enum BlockingRules {
         (0...maximumSelectedCategories).contains(count)
     }
 
-    static let restSeconds: Double = 15
+    static let restSeconds: Double = 5 // Cap: the longest step of IOSPauseLedger.restSecondSteps.
     static let navigationGraceSeconds: Double = 3
     static let softUsageSeconds = 1
 

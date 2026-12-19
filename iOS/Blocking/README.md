@@ -71,8 +71,11 @@ Start with **BlockingRules.swift**. It contains the ordered policy, its input
 `BlockingContext`, incoming `BlockingEvent`, and output `BlockingDecision`.
 A decision names the Shield action, monitor action, deferred-access change,
 observation reset and reason. The rules read no clocks, defaults, database or
-Apple APIs. Durations are 60 seconds of rest, five seconds of navigation grace,
-and one second of soft YouTube usage.
+Apple APIs. Durations are a per-app daily rest progression of 1, 1, 1, 1, 1, 3,
+3, 3, 3, 3, then 5 seconds (`IOSPauseLedger.restSecondSteps`, capped by
+`restSeconds`), three seconds of navigation grace, and one second of soft YouTube
+usage. Rests end on the monotonic rest clock, not on a DeviceActivity schedule,
+so iOS's 15-minute minimum schedule length does not apply to them.
 
 Read next:
 
@@ -99,7 +102,7 @@ Safari retains its existing quota/prepare/acknowledge interface.
 | Valid ordinary app pause | Clear its Shield, including a classifier fault |
 | Active recording, classifier unavailable | Protect the current binding; rest cannot unlock |
 | Bound unfinished detection rest | Keep Shield; applying Shield starts its clock |
-| Completed rest with healthy active recording | Commit release, then clear with fixed five-second grace |
+| Completed rest with healthy active recording | Commit release, then clear with fixed three-second grace |
 | Recording startup/resume | Commit fresh grace; faults still block |
 | Expired pause, stale recorder intent | Restore protection |
 | TikTok or Snapchat | Protect independently of recording; a valid pause can open |

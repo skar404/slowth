@@ -128,7 +128,7 @@ struct HowItWorksSheet: View {
         HowItWorksCard(title: String(localized: "Take a short pause", table: "Interface"), icon: "hourglass", tint: .green) {
             Text(String(localized: "Slowth detected content you chose to block. Take a short break before returning to the app.", table: "Interface"))
             Text(String(format: String(localized: "Automatic pauses last %d–%d seconds and do not use leaves.", table: "Interface"),
-                        IOSPauseLedger.restSecondSteps.min() ?? 5, IOSPauseLedger.restSecondSteps.max() ?? 15))
+                        IOSPauseLedger.restSecondSteps.min() ?? 1, IOSPauseLedger.restSecondSteps.max() ?? 5))
             Text(String(localized: "You can close Slowth — the countdown continues.", table: "Interface"))
             Text(String(localized: "Leave the blocked content when you return, or another pause may begin.", table: "Interface"))
         }

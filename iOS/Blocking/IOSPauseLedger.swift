@@ -169,7 +169,7 @@ struct IOSPauseLedger: Codable {
     }
     var detectionRestProgress: [String: RestProgress]?
     var detectionRestZone: String?
-    static let restSecondSteps = [5, 5, 5, 10, 10, 15]
+    static let restSecondSteps = [1, 1, 1, 1, 1, 3, 3, 3, 3, 3, 5]
 
     private mutating func nextRestDuration(target: String, now: IOSPauseClock, currentZone: String) -> TimeInterval {
         guard now.wall.isFinite,

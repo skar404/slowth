@@ -18,7 +18,7 @@ import Foundation
         func progressionClock(_ t: Double, day: Double = 0, boot: String = "A") -> IOSPauseClock {
             .init(wall: midnight + day * 86400 + t, continuous: t, boot: boot)
         }
-        for expected in [5, 5, 5, 10, 10, 15, 15, 15, 15, 15, 15, 15] {
+        for expected in [1, 1, 1, 1, 1, 3, 3, 3, 3, 3, 5, 5, 5, 5] {
             let now = progressionClock(elapsed)
             progressive.requestDetectionRest(target: "youtube", selection: nil, now: now,
                 fromShieldAction: false, currentZone: "UTC")
@@ -47,7 +47,7 @@ import Foundation
         }
         progressive.requestDetectionRest(target: "instagram", selection: nil,
             now: progressionClock(elapsed), fromShieldAction: false, currentZone: "UTC")
-        assert(progressive.detectionRests!["instagram"]!.effectiveDuration == 5)
+        assert(progressive.detectionRests!["instagram"]!.effectiveDuration == 1)
         let instagramID = progressive.detectionRests!["instagram"]!.id
         // An already pending rest is retained across midnight, without a second count.
         progressive.requestDetectionRest(target: "instagram", selection: nil,
@@ -55,31 +55,32 @@ import Foundation
         assert(progressive.detectionRests!["instagram"]!.id == instagramID)
         progressive.requestDetectionRest(target: "youtube", selection: nil,
             now: progressionClock(elapsed, day: 1), fromShieldAction: false, currentZone: "UTC")
-        assert(progressive.detectionRests!["youtube"]!.effectiveDuration == 5)
+        assert(progressive.detectionRests!["youtube"]!.effectiveDuration == 1)
         assert(progressive.detectionRestProgress!["youtube"]!.count == 1)
         assert(progressive.detectionRestProgress!["instagram"]!.count == 1)
         // Removing/rebinding an app does not reset its daily escalation.
         progressive.invalidateBinding("youtube")
         progressive.requestDetectionRest(target: "youtube", selection: Data([9]),
             now: progressionClock(elapsed + 10, day: 1), fromShieldAction: false, currentZone: "UTC")
-        assert(progressive.detectionRests!["youtube"]!.effectiveDuration == 5)
+        assert(progressive.detectionRests!["youtube"]!.effectiveDuration == 1)
         progressive.invalidateBinding("youtube")
         progressive.requestDetectionRest(target: "youtube", selection: Data([8]),
             now: progressionClock(elapsed + 20, day: 0), fromShieldAction: false, currentZone: "UTC")
-        assert(progressive.detectionRests!["youtube"]!.effectiveDuration == 5) // Clock rollback cannot reset.
+        assert(progressive.detectionRests!["youtube"]!.effectiveDuration == 1) // Clock rollback cannot reset.
         assert(progressive.detectionRestProgress!["youtube"]!.count == 3)
         assert(progressive.lease == nil && progressive.spent.isEmpty && progressive.savedLeaves == 0)
         print("PASS: per-app progressive rest, cap, daily reset, duplicates, persistence, reboot and binding changes")
 
         let duration = IOSDetectionRest.duration
-        assert(duration == 15)
+        assert(duration == 5)
+        assert(duration == Double(IOSPauseLedger.restSecondSteps.max()!))
         // Older serialized pauses obey the new cap without restarting the clock.
-        for savedDuration in [nil, 5, 10, 15, 20, 30, 40, 60] as [TimeInterval?] {
+        for savedDuration in [nil, 1, 3, 5, 10, 15, 60] as [TimeInterval?] {
             let old = IOSDetectionRest(target: "apps", started: clock(100), durationSeconds: savedDuration)
             let decoded = try JSONDecoder().decode(IOSDetectionRest.self, from: JSONEncoder().encode(old))
-            let expected = min(savedDuration ?? 15, 15)
+            let expected = min(savedDuration ?? 5, 5)
             assert(decoded.effectiveDuration == expected)
-            assert(decoded.remaining(clock(104)) == expected - 4)
+            assert(decoded.remaining(clock(100 + expected - 0.5)) == 0.5)
             assert(decoded.remaining(clock(100 + expected)) == 0)
             assert(decoded.started?.continuous == 100)
         }
@@ -91,12 +92,12 @@ import Foundation
         oldProgress = try JSONDecoder().decode(IOSPauseLedger.self, from: JSONEncoder().encode(oldProgress))
         oldProgress.requestDetectionRest(target: "apps", selection: nil, now: progressionClock(200),
             fromShieldAction: false, currentZone: "UTC")
-        assert(oldProgress.detectionRests?["apps"]?.effectiveDuration == 15)
+        assert(oldProgress.detectionRests?["apps"]?.effectiveDuration == 3)
         var invalidWall = IOSPauseLedger()
         invalidWall.requestDetectionRest(target: "apps", selection: nil, now: clock(100, wall: .infinity),
             fromShieldAction: false, currentZone: "UTC")
-        assert(invalidWall.detectionRests?["apps"]?.effectiveDuration == 15)
-        print("PASS: 15-second cap for old records, persisted progression and invalid wall clock")
+        assert(invalidWall.detectionRests?["apps"]?.effectiveDuration == 5)
+        print("PASS: 5-second cap for old records, persisted progression and invalid wall clock")
         // Reproduce denied kern.bootsessionuuid, as on sandboxed iOS devices.
         let fallback = IOSPauseClock.restBootIdentity(session: nil, bootTime: "100:0")
         assert(fallback == IOSPauseClock.restBootIdentity(session: nil, bootTime: "100:0"))
@@ -230,7 +231,7 @@ import Foundation
         }
         let reopened = try IOSPauseDatabase(url: url).transaction { $0 }
         assert(reopened.detectionRestProgress?["facebook"]?.count == 1)
-        assert(reopened.detectionRests?["facebook"]?.effectiveDuration == 5)
+        assert(reopened.detectionRests?["facebook"]?.effectiveDuration == 1)
         print("Detection rest clock, persistence, independence and quota checks passed")
     }
 }

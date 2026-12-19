@@ -58,7 +58,7 @@ Live grouped settings — 2026.11.4
 - During an unfinished detection rest, app pickers, per-app rules/exceptions,
   soft mode and protection settings are locked. The monitoring card turns red,
   shows Blocked / Take a short pause, and replaces its power icon with the timer.
-  Stop monitoring remains a separate working action. The 5–15s progression
+  Stop monitoring remains a separate working action. The 1–5s progression
   is shared with the sheet. Saves check the same rest under the database lock;
   an already-open picker retains its draft and Cancel remains available. The
   lock expires with the rest, including when recording has since stopped.
@@ -365,7 +365,7 @@ Verification for this notification change:
   durationSeconds, including existing 300-second leases; legacy leases without
   that field retain 180 seconds. Safari accepts 300 only for such issued leases.
 - Detection rests progress independently per service:
-  5, 5, 5, 10, 10, 15, 15, ... seconds (maximum 15 seconds).
+  1, 1, 1, 1, 1, 3, 3, 3, 3, 3, 5, 5, ... seconds (maximum 5 seconds).
   Count advances only on creating a new cycle, not repeated frames, Shield taps,
   host opens, or startup navigation grace. Counter and committed duration persist
   in the same SQLite ledger transaction. Binding changes do not clear the count.
@@ -373,7 +373,7 @@ Verification for this notification change:
   zone is stored for consistent host/extension day boundaries. Clock rollback
   cannot reset escalation. Pending rests crossing midnight keep their duration.
 - Older rest records, including those without durationSeconds, are capped at
-  15 seconds without changing their start time. Shorter records retain their
+  5 seconds without changing their start time. Shorter records retain their
   duration. Existing progression counts map to the new capped sequence.
   Reboot retains the capped duration, using the existing fail-closed restart
   of its clock. Ordinary pause quotas are unchanged; navigation grace is now three seconds.

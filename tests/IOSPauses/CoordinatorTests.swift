@@ -192,6 +192,8 @@ enum DebugMode { static var isEnabled = true }
             PauseOnlyApps.selections = [:]
             AppGroup.defaults.removePersistentDomain(forName: AppGroup.identifier)
         }
+        let firstRestSeconds = Double(IOSPauseLedger.restSecondSteps[0])
+        let legacyRestCap = IOSDetectionRest.duration
         func advance(_ seconds: Double) {
             CoordinatorTestEnvironment.now.wall += seconds
             CoordinatorTestEnvironment.now.continuous += seconds
@@ -241,7 +243,7 @@ enum DebugMode { static var isEnabled = true }
         nextRest.invalidateBinding("youtube")
         nextRest.requestDetectionRest(target: "youtube", selection: youtube,
             now: CoordinatorTestEnvironment.now, fromShieldAction: false, currentZone: "UTC")
-        assert(nextRest.detectionRests?["youtube"]?.effectiveDuration == 5)
+        assert(nextRest.detectionRests?["youtube"]?.effectiveDuration == firstRestSeconds)
         print("PASS: Debug reset clears only progression; release gates, shields, pause, quota and rest clocks unchanged")
         #endif
 
@@ -255,12 +257,12 @@ enum DebugMode { static var isEnabled = true }
         try check(try IOSPauseCoordinator.returnToApplicationAfterRest(target: "youtube") == false)
         try IOSPauseCoordinator.requestRest(target: "youtube", prioritize: true)
         let rests = try IOSPauseCoordinator.openRests()
-        assert(rests.count == 1 && rests[0].released == nil && rests[0].remaining(CoordinatorTestEnvironment.now) == 5)
+        assert(rests.count == 1 && rests[0].released == nil && rests[0].remaining(CoordinatorTestEnvironment.now) == firstRestSeconds)
         let notificationBefore = try Data(contentsOf: CoordinatorTestEnvironment.databaseURL)
         for _ in 0..<3 { try check(try IOSPauseCoordinator.hasRestForNotification(target: "youtube")) }
         try check(try !IOSPauseCoordinator.hasRestForNotification(target: "unknown"))
         try check(try Data(contentsOf: CoordinatorTestEnvironment.databaseURL) == notificationBefore)
-        advance(5)
+        advance(firstRestSeconds)
         try check(try !IOSPauseCoordinator.hasRestForNotification(target: "youtube"))
         try check(try Data(contentsOf: CoordinatorTestEnvironment.databaseURL) == notificationBefore)
         try IOSPauseCoordinator.advanceRests()
@@ -277,15 +279,15 @@ enum DebugMode { static var isEnabled = true }
         _ = IOSPauseCoordinator.intercept(target: "youtube", requested: .init(applicationTokens: ["youtube-original"]))
         let cycle = try IOSPauseCoordinator.presentationSnapshot().detectionRests!["youtube"]!
         assert(cycle.started?.continuous == 1000 && shield() == ["youtube-original"])
-        try check(try IOSPauseCoordinator.openRests()[0].remaining(CoordinatorTestEnvironment.now) == 5)
-        advance(2)
-        try check(try IOSPauseCoordinator.openRests()[0].remaining(CoordinatorTestEnvironment.now) > 2.99)
+        try check(try IOSPauseCoordinator.openRests()[0].remaining(CoordinatorTestEnvironment.now) == firstRestSeconds)
+        advance(firstRestSeconds / 2)
+        try check(try IOSPauseCoordinator.openRests()[0].remaining(CoordinatorTestEnvironment.now) > firstRestSeconds / 2 - 0.01)
         try IOSPauseCoordinator.requestRest(target: "youtube")
         try IOSPauseCoordinator.requestRest(target: "youtube", prioritize: true)
         _ = IOSPauseCoordinator.intercept(target: "youtube", requested: .init(applicationTokens: ["youtube-original"]))
         let repeated = try IOSPauseCoordinator.openRests()[0]
         assert(repeated.id == cycle.id && repeated.started?.continuous == 1000)
-        advance(3)
+        advance(firstRestSeconds / 2)
         try IOSPauseCoordinator.advanceRests()
         assert(shield() == nil)
         try check(try IOSPauseCoordinator.openRests().isEmpty)
@@ -325,18 +327,18 @@ enum DebugMode { static var isEnabled = true }
             if useShield {
                 _ = IOSPauseCoordinator.intercept(target: "youtube", requested: .init(applicationTokens: ["youtube-original"]))
             } else { _ = try IOSPauseCoordinator.openRests() }
-            advance(10)
-            try check(try IOSPauseCoordinator.openRests()[0].remaining(CoordinatorTestEnvironment.now) == 5)
+            advance(legacyRestCap - 2)
+            try check(try IOSPauseCoordinator.openRests()[0].remaining(CoordinatorTestEnvironment.now) == 2)
             CoordinatorTestEnvironment.now = .init(wall: 1_792_000_100, continuous: 10, boot: "reboot")
             try IOSPauseCoordinator.advanceRests()
             try check(try IOSPauseCoordinator.presentationSnapshot().detectionRests!["youtube"]!.started?.continuous == 10)
-            advance(10)
-            try check(try IOSPauseCoordinator.openRests()[0].remaining(CoordinatorTestEnvironment.now) == 5)
-            advance(5)
+            advance(legacyRestCap - 2)
+            try check(try IOSPauseCoordinator.openRests()[0].remaining(CoordinatorTestEnvironment.now) == 2)
+            advance(2)
             try IOSPauseCoordinator.advanceRests()
             try check(try IOSPauseCoordinator.openRests().isEmpty)
         }
-        print("PASS: legacy start fallback and 15-second cap after reboot without host")
+        print("PASS: legacy start fallback and 5-second cap after reboot without host")
 
         // QA fault injection: vary independent runtime gates after a real Shield start.
         for bits in 0..<128 {
@@ -367,10 +369,10 @@ enum DebugMode { static var isEnabled = true }
         reset()
         try IOSPauseCoordinator.requestRest(target: "youtube")
         _ = IOSPauseCoordinator.intercept(target: "youtube", requested: .init(applicationTokens: ["youtube-original"]))
-        advance(2)
+        advance(firstRestSeconds * 0.4)
         try IOSPauseCoordinator.requestRest(target: "instagram")
         _ = IOSPauseCoordinator.intercept(target: "instagram", requested: .init(applicationTokens: ["instagram-original"]))
-        advance(2.999)
+        advance(firstRestSeconds * 0.6 - 0.001)
         try IOSPauseCoordinator.advanceRests()
         assert(shield() != nil && shield("instagram") != nil)
         advance(0.002)
@@ -385,11 +387,11 @@ enum DebugMode { static var isEnabled = true }
         try IOSPauseCoordinator.requestRest(target: "youtube")
         _ = IOSPauseCoordinator.intercept(target: "youtube", requested: .init(applicationTokens: ["youtube-original"]))
         let nextCycle = try IOSPauseCoordinator.presentationSnapshot().detectionRests!["youtube"]!
-        assert(nextCycle.id != firstGrant.id && nextCycle.remaining(CoordinatorTestEnvironment.now) == 5)
-        advance(0.5)
+        assert(nextCycle.id != firstGrant.id && nextCycle.remaining(CoordinatorTestEnvironment.now) == Double(IOSPauseLedger.restSecondSteps[1]))
+        advance(Double(IOSPauseLedger.restSecondSteps[1]) / 2)
         try IOSPauseCoordinator.advanceRests()
         assert(shield() != nil && shield("instagram") == nil)
-        print("PASS: 5s/3s boundary checks, independent services and next detection cycle")
+        print("PASS: rest/3s grace boundary checks, independent services and next detection cycle")
 
         // A fault wins over startup grace, released rests, direct clears and restore.
         reset()
@@ -417,7 +419,7 @@ enum DebugMode { static var isEnabled = true }
         advance(0.2)
         try check(try IOSPauseCoordinator.openRests().isEmpty)
         try IOSPauseCoordinator.finish(id: "rest-pause")
-        try check(try IOSPauseCoordinator.openRests()[0].remaining(CoordinatorTestEnvironment.now) > 4.59)
+        try check(try IOSPauseCoordinator.openRests()[0].remaining(CoordinatorTestEnvironment.now) > firstRestSeconds - 0.41)
         print("PASS: existing rest survives an ordinary pause")
 
         // Pauses that simply run out are finished by reconciliation without
@@ -793,7 +795,7 @@ enum DebugMode { static var isEnabled = true }
         _ = IOSPauseCoordinator.intercept(target: "youtube", requested: nil)
         assert(shield("youtube") == nil)
         let firstRest = try IOSPauseCoordinator.presentationSnapshot().detectionRests!["apps"]!
-        advance(1)
+        advance(firstRestSeconds / 2)
         try IOSPauseCoordinator.startApplication(target: "apps", id: "exception-pause")
         assert(shield("group") == nil && shield("youtube") == nil)
         try IOSPauseCoordinator.finish(id: "exception-pause")
@@ -859,7 +861,7 @@ enum DebugMode { static var isEnabled = true }
         let liveBefore = try IOSPauseCoordinator.presentationSnapshot()
         let liveRest = liveBefore.detectionRests!["apps"]!
         let livePolicy = try IOSPauseCoordinator.recordingPolicy()
-        advance(1)
+        advance(firstRestSeconds / 2)
         var liveEditRan = false
         expectFailure {
             try IOSPauseCoordinator.refreshGroupedContentSettings {
@@ -874,7 +876,7 @@ enum DebugMode { static var isEnabled = true }
         assert(!liveEditRan && GroupedApps.exceptions.isEmpty && GroupedApps.rules.shortVideos)
         assert(shield("group") == group.applicationTokens)
         try check(IOSPauseCoordinator.presentationSnapshot().revision == liveBefore.revision)
-        advance(4)
+        advance(firstRestSeconds / 2)
         try IOSPauseCoordinator.advanceRests()
         try IOSPauseCoordinator.refreshGroupedContentSettings {
             GroupedApps.exceptions = [.init(token: "arbitrary-app", allowShortVideos: true)]
@@ -960,7 +962,7 @@ enum DebugMode { static var isEnabled = true }
         try IOSPauseCoordinator.requestRest(target: "apps", contentKinds: [.shortVideos])
         let beforeLockRead = try Data(contentsOf: CoordinatorTestEnvironment.databaseURL)
         let unstartedLock = try IOSPauseCoordinator.groupSelectionEditingRest()!
-        assert(unstartedLock.started == nil && unstartedLock.effectiveDuration == 5)
+        assert(unstartedLock.started == nil && unstartedLock.effectiveDuration == firstRestSeconds)
         let afterLockRead = try Data(contentsOf: CoordinatorTestEnvironment.databaseURL)
         assert(afterLockRead == beforeLockRead)
         // Even a picker opened before detection cannot clear this pending rest.
@@ -972,10 +974,10 @@ enum DebugMode { static var isEnabled = true }
         }
         assert(!selectionSaved)
         _ = IOSPauseCoordinator.intercept(target: "apps", requested: group)
-        advance(4)
+        advance(firstRestSeconds / 2)
         let runningLock = try IOSPauseCoordinator.groupSelectionEditingRest()!
-        assert(runningLock.remaining(CoordinatorTestEnvironment.now) == 1)
-        advance(1)
+        assert(runningLock.remaining(CoordinatorTestEnvironment.now) == firstRestSeconds / 2)
+        advance(firstRestSeconds / 2)
         try check(IOSPauseCoordinator.groupSelectionEditingRest() == nil)
         try IOSPauseCoordinator.advanceRests()
         try check(IOSPauseCoordinator.groupSelectionEditingRest() == nil)
