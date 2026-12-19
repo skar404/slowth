@@ -1,0 +1,151 @@
+{
+ "package": "com.google.android.youtube",
+ "appVersion": "21.50.522",
+ "note": "Home feed; only the bottom bar kept from a real Pixel 7 Pro dump, feed content removed",
+ "screen": [
+  1080,
+  2340
+ ],
+ "root": {
+  "b": [
+   0,
+   0,
+   1080,
+   2340
+  ],
+  "children": [
+   {
+    "id": "com.google.android.youtube:id/results",
+    "b": [
+     0,
+     200,
+     1080,
+     2151
+    ]
+   },
+   {
+    "id": "com.google.android.youtube:id/bottom_bar_container",
+    "b": [
+     0,
+     2151,
+     1080,
+     2277
+    ],
+    "children": [
+     {
+      "id": "com.google.android.youtube:id/pivot_bar",
+      "b": [
+       0,
+       2151,
+       1080,
+       2277
+      ],
+      "children": [
+       {
+        "b": [
+         0,
+         2151,
+         1080,
+         2277
+        ],
+        "children": [
+         {
+          "desc": "Home",
+          "b": [
+           0,
+           2151,
+           270,
+           2277
+          ],
+          "children": [
+           {
+            "id": "com.google.android.youtube:id/image",
+            "b": [
+             104,
+             2204,
+             167,
+             2267
+            ]
+           }
+          ]
+         },
+         {
+          "desc": "Shorts",
+          "b": [
+           270,
+           2151,
+           540,
+           2277
+          ],
+          "children": [
+           {
+            "id": "com.google.android.youtube:id/image",
+            "b": [
+             374,
+             2204,
+             437,
+             2267
+            ]
+           }
+          ]
+         },
+         {
+          "desc": "Create",
+          "b": [
+           540,
+           2151,
+           810,
+           2277
+          ],
+          "children": [
+           {
+            "id": "com.google.android.youtube:id/image",
+            "b": [
+             644,
+             2204,
+             707,
+             2267
+            ]
+           }
+          ]
+         },
+         {
+          "desc": "You",
+          "b": [
+           810,
+           2151,
+           1080,
+           2277
+          ],
+          "children": [
+           {
+            "id": "com.google.android.youtube:id/thumbnail_layout",
+            "b": [
+             914,
+             2204,
+             977,
+             2267
+            ],
+            "children": [
+             {
+              "id": "com.google.android.youtube:id/pivot_bar_thumbnail",
+              "b": [
+               914,
+               2204,
+               977,
+               2267
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

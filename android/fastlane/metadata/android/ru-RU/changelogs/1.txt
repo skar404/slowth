@@ -1,0 +1,1 @@
+Первый релиз для Android. Slowth уводит с Shorts, Reels, Spotlight и Stories в YouTube, Instagram, Facebook, X и Snapchat. TikTok открывается, но ленту в нём не пролистать, а Stories закрываются. Отдельные переключатели для каждого приложения. Паузы и строгий режим.

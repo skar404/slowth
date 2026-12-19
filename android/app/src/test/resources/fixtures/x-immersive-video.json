@@ -1,0 +1,108 @@
+{
+ "package": "com.twitter.android",
+ "appVersion": "12.52.0",
+ "note": "Video viewer opened from the timeline; only test tags and control labels kept from a real Pixel 7 Pro dump, post text and names removed",
+ "screen": [
+  1080,
+  2340
+ ],
+ "root": {
+  "b": [
+   0,
+   0,
+   1080,
+   2340
+  ],
+  "children": [
+   {
+    "id": "com.twitter.android:id/action_bar_root",
+    "b": [
+     0,
+     0,
+     1080,
+     2340
+    ],
+    "children": [
+     {
+      "id": "android:id/content",
+      "b": [
+       0,
+       0,
+       1080,
+       2340
+      ],
+      "children": [
+       {
+        "id": "VideoTab",
+        "b": [
+         0,
+         0,
+         1080,
+         2340
+        ],
+        "children": [
+         {
+          "id": "ImmersiveVideo",
+          "b": [
+           0,
+           0,
+           1080,
+           2098
+          ],
+          "children": [
+           {
+            "desc": "Reply",
+            "b": [
+             97,
+             1997,
+             155,
+             2055
+            ]
+           },
+           {
+            "desc": "Like",
+            "b": [
+             609,
+             1997,
+             667,
+             2055
+            ]
+           }
+          ]
+         },
+         {
+          "desc": "play",
+          "b": [
+           69,
+           2177,
+           122,
+           2230
+          ]
+         },
+         {
+          "desc": "Full-screen",
+          "b": [
+           833,
+           2177,
+           886,
+           2230
+          ]
+         },
+         {
+          "desc": "Back",
+          "b": [
+           43,
+           130,
+           169,
+           256
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

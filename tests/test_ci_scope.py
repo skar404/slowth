@@ -15,7 +15,7 @@ def diff(*entries):
     return b''.join(status.encode() + b'\0' + name.encode() + b'\0' for status, name in entries)
 
 
-ALL_SOURCE = {'website': False, 'apps': True, 'chrome': True, 'firefox': True}
+ALL_SOURCE = {'website': False, 'apps': True, 'chrome': True, 'firefox': True, 'android': True}
 
 
 def jobs(result):
@@ -46,6 +46,10 @@ class ScopeTests(unittest.TestCase):
             'BrowserExtensions/tests/build.test.cjs': {'chrome', 'firefox'},
             'BrowserExtensions/Edge/target.json': {'chrome', 'firefox'},
             '.github/workflows/browser-release.yml': {'chrome', 'firefox'},
+            'android/app/src/main/assets/rules.json': {'android'},
+            'android/gradle/libs.versions.toml': {'android'},
+            '.github/workflows/android-release.yml': {'android'},
+            'androidish/file.txt': {'apps'},
         }
         for path, expected in cases.items():
             with self.subTest(path=path):
@@ -77,15 +81,16 @@ class ScopeTests(unittest.TestCase):
             self.assertEqual({job: result[job] for job in ci_scope.JOBS}, ALL_SOURCE)
             self.assertFalse(result['readme_only'])
         self.assertEqual(jobs(ci_scope.classify(diff(('M', 'website/index.html')), 'workflow_dispatch')),
-                         {'apps', 'chrome', 'firefox'})
-        self.assertEqual(jobs(ci_scope.detect('push', '0' * 40, 'a' * 40)), {'apps', 'chrome', 'firefox'})
+                         {'apps', 'chrome', 'firefox', 'android'})
+        self.assertEqual(jobs(ci_scope.detect('push', '0' * 40, 'a' * 40)), {'apps', 'chrome', 'firefox', 'android'})
 
     def test_required_gate_rejects_failed_missing_or_unexpected_jobs(self):
         workflow = (ROOT / '.github/workflows/ci.yml').read_text()
         gate = workflow.rsplit('        run: |\n', 1)[1]
         gate = '\n'.join(line[10:] for line in gate.splitlines())
         pairs = {'website': ('WEBSITE_NEEDED', 'WEBSITE'), 'apps': ('APPS_NEEDED', 'SOURCE'),
-                 'chrome': ('CHROME_NEEDED', 'CHROME'), 'firefox': ('FIREFOX_NEEDED', 'FIREFOX')}
+                 'chrome': ('CHROME_NEEDED', 'CHROME'), 'firefox': ('FIREFOX_NEEDED', 'FIREFOX'),
+                 'android': ('ANDROID_NEEDED', 'ANDROID')}
 
         def env(needed, **results):
             values = {'SCOPE': 'success', 'README_ONLY': 'false'}
@@ -99,6 +104,9 @@ class ScopeTests(unittest.TestCase):
             (env({'website'}), True), (env({'apps'}), True), (env({'chrome'}), True),
             (env({'firefox'}), True), (env({'apps', 'chrome', 'firefox'}), True),
             (env({'website', 'apps', 'chrome', 'firefox'}), True),
+            (env({'android'}), True), (env({'website', 'apps', 'chrome', 'firefox', 'android'}), True),
+            (env({'android'}, ANDROID='failure'), False), (env({'android'}, ANDROID='skipped'), False),
+            (env({'apps'}, ANDROID='success'), False), (env({'apps'}, ANDROID_NEEDED=''), False),
             (env({'chrome'}, SCOPE='failure'), False),
             (env({'chrome'}, CHROME='failure'), False), (env({'chrome'}, CHROME='skipped'), False),
             (env({'chrome'}, CHROME='cancelled'), False), (env({'chrome'}, FIREFOX='success'), False),

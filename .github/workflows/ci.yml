@@ -22,6 +22,7 @@ jobs:
       apps: ${{ steps.classify.outputs.apps }}
       chrome: ${{ steps.classify.outputs.chrome }}
       firefox: ${{ steps.classify.outputs.firefox }}
+      android: ${{ steps.classify.outputs.android }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -144,6 +145,34 @@ jobs:
           node BrowserExtensions/build.mjs firefox --no-zip
           npx --yes web-ext@10.10.0 lint -s BrowserExtensions/dist/firefox --output text
 
+  # Android app (android/). It shares no code with the Apple apps or browser ports.
+  android:
+    needs: scope
+    if: needs.scope.outputs.android == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Check public source rules for Android files
+        run: |
+          python3 - <<'PY'
+          import subprocess, sys
+          sys.path.insert(0, 'scripts')
+          from release_tools import core
+          for name in subprocess.check_output(['git', 'ls-files', 'android'], text=True).splitlines():
+              core.require(core.public_path(name), f'Non-public path: {name}')
+              with open(name, 'rb') as file:
+                  core.check_contents(name, file.read())
+          PY
+      - name: Verify the Gradle wrapper against gradle.org checksums
+        working-directory: android
+        run: bash scripts/verify-gradle-wrapper.sh
+      - name: Test, lint and build
+        working-directory: android
+        run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleRelease
+
   # The single required check. Every job the changed paths can affect must
   # succeed and every other job must be skipped; unknown input runs all source
   # jobs (see scripts/ci_scope.py). The hosted WebKit simulator suite is not
@@ -151,7 +180,7 @@ jobs:
   # `bash scripts/test_web_apps.sh --simulator auto`.
   check:
     if: ${{ always() }}
-    needs: [scope, website, source, chrome, firefox]
+    needs: [scope, website, source, chrome, firefox, android]
     runs-on: ubuntu-latest
     steps:
       - name: Require all applicable checks
@@ -166,8 +195,10 @@ jobs:
           CHROME: ${{ needs.chrome.result }}
           FIREFOX_NEEDED: ${{ needs.scope.outputs.firefox }}
           FIREFOX: ${{ needs.firefox.result }}
+          ANDROID_NEEDED: ${{ needs.scope.outputs.android }}
+          ANDROID: ${{ needs.android.result }}
         run: |
-          echo "scope=$SCOPE readme_only=$README_ONLY website=$WEBSITE_NEEDED/$WEBSITE apps=$APPS_NEEDED/$SOURCE chrome=$CHROME_NEEDED/$CHROME firefox=$FIREFOX_NEEDED/$FIREFOX"
+          echo "scope=$SCOPE readme_only=$README_ONLY website=$WEBSITE_NEEDED/$WEBSITE apps=$APPS_NEEDED/$SOURCE chrome=$CHROME_NEEDED/$CHROME firefox=$FIREFOX_NEEDED/$FIREFOX android=$ANDROID_NEEDED/$ANDROID"
           [[ "$SCOPE" == success ]] || exit 1
           required() {
             if [[ "$1" == true ]]; then [[ "$2" == success ]]
@@ -179,5 +210,6 @@ jobs:
           required "$APPS_NEEDED" "$SOURCE" || exit 1
           required "$CHROME_NEEDED" "$CHROME" || exit 1
           required "$FIREFOX_NEEDED" "$FIREFOX" || exit 1
+          required "$ANDROID_NEEDED" "$ANDROID" || exit 1
           # Only a README-only change may select no job at all.
-          [[ "$README_ONLY" == true || "$WEBSITE_NEEDED$APPS_NEEDED$CHROME_NEEDED$FIREFOX_NEEDED" == *true* ]] || exit 1
+          [[ "$README_ONLY" == true || "$WEBSITE_NEEDED$APPS_NEEDED$CHROME_NEEDED$FIREFOX_NEEDED$ANDROID_NEEDED" == *true* ]] || exit 1

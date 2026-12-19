@@ -39,6 +39,8 @@ node --test WebExt/tests/*.test.cjs tests/IOSPauses/*.test.cjs
 node --test BrowserExtensions/tests/*.test.cjs
 ```
 
+The Android app has its own Gradle build and tests; see [android/README.md](android/README.md).
+
 When a site changes its layout, the usual fix is a selector or route for that service and a test that fails without it. The extension also downloads a public rules file that can supersede the bundled rules, and only the maintainer can update it, so note in the pull request when a rule should ship there too. [WebExt/tests/README.md](WebExt/tests/README.md) lists what the suite covers and the manual Safari checks that go with it. Say in the pull request what you verified in a real browser and what you did not.
 
 ## Website and translations (no Mac needed)
