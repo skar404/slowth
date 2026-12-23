@@ -267,7 +267,7 @@ figcaption { padding-inline: 1.25rem; text-align: center; text-wrap: balance; }
 /* The collage scales from a 620-unit canvas. At that width 1em is 100px.
    Cards and speech bubbles stay in flow so extra lines grow the scene. */
 .hero-visual { grid-area: scene; }
-.hero-visual, .family-visual {
+.hero-visual {
   container-type: inline-size;
   border-radius: 2.25rem;
   background: radial-gradient(ellipse at 41% 42%, #e6eddc, var(--studio-slowth) 70%, #d4e1c9);
@@ -524,86 +524,91 @@ figcaption { padding-inline: 1.25rem; text-align: center; text-wrap: balance; }
 .family-section { grid-template-columns: 50% minmax(0, 1fr); }
 .family-section .section-lede { max-inline-size: 43ch; }
 .family-section .small-note { font-size: .9375rem; margin-block-start: 1rem; }
-.family-visual { grid-area: 1 / 1; }
-/* The conversation stays in flow over the sky; longer lines push the walk down. */
-.family-visual .collage { display: flex; flex-direction: column; padding: 0; }
-.family-visual .drawing { order: 1; width: 100%; margin-block-start: -2.06em; }
-.family-visual .slips { display: none; }
-.family-visual .chat-line {
-  position: relative;
-  z-index: 1;
-  align-items: center;
-  gap: .3em;
-  --rise: .16em;
+/* A real app screen, cropped, with two messages laid over it. The message rows
+   grow with longer translations without covering the phone's crop. */
+.family-visual {
+  grid-area: 1 / 1;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
-.family-visual .invitation { margin: .27em .44em 0 .46em; }
-.family-visual .reply { margin: .03em .44em 0 .46em; }
-.family-visual .portrait { flex: none; width: .88em; margin: 0; background: #f3b68d; }
-.family-visual .reply .portrait { background: #f6da86; }
-.family-visual .bubble {
+.family-crop {
+  grid-area: 2 / 1;
+  position: relative;
+  height: 26rem;
+  height: 80cqi;
+  margin-block: -4rem -3rem;
+  margin-block: -13cqi -9cqi;
+  border-radius: clamp(1.5rem, 3vw, 2.25rem);
+  background: var(--studio-slowth);
+  overflow: hidden;
+}
+.family-crop .phone {
+  position: absolute;
+  left: 9%;
+  bottom: 1rem;
+  bottom: 3.3cqi;
+  inline-size: 66%;
+  transform-origin: 50% 100%;
+  transform: rotate(8deg);
+}
+.notification, .answer {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: .15em;
-  max-width: 4.1em;
-  padding: .135em .3em .165em;
+  gap: .61em;
+  width: fit-content;
+  font-size: clamp(1.12rem, 5.36cqi, 2rem);
+  line-height: 1.22;
+  letter-spacing: -.025em;
+  box-shadow: 0 .14em .23em #1525101a, 0 .64em 1em -.29em #1525104a;
+  rotate: -2deg;
 }
-.family-visual .message { font-size: .36em; }
-.family-visual :is(.paw, .heart) { flex: none; }
-.family-visual .paw { width: .39em; rotate: 12deg; }
-.family-visual .heart { width: .38em; }
+.notification {
+  grid-area: 1 / 1;
+  width: 78%;
+  margin-left: 10%;
+  padding: .68em .77em .74em;
+  border-radius: .86em;
+  background: #fffefa;
+  font-weight: 600;
+}
+.notification > svg { flex: none; width: 1.81em; }
+.notification > div { flex: 1; min-width: 0; }
+.notification .message { display: block; }
+.origin {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .3em .55em;
+  margin-bottom: .45em;
+  color: var(--studio-muted);
+  font: max(.6875rem, .47em)/1.2 var(--studio-mono);
+  letter-spacing: .083em;
+  text-transform: uppercase;
+}
+.answer {
+  grid-area: 3 / 1;
+  max-width: 81%;
+  margin: 0 2.5% 0 auto;
+  padding: .65em .87em;
+  border-radius: .96em .96em .28em .96em;
+  background: #2e513d;
+  color: #fffefa;
+  font-weight: 500;
+}
+.answer .message { min-width: 0; }
+.answer svg { flex: none; width: .85em; color: var(--studio-slowth); }
+:is(.notification, .answer) .message { font-size: inherit; line-height: inherit; font-weight: inherit; letter-spacing: inherit; }
 .localized .family-section h2 em { display: block; }
 :is(h1, h2, .message, .stay span):lang(ja) { word-break: auto-phrase; }
 :is(h1, h2, .message, .stay span):lang(ko) { word-break: keep-all; }
 
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) and (animation-range: entry 35% entry 100%) {
-    /* Start the clock once both cards are in view. Pausing the same animations
-       on the way back preserves the last frame and prevents a second play. */
-    .family-visual {
-      --walk: waiting;
-      animation: family-in-view auto linear forwards;
-      animation-timeline: view();
-      animation-range: entry 35% entry 100%;
-    }
-    @keyframes family-in-view { from, to { --walk: started; } }
-    @container style(--walk) {
-      .family-visual .slips { display: block; }
-      .family-visual .slip {
-        position: absolute;
-        margin: 0;
-        transform-origin: center;
-        animation: dismiss-slip .58s cubic-bezier(.5, .02, .26, 1) 1.02s forwards;
-      }
-      .family-visual .instagram {
-        top: .64em;
-        left: .65em;
-        rotate: -8deg;
-        --draw: .2s;
-        --away: translate(-1.25em, -.5em) rotate(-12deg);
-      }
-      .family-visual .youtube {
-        top: .73em;
-        right: .62em;
-        rotate: 7deg;
-        --draw: .56s;
-        --away: translate(1.25em, -.5em) rotate(12deg);
-        animation-delay: 1.16s;
-      }
-      .family-visual .slip s::after { animation: strike .39s ease-out var(--draw) backwards; }
-      .family-visual .invitation { animation: rise .55s ease-out 1.57s backwards; }
-      .family-visual .reply { animation: rise .55s ease-out 2s backwards; }
-      .family-visual .heart { animation: beat .48s ease-out 2.43s backwards; }
-      .family-visual .tail { transform-origin: 429px 498px; animation: wag .86s ease-out 2.5s; }
-    }
-    @container style(--walk: waiting) {
-      .family-visual :is(.slip, .chat-line, .heart, .tail),
-      .family-visual .slip s::after { animation-play-state: paused; }
-    }
-    @keyframes dismiss-slip { to { opacity: 0; transform: var(--away); visibility: hidden; } }
-    @keyframes wag {
-      20%, 65% { transform: rotate(6deg); }
-      42%, 85% { transform: rotate(-13deg); }
-    }
+  @supports (animation-timeline: view()) {
+    /* The invitation settles before it is fully on screen, so it is never read half transparent. */
+    .notification { animation: arrive linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+    @keyframes arrive { from { opacity: 0; transform: translateY(-1em); } }
   }
 }
 
@@ -1083,6 +1088,32 @@ footer > * { min-inline-size: 0; max-inline-size: 100%; }
       "lede     lede"
       "more     more";
   }
+}
+
+/* Phones follow arrivals.day: a full-width scene right under the menu, then the
+   headline, the description and the App Store badge with a link beside it. */
+@media (max-width: 37.5rem) {
+  .intro {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "scene scene" "headline headline" "lede lede" "store link" "free free" "more more";
+    gap: 1.15rem 1.15rem;
+    padding-block: 1.1rem 2rem;
+    text-align: start;
+  }
+  .hero-visual { justify-self: stretch; inline-size: auto; }
+  .hero-visual .collage { padding-block: .3em .28em; }
+  .intro > :is(.intro-heading, .intro-description) { margin-inline: 0; }
+  .intro-heading .eyebrow { display: none; }
+  .intro h1 { font-size: clamp(2rem, 9.9vw, 3.7rem); line-height: 1.12; }
+  .localized .intro h1 { font-size: clamp(2rem, 9.4vw, 3.5rem); line-height: 1.12; }
+  .intro h1 br:first-of-type { display: none; }
+  .intro h1 em, .localized .intro h1 em { display: block; font-size: 1em; margin: 0; }
+  .intro-description { margin-block: 0; }
+  .intro > .studio-store { justify-self: start; }
+  .intro-copy { display: contents; }
+  .intro-copy .text-link { grid-area: link; align-self: center; justify-self: start; margin: 0; }
+  .intro-requirements { grid-area: more; margin: 0; }
+  .availability { grid-area: free; display: flex; flex-wrap: wrap; gap: .2rem 1rem; }
 }
 
 [dir="rtl"] :is(h1, h2, h3, .platform-strip b, .time-table b, .feature-list dt, .compare-table tbody th) { letter-spacing: normal; line-height: 1.25; }
