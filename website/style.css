@@ -57,8 +57,7 @@ li::marker { color: var(--studio-ink); }
 }
 .skip-link:focus { transform: translateY(1rem); }
 
-/* A solid paper header also anchors the language list; it scrolls away while the list is open. */
-.site-header:has(.language-switcher[open]) { position: relative; }
+/* A solid paper header also anchors the language list. */
 .site-header {
   position: sticky;
   inset-block-start: 0;
@@ -280,6 +279,8 @@ figcaption { padding-inline: 1.25rem; text-align: center; text-wrap: balance; }
   font: calc(100cqi / 6.2)/1 var(--studio-sans);
   text-align: start;
 }
+/* Browsers without container units get a readable fixed scale. */
+@supports not (width: 1cqi) { .collage { font-size: 3.5rem; } }
 .collage svg { display: block; }
 .traces { position: absolute; inset: 0 0 auto; width: 100%; }
 .slips {
