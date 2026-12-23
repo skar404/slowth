@@ -1085,6 +1085,32 @@ footer > * { min-inline-size: 0; max-inline-size: 100%; }
   }
 }
 
+/* Phones follow arrivals.day: a full-width scene right under the menu, then the
+   headline, the description and the App Store badge with a link beside it. */
+@media (max-width: 37.5rem) {
+  .intro {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "scene scene" "headline headline" "lede lede" "store link" "free free" "more more";
+    gap: 1.15rem 1.15rem;
+    padding-block: 1.1rem 2rem;
+    text-align: start;
+  }
+  .hero-visual { justify-self: stretch; inline-size: auto; }
+  .hero-visual .collage { padding-block: .3em .28em; }
+  .intro > :is(.intro-heading, .intro-description) { margin-inline: 0; }
+  .intro-heading .eyebrow { display: none; }
+  .intro h1 { font-size: clamp(2rem, 9.9vw, 3.7rem); line-height: 1.12; }
+  .localized .intro h1 { font-size: clamp(2rem, 9.4vw, 3.5rem); line-height: 1.12; }
+  .intro h1 br:first-of-type { display: none; }
+  .intro h1 em, .localized .intro h1 em { display: block; font-size: 1em; margin: 0; }
+  .intro-description { margin-block: 0; }
+  .intro > .studio-store { justify-self: start; }
+  .intro-copy { display: contents; }
+  .intro-copy .text-link { grid-area: link; align-self: center; justify-self: start; margin: 0; }
+  .intro-requirements { grid-area: more; margin: 0; }
+  .availability { grid-area: free; display: flex; flex-wrap: wrap; gap: .2rem 1rem; }
+}
+
 [dir="rtl"] :is(h1, h2, h3, .platform-strip b, .time-table b, .feature-list dt, .compare-table tbody th) { letter-spacing: normal; line-height: 1.25; }
 [dir="rtl"] .intro h1 em { font-style: normal; }
 [dir="rtl"] :is(.eyebrow, .availability, .works-with-label, figcaption, caption, thead th,
