@@ -182,20 +182,22 @@ h2 + p, h3 + p { margin-block-start: 1.25rem; }
 .text-link { display: inline-block; font-size: .96rem; font-weight: 600; }
 .small-note { max-inline-size: 65ch; font-size: .875rem; line-height: 1.6; }
 
-/* Keep the three badges together on wide screens. On a phone the App Store
-   and availability sit just under the promise, before the live example. */
+/* Headline and downloads alongside the scene. */
 .intro {
   display: grid;
-  grid-template-columns: 135px minmax(0, 1fr) 45%;
+  grid-template-columns: 135px minmax(0, 1fr) 50%;
   grid-template-areas:
-    "headline headline demo"
-    "lede     lede     demo"
-    "store    browsers demo"
-    "free     free     demo"
-    "more     more     demo";
+    "headline headline scene"
+    "lede     lede     scene"
+    "store    browsers scene"
+    "free     free     scene"
+    "more     more     scene";
   gap: 1rem .75rem;
   align-items: center;
   padding-block: clamp(1.35rem, 2vw, 1.75rem) clamp(2rem, 4vw, 3rem);
+}
+@media (min-width: 62rem) {
+  .intro { min-block-size: min(92svh, 52rem); align-content: center; }
 }
 .intro-heading { grid-area: headline; align-self: end; }
 .intro h1 { font-size: clamp(3rem, 7.9vw, 7rem); line-height: .96; }
@@ -209,7 +211,7 @@ h2 + p, h3 + p { margin-block-start: 1.25rem; }
 .intro-copy { grid-area: more; align-self: start; }
 .intro > :is(.intro-heading, .intro-description, .intro-copy) { margin-inline-end: 6%; }
 .intro-requirements { max-inline-size: 65ch; margin-block: .25rem .75rem; font-size: .94rem; line-height: 1.6; }
-.hero-visual, .screenshot {
+.screenshot {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   place-items: center;
@@ -217,29 +219,14 @@ h2 + p, h3 + p { margin-block-start: 1.25rem; }
   gap: 1.25rem;
   padding-block: clamp(1.5rem, 3vw, 2.5rem);
   border-radius: var(--radius);
-  background-color: var(--studio-slowth);
+  background: var(--tint);
 }
-.hero-visual {
-  grid-area: demo;
-  align-self: stretch;
-  container-type: inline-size;
-  gap: .875rem;
-  padding-block: 1.2rem;
-  background-image:
-    radial-gradient(ellipse at 25% 18%, #fffef480, transparent 61%),
-    radial-gradient(ellipse at 70% 92%, #41634230, transparent 64%);
-}
-.screenshot { background: var(--tint); }
 figcaption { padding-inline: 1.25rem; text-align: center; }
 .phone {
   position: relative;
   inline-size: min(100% - 2.5rem, clamp(14rem, 23vw, 18.5rem));
   aspect-ratio: 1470 / 3000;
   filter: drop-shadow(0 14px 14px #101e1526);
-}
-.hero-visual .phone {
-  inline-size: min(100% - 1.75rem, clamp(16rem, min(31vw, 35.5vh), 20rem));
-  filter: drop-shadow(0 4px 3px #172b2421) drop-shadow(7px 16px 16px #172b2433);
 }
 .phone > :first-child {
   position: absolute;
@@ -252,8 +239,8 @@ figcaption { padding-inline: 1.25rem; text-align: center; }
 .phone > .device-frame { position: absolute; inset: 0; pointer-events: none; }
 .phone > picture img { inline-size: 100%; block-size: 100%; }
 
-/* The picker, feed title and app list share the same local icons. */
-.instagram, .hero-visual { --icon: url('img/optimized/apps/instagram-96.webp'); }
+/* Local icons shared by the collage and app list. */
+.instagram { --icon: url('img/optimized/apps/instagram-96.webp'); }
 .youtube { --icon: url('img/optimized/apps/youtube-96.webp'); }
 .tiktok { --icon: url('img/optimized/apps/tiktok-96.webp'); }
 .facebook { --icon: url('img/optimized/apps/facebook-96.webp'); }
@@ -272,298 +259,152 @@ figcaption { padding-inline: 1.25rem; text-align: center; }
   border-radius: 24%;
   background: var(--icon) center / cover;
 }
-.demo-picker {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  max-inline-size: calc(100% - 1rem);
-  padding: .25rem;
-  background: var(--studio-paper);
-  border-radius: 2rem;
-  box-shadow: 0 1px 2px #172b241f;
-}
-@supports not selector(:has(*)) { .demo-picker { display: none; } }
-.demo-picker label { position: relative; display: flex; cursor: pointer; }
-.demo-picker input {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  clip-path: inset(50%);
-}
-.demo-picker .brand {
-  min-block-size: 2.75rem;
-  padding-inline: clamp(.25rem, 2.35cqi, .95rem);
-  border-radius: 2rem;
-  font: 600 clamp(.72rem, 3.7cqi, .9rem)/1.2 var(--studio-sans);
-}
-@media (hover: hover) {
-  .demo-picker label:hover input:not(:checked) + .brand { background-color: var(--tint); }
-}
-.demo-picker input:checked + .brand { background: var(--studio-ink); color: var(--studio-paper); }
-@media (forced-colors: active) {
-  .demo-picker input:checked + .brand { text-decoration: underline; }
-}
-.demo-picker input:focus-visible + .brand {
-  outline: 3px solid var(--studio-accent);
-  outline-offset: 1px;
-}
 
-/* Inside the iPhone all sizes follow the screen width. */
+/* The collage scales from a 620-unit canvas. At that width 1em is 100px.
+   Cards and speech bubbles stay in flow so extra lines grow the scene. */
 .hero-visual {
-  --title: "Reels";
-  --progress: #ff5480;
-  --swipe: reels-swipe;
-  --block: reels-block;
-  --play: reels-play;
-  --pan: reels-pan;
-}
-.hero-visual:has([value="youtube"]:checked) {
-  --icon: url('img/optimized/apps/youtube-96.webp');
-  --title: "Shorts";
-  --progress: #ff1744;
-  --swipe: shorts-swipe;
-  --block: shorts-block;
-  --play: shorts-play;
-  --pan: shorts-pan;
-}
-.hero-visual:has([value="tiktok"]:checked) {
-  --icon: url('img/optimized/apps/tiktok-96.webp');
-  --title: "";
-  --progress: #4bfbef;
-  --swipe: tiktok-swipe;
-  --block: tiktok-block;
-  --play: tiktok-play;
-  --pan: tiktok-pan;
-}
-.demo-screen {
+  grid-area: scene;
   container-type: inline-size;
+  border-radius: 2.25rem;
+  background: radial-gradient(ellipse at 41% 42%, #e6eddc, var(--studio-slowth) 70%, #d4e1c9);
   overflow: hidden;
-  background: #10151a;
-  color: white;
-  font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  line-height: 1.2;
-  text-align: left;
-  letter-spacing: normal;
 }
-.feed-symbols, .feed-app, .feed, .footage, .grain, .feed-header, .feed-actions, .feed-caption,
-.feed-nav, .feed-shield, .status-bar { position: absolute; }
-.feed-app, .feed, .footage, .grain, .feed-shield { inset: 0; }
-.feed { transform: translateY(-100%); }
-.clip { position: relative; isolation: isolate; overflow: hidden; block-size: 100%; }
-.footage svg { display: block; width: 100%; height: 100%; }
-.concert {
-  --artwork: radial-gradient(ellipse at 45% 80%, #21141e 28%, transparent 31%), linear-gradient(40deg, #6b2334, #ffda9c 65%, #823748);
+.collage {
+  position: relative;
+  padding-block: .36em .32em;
+  font: calc(100cqi / 6.2)/1 var(--studio-sans);
+  text-align: start;
 }
-.concert .footage {
-  background:
-    radial-gradient(ellipse 46% 25% at 76% 42%, #fff5c1, #ffb352a1 50%, transparent),
-    radial-gradient(ellipse 65% 27% at 4% 53%, #f87028, transparent),
-    linear-gradient(163deg, #120e21 8%, #782c32 26%, #ef7833 41%, #632328 59%, #130e17 72%);
+.collage svg { display: block; }
+.traces { position: absolute; inset: 0 0 auto; width: 100%; }
+.slips {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  row-gap: .14em;
 }
-.rain {
-  --artwork: radial-gradient(ellipse at 60% 67%, #162333 24%, transparent 27%), linear-gradient(135deg, #4d999f, #ffe6b5 60%, #345f6f);
+.slip {
+  position: relative;
+  /* Let the line below emerge from behind the last moving card. */
+  z-index: 1;
+  gap: .15em;
+  padding: .2em .19em .2em .21em;
+  transform-origin: top left;
+  border-radius: .19em;
+  box-shadow: 0 .09em .18em #34422e40;
 }
-.rain .footage {
-  background: linear-gradient(#0e293e 2%, #416f82 24%, #cee3d9 51%, #304152 62%);
-}
-.grain { opacity: .34; mix-blend-mode: overlay; }
-.clip::after {
+.slip::before { inline-size: .56em; border-radius: 22%; }
+.slip::after {
   content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -.01em;
+  border-radius: .2em .2em .2em 0;
+  box-shadow: inset 0 0 0 .02em white;
+  background:
+    radial-gradient(circle at bottom left, #e1e1ce .15em, transparent .16em),
+    linear-gradient(170deg, #fffefa, #f7f5ed);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, .16em 100%, 0 calc(100% - .16em));
+}
+.slip.instagram {
+  width: 2.21em;
+  margin: .42em 0 0 .44em;
+  rotate: -10deg;
+  --from: translate(-.17em, 1.35em) rotate(5deg);
+  --draw: .22s;
+  --move: 1.15s;
+}
+.slip.youtube {
+  width: 2.38em;
+  margin-left: .38em;
+  rotate: 8deg;
+  --from: translate(.03em, 1.66em) rotate(-4deg);
+  --draw: .54s;
+  --move: 1.38s;
+}
+.slip.tiktok {
+  grid-column: 1 / -1;
+  justify-self: center;
+  min-width: 3.48em;
+  max-width: 3.75em;
+  margin-right: .04em;
+  hyphens: auto;
+  rotate: -3.2deg;
+  --from: translate(.01em, 1.61em) rotate(5deg);
+  --draw: .86s;
+  --move: 1.6s;
+}
+.slip s {
+  position: relative;
+  flex: 1;
+  font-size: .43em;
+  font-weight: 650;
+  line-height: 1.16;
+  letter-spacing: -.037em;
+  text-decoration: none;
+}
+/* Repeat the brush stroke once per line, including on wrapped labels. */
+.slip s::after {
+  content: "";
+  position: absolute;
+  inset: 0 -.23em;
+  transform-origin: left;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -20 170 64' preserveAspectRatio='none'%3E%3Cpath fill='%23a13d26' d='M0 23Q1 18 15 17C75 8 132 4 165 2L170 6L161 9Q152 10 146 13Q73 17 11 27L3 27L6 25Z M17 29Q94 16 149 14Q59 22 32 29Z'/%3E%3C/svg%3E") top / 100% 1.16em repeat-y;
+}
+.stay { margin: .12em .3em .17em; text-align: center; text-wrap: balance; }
+.stay span { display: block; font: italic .61em/1.2 var(--studio-display); letter-spacing: -.049em; }
+.stay svg { width: 2.3em; margin: -.05em auto 0; }
+.chat-line { display: flex; align-items: flex-start; gap: .31em; }
+.invitation { margin-left: .44em; }
+.reply { flex-direction: row-reverse; margin: .12em .47em 0 0; color: #fffefa; }
+.portrait { width: 1.07em; margin-top: .02em; clip-path: circle(49%); }
+.reply .portrait { margin-top: -.11em; }
+.bubble {
+  position: relative;
+  isolation: isolate;
+  min-width: 2.79em;
+  max-width: 3.8em;
+  padding: .13em .18em .19em .28em;
+}
+.reply .bubble { min-width: 2.94em; padding: .13em .2em .15em .3em; }
+.bubble-paper {
   position: absolute;
   inset: 0;
-  background: linear-gradient(#0007, transparent 26% 52%, #0006 72%, #000e 94%);
-}
-.status-bar {
-  inset: 2.3% 8.8% auto 12%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 4.2cqi;
-  font-weight: 650;
-}
-.status-bar svg { width: 22%; }
-.status-bar::before {
-  content: "";
-  position: absolute;
-  left: 68%;
-  width: 1.65cqi;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #ff453a;
-  box-shadow: 0 0 0 .38cqi #34191d;
-}
-.demo-screen::after {
-  content: "";
-  position: absolute;
-  inset: auto 33% 1.05%;
-  height: 1.15cqi;
-  border-radius: 1rem;
-  background: currentColor;
-}
-.feed-header, .feed-nav, .feed-author, .feed-track, .feed-actions {
-  display: flex;
-  align-items: center;
-}
-.feed-header, .feed-caption, .feed-actions { text-shadow: 0 1px 4px #0009; }
-.feed-header {
-  inset: 8.2% 4.5% auto;
-  gap: 4cqi;
-  font-size: 5.7cqi;
-  font-weight: 700;
-  letter-spacing: -.025em;
-}
-.feed-header .brand { margin-right: auto; gap: 1.75cqi; }
-.feed-header .brand::before { width: 5.9cqi; }
-.feed-nav .selected { fill: white; stroke: none; }
-.feed-header .brand::after { content: var(--title); }
-:is(.feed-header, .feed-nav, .feed-actions, .feed-track) svg {
-  display: block;
-  width: 6.4cqi;
-  aspect-ratio: 1;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.9;
-  fill: none;
-}
-.feed-caption, .feed-actions { z-index: 1; }
-.feed-caption {
-  inset: auto 19% 12% 4%;
-  font-size: 3.65cqi;
-  font-weight: 450;
-}
-.feed-author { gap: 2cqi; margin-bottom: 2.6cqi; font-weight: 650; }
-.avatar, .cover {
-  display: block;
-  width: 8cqi;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--artwork, linear-gradient(30deg, #444936, #efddbc));
-  border: .38cqi solid #fffe;
-}
-.follow {
-  font-size: 3.2cqi;
-  padding: .9cqi 2.4cqi;
-  border-radius: 2cqi;
-  border: .3cqi solid #fffa;
-}
-.follow::after { content: "Follow"; }
-.feed-track { gap: 1.5cqi; margin-top: 2.6cqi; font-size: 3.1cqi; }
-.feed-track svg { width: 3.4cqi; }
-.feed-actions {
-  flex-direction: column;
-  inset: auto 2% 12% auto;
-  font-size: 3.05cqi;
-  font-weight: 600;
-  width: 12cqi;
-  gap: .95cqi;
-}
-.feed-actions svg { margin-top: 3.1cqi; width: 7.1cqi; }
-.feed-actions .cover { margin-top: 3.2cqi; width: 6.7cqi; border-radius: 1.6cqi; }
-.feed-nav {
-  inset: auto 0 0;
-  height: 9.3%;
-  justify-content: space-around;
-  padding: 0 1cqi 4cqi;
-  background: #080808;
-}
-.feed-nav .avatar { width: 6.4cqi; }
-.feed-progress { position: absolute; inset: 0 0 auto; height: .62cqi; background: #fff4; }
-.feed-progress::after {
-  content: "";
-  display: block;
+  z-index: -1;
+  width: 100%;
   height: 100%;
-  background: var(--progress);
-  transform-origin: left;
-  transform: scaleX(.34);
+  overflow: visible;
 }
-
-/* Show the app's own action rail and navigation when its radio is selected. */
-.demo-screen :is(.yt, .tt, .other), .feed-actions .avatar { display: none; }
-.hero-visual:has(:checked:not([value="instagram"])) .demo-screen .ig { display: none; }
-.hero-visual:has(:checked:not([value="instagram"])) .demo-screen .other,
-.hero-visual:has([value="youtube"]:checked) .demo-screen .yt,
-.hero-visual:has([value="tiktok"]:checked) .demo-screen .tt { display: block; }
-.hero-visual:has([value="youtube"]:checked) .like { display: none; }
-.hero-visual:has([value="youtube"]:checked) .follow {
-  background: white;
-  color: #111;
-  border-radius: 3rem;
-  text-shadow: none;
-}
-.hero-visual:has([value="youtube"]:checked) .follow::after { content: "Subscribe"; }
-.hero-visual:has([value="tiktok"]:checked) .feed-header { font-size: 4.25cqi; }
-.feed-header .brand + .tt { opacity: .75; }
-.feed-header .tt:last-of-type { margin-right: auto; border-bottom: .55cqi solid; }
-.hero-visual:has([value="tiktok"]:checked) .feed-actions .avatar {
-  position: relative;
+.sender { display: flex; align-items: center; gap: .08em; color: #486549; }
+.reply .sender { color: #c9dfbb; }
+.sender span { font-size: .21em; font-weight: 600; }
+.sender svg { width: .27em; height: .27em; }
+.heart { rotate: -8deg; transform-origin: center; }
+.message {
   display: block;
-  width: 10.5cqi;
-  margin-bottom: 2.6cqi;
-}
-.feed-actions .avatar::after {
-  content: "+";
-  position: absolute;
-  inset: auto 25% -22%;
-  text-align: center;
-  border-radius: 50%;
-  background: #fe2c55;
-  font-size: 4cqi;
-}
-.hero-visual:has([value="tiktok"]:checked) .feed-author :is(.avatar, .follow) { display: none; }
-.hero-visual:has([value="tiktok"]:checked) .feed-author::before { content: "@"; margin-right: -2cqi; }
-.hero-visual:has([value="tiktok"]:checked) .cover { border-radius: 50%; box-shadow: 0 0 0 1.6cqi #292929; }
-.hero-visual:has(:checked:not([value="instagram"])) .feed-actions svg { fill: white; stroke-width: 1; }
-
-/* Screen Time's detectedConfiguration. Keep the system status and home bar above the material. */
-.feed-shield {
-  background: rgba(23, 43, 36, .38);
-  text-align: center;
-  letter-spacing: -.02em;
-}
-/* Some WebKit renderers expose only the prefixed filter and omit it in
-   snapshots. Blur the app itself there, including in the static frame. */
-@supports (backdrop-filter: blur(1px)) {
-  .feed-shield { backdrop-filter: blur(5cqi) saturate(1.35) brightness(.62); }
-}
-@supports not (backdrop-filter: blur(1px)) {
-  .feed-app {
-    --material: blur(4.6cqi) saturate(1.35) brightness(.62);
-    filter: var(--material);
-    --playing: 1;
-  }
-}
-.shield-message {
-  position: absolute;
-  inset: 42% 7% auto;
-  transform: translateY(-50%);
+  font-size: .32em;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -.022em;
   text-wrap: balance;
 }
-.shield-message img {
-  width: 20cqi;
-  margin: 0 auto 5cqi;
-  border-radius: 22.5%;
-}
-.shield-title { font-size: 6.5cqi; line-height: 1.1; font-weight: 700; }
-.shield-subtitle {
-  margin: 2.5cqi auto 0;
-  max-width: 72cqi;
-  font-size: 4.25cqi;
-  line-height: 1.3;
-  color: rgb(255 255 255 / 80%);
-}
-.shield-buttons {
-  position: absolute;
-  inset: auto 6% 6.5%;
-  font-size: 4.35cqi;
-  font-weight: 600;
-}
-.shield-buttons div {
-  padding-block: 4cqi;
-  margin-bottom: 5.6cqi;
-  border-radius: 4cqi;
-  background: rgb(171, 204, 156);
-  color: rgb(31, 56, 41);
+
+@media (prefers-reduced-motion: no-preference) {
+  .slip { animation: clear-slip 1s cubic-bezier(.5, .02, .13, 1.15) var(--move) backwards; }
+  .slip s::after { animation: strike .42s ease-out var(--draw) backwards; }
+  .traces { animation: appear .6s ease-out 1.38s backwards; }
+  .stay { animation: rise .6s ease-out 1.8s backwards; }
+  .invitation { animation: rise .65s cubic-bezier(.19, .7, .33, 1.12) 2.17s backwards; }
+  .reply { animation: rise .65s cubic-bezier(.19, .7, .33, 1.12) 2.62s backwards; }
+  .heart { animation: beat .53s ease-out 3.09s backwards; }
+  @keyframes clear-slip { from { transform: var(--from); } }
+  @keyframes strike { from { transform: scaleX(0); } }
+  @keyframes appear { from { opacity: 0; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(.42em); } }
+  @keyframes beat {
+    from { transform: scale(0); }
+    65% { transform: scale(1.22); }
+  }
 }
 
 /* Facts and privacy */
@@ -987,14 +828,14 @@ footer > * { min-inline-size: 0; max-inline-size: 100%; }
 .store-badge img { width: 24px; height: 24px; }
 .store-badge small { display: block; font-size: 9.5px; line-height: 10px; letter-spacing: 0; }
 
-@media (max-width: 57rem) {
+@media (max-width: 62rem) {
   .intro {
     grid-template-areas:
-      "headline headline demo"
-      "lede     lede     demo"
-      "store    free     demo"
-      "browsers browsers demo"
-      "more     more     demo";
+      "headline headline scene"
+      "lede     lede     scene"
+      "store    free     scene"
+      "browsers browsers scene"
+      "more     more     scene";
   }
   .availability { display: block; line-height: 1.4; text-align: start; text-wrap: balance; }
   .availability span { display: block; }
@@ -1020,10 +861,10 @@ footer > * { min-inline-size: 0; max-inline-size: 100%; }
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-areas:
       "headline headline"
+      "scene    scene"
       "store    free"
-      "demo     demo"
-      "lede     lede"
       "browsers browsers"
+      "lede     lede"
       "more     more";
     text-align: center;
     padding-block: 1.1rem 1.6rem;
@@ -1047,11 +888,14 @@ footer > * { min-inline-size: 0; max-inline-size: 100%; }
   .intro .store-links { justify-content: center; }
   .intro-description { margin-block: .25rem 0; }
   .intro-requirements { margin-inline: auto; }
-  .intro h1 { font-size: clamp(2.8rem, 14vw, 5.25rem); line-height: .98; }
+  .intro h1 { font-size: clamp(2.8rem, min(14vw, 8svh), 5.25rem); line-height: .98; }
   .localized .intro h1 { font-size: clamp(2.4rem, 11.8vw, 4.5rem); }
   .apps-section .screenshot, .setup-section .screenshot { grid-area: auto; }
-  .hero-visual { padding-block: .85rem; gap: .7rem; }
-  .hero-visual .phone { inline-size: min(100% - 2rem, 17rem); }
+  .hero-visual {
+    justify-self: center;
+    inline-size: min(100%, 42svh, 27.5rem);
+    border-radius: 1.5rem;
+  }
   .platform-strip { padding-block: 0 1.25rem; }
   .platform-strip p {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1107,8 +951,18 @@ footer > * { min-inline-size: 0; max-inline-size: 100%; }
   .intro-heading .eyebrow { margin-block-end: .35rem; }
   .intro-heading .eyebrow img { width: 26px; height: 26px; }
   .intro h1 { font-size: clamp(2.75rem, 12.5vw, 4rem); }
-  .hero-visual { padding-block: .6rem; gap: .55rem; }
-  .hero-visual .phone { inline-size: min(100% - 2rem, 15rem); }
+  .hero-visual { inline-size: min(100%, max(17rem, 40svh)); }
+}
+@media (max-width: 44rem) and (max-height: 40rem) {
+  .intro {
+    grid-template-areas:
+      "headline headline"
+      "store    free"
+      "scene    scene"
+      "browsers browsers"
+      "lede     lede"
+      "more     more";
+  }
 }
 
 [dir="rtl"] :is(h1, h2, h3, .platform-strip b, .time-table b, .feature-list dt, .compare-table tbody th) { letter-spacing: normal; line-height: 1.25; }
@@ -1121,112 +975,16 @@ footer > * { min-inline-size: 0; max-inline-size: 100%; }
   letter-spacing: normal;
 }
 
-/* The first 8% resets the strip behind the material, then dissolves back
-   into the first clip. Skip that lead-in on first paint. A new animation
-   name restarts the same sequence when switching apps, even after it ended. */
-@keyframes reels-swipe {
-  0%, 28%, 100% { transform: translateY(-100%); }
-  3%, 22% { transform: translateY(0); }
-}
-@keyframes reels-block {
-  0%, 3%, 49%, 100% { opacity: 1; filter: var(--material, none); }
-  8%, 42% { opacity: var(--playing, 0); filter: none; }
-}
-@keyframes reels-pan {
-  0%, 8% { transform: var(--from); }
-  42%, 100% { transform: var(--to); }
-}
-@keyframes reels-play {
-  0%, 8% { transform: scaleX(.12); }
-  22% { transform: scaleX(.64); }
-  28% { transform: scaleX(.01); }
-  42%, 100% { transform: scaleX(.34); }
-}
-@keyframes shorts-swipe {
-  0%, 28%, 100% { transform: translateY(-100%); }
-  3%, 22% { transform: translateY(0); }
-}
-@keyframes shorts-block {
-  0%, 3%, 49%, 100% { opacity: 1; filter: var(--material, none); }
-  8%, 42% { opacity: var(--playing, 0); filter: none; }
-}
-@keyframes shorts-pan {
-  0%, 8% { transform: var(--from); }
-  42%, 100% { transform: var(--to); }
-}
-@keyframes shorts-play {
-  0%, 8% { transform: scaleX(.12); }
-  22% { transform: scaleX(.64); }
-  28% { transform: scaleX(.01); }
-  42%, 100% { transform: scaleX(.34); }
-}
-@keyframes tiktok-swipe {
-  0%, 28%, 100% { transform: translateY(-100%); }
-  3%, 22% { transform: translateY(0); }
-}
-@keyframes tiktok-block {
-  0%, 3%, 49%, 100% { opacity: 1; filter: var(--material, none); }
-  8%, 42% { opacity: var(--playing, 0); filter: none; }
-}
-@keyframes tiktok-pan {
-  0%, 8% { transform: var(--from); }
-  42%, 100% { transform: var(--to); }
-}
-@keyframes tiktok-play {
-  0%, 8% { transform: scaleX(.12); }
-  22% { transform: scaleX(.64); }
-  28% { transform: scaleX(.01); }
-  42%, 100% { transform: scaleX(.34); }
-}
 @keyframes grow-bar { from { inline-size: 0; } }
 @keyframes reveal-answer {
   from { opacity: 0; transform: translateY(-.35rem); }
 }
 
-/* Static by default, with the shield already covering the feed. */
-@media (prefers-reduced-motion: reduce) {
-  /* The resting shield looks the same for every app, so there is nothing to pick. */
-  .demo-picker { display: none; }
-}
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
   a:not(.skip-link), summary, summary::after { transition: color .18s ease, background-color .18s ease, transform .18s ease; }
   .store-badge:hover, .studio-store:hover { transform: translateY(-2px); }
-  /* The first shield settles (49% − 8%) × 7.2s after paint. */
-  .demo-screen { --timing: 7.2s -.576s 3 both; }
-  .feed { animation: var(--swipe) var(--timing) cubic-bezier(.35, 0, .14, 1); }
-  .feed-progress::after { animation: var(--play) var(--timing) linear; }
-  .feed-shield { animation: var(--block) var(--timing) ease; }
-  @supports not (backdrop-filter: blur(1px)) {
-    .feed-app { animation: var(--block) var(--timing) ease; }
-  }
-  .footage, .spotlights, .raindrops { animation: var(--pan) var(--timing) linear; }
-  .concert .footage {
-    --from: scale(1.04) translate(-1%, .8%);
-    --to: scale(1.16) translate(2%, -1.4%);
-  }
-  .spotlights {
-    transform-origin: 50% 20%;
-    --from: skewX(-12deg);
-    --to: skewX(28deg);
-  }
-  .rain .footage {
-    --from: scale(1.22) translate(3%, -2%);
-    --to: scale(1.02);
-  }
-  .raindrops {
-    --from: translate(43px, -390px);
-    --to: translate(-10px, 95px);
-  }
-  .hero-visual:has(:focus-visible) { --state: paused; }
-  @media (hover: hover) {
-    .hero-visual:hover { --state: paused; }
-  }
-  .demo-screen *, .demo-screen .feed-progress::after {
-    animation-play-state: var(--state, running);
-  }
   .time-figure details[open] td::after { animation: grow-bar .65s ease-out; }
-  .demo-picker .brand { transition: background-color .16s ease, color .16s ease; }
   .questions details[open] p { animation: reveal-answer .25s ease-out; }
   @supports selector(details::details-content) and (interpolate-size: allow-keywords) {
     .questions details::details-content {
