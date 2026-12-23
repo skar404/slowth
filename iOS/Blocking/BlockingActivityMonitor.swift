@@ -138,14 +138,20 @@ enum RecordingWatchMonitoring {
         guard !applications.isEmpty || !categories.isEmpty else { return }
         let threshold = DateComponents(minute: 1)
         let event: DeviceActivityEvent
+        var start = DateComponents(hour: 0, minute: 0, second: 0)
+        var end = DateComponents(hour: 23, minute: 59, second: 59)
         if #available(iOS 17.4, *) {
             event = DeviceActivityEvent(applications: applications, categories: categories,
                                         threshold: threshold, includesPastActivity: false)
         } else {
             event = DeviceActivityEvent(applications: applications, categories: categories, threshold: threshold)
+            // Older iOS counts all use since the interval began. From midnight, a minute
+            // used earlier today would fire at once, and every new check after it.
+            let calendar = Calendar.current, now = Date()
+            start = calendar.dateComponents([.hour, .minute], from: now)
+            end = calendar.dateComponents([.hour, .minute], from: now.addingTimeInterval(-60))
         }
-        let schedule = DeviceActivitySchedule(intervalStart: DateComponents(hour: 0, minute: 0, second: 0),
-            intervalEnd: DateComponents(hour: 23, minute: 59, second: 59), repeats: true)
+        let schedule = DeviceActivitySchedule(intervalStart: start, intervalEnd: end, repeats: true)
         BlockingPauseMonitor.stopEnded()
         do {
             // Fresh names give every check its own counter.
