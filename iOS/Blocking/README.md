@@ -109,6 +109,7 @@ Safari retains its existing quota/prepare/acknowledge interface.
 | Recorder killed or phone restarted, no callback | Its heartbeat goes stale after 15 s and it no longer counts as recording; a minute of use of selected apps wakes the monitor extension, which restores protection |
 | TikTok or Snapchat | Protect independently of recording; a valid pause can open |
 | Soft YouTube, Slowth foreground | Open, cancel previous monitor |
+| Soft apps, Slowth foreground | Open, each with an armed one-second usage monitor, so killing Slowth on screen leaves none unwatched |
 | Soft YouTube, leaving Slowth | Arm a fresh one-second usage monitor |
 | Monitor cannot start | Clear deferred permission and restore protection immediately |
 | Old usage callback | Stop only its generation; do not change current protection |

@@ -498,8 +498,9 @@ enum IOSPauseCoordinator {
     static func groupedSoftThreshold(generation: String, event: String) throws -> Bool {
         try database().transaction { ledger in
             let state = SharedStore.snapshot()
-            guard !state.broadcastActive, !SharedStore.isSlowthAppForeground(),
-                  state.realtimeShieldEnabled, var session = GroupedApps.softSession,
+            // No foreground check: using the app means Slowth isn't on screen, and
+            // the saved flag stays on if Slowth was killed there.
+            guard !state.broadcastActive, state.realtimeShieldEnabled, var session = GroupedApps.softSession,
                   session.consume(event, generation: generation) != nil else { return false }
             GroupedApps.softSession = session
             reconcile(&ledger, now: clock(), enforceApplications: true)

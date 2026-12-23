@@ -80,7 +80,7 @@ enum BlockingCoordinator {
         SharedStore.setSlowthAppForeground(true)
         SoftYouTubeActivityMonitoring.stop()
         if GroupedApps.isEnabled {
-            configureGroupedSoft(arm: false)
+            configureGroupedSoft()
             if GroupedApps.usesAppSettings { return }
         }
         let decision = BlockingRules.decide(softContext(SharedStore.snapshot()), .hostOpened)
@@ -91,7 +91,7 @@ enum BlockingCoordinator {
 
     static func hostClosed(facebookSupported: Bool, xSupported: Bool) {
         SharedStore.setSlowthAppForeground(false)
-        if GroupedApps.usesAppSettings { configureGroupedSoft(arm: true); return }
+        if GroupedApps.usesAppSettings { configureGroupedSoft(); return }
         let decision = BlockingRules.decide(softContext(SharedStore.snapshot()), .hostClosed)
         if let deferred = decision.deferred { SharedStore.setYouTubeShieldRestoreDeferred(deferred) }
         guard decision.monitor == .start else { SoftYouTubeActivityMonitoring.stop(); return }
@@ -107,7 +107,7 @@ enum BlockingCoordinator {
     /// remain frame-processing state in SampleHandler.
     static func recordingStopped(_ state: SharedState) -> Bool {
         if GroupedApps.usesAppSettings {
-            configureGroupedSoft(arm: !SharedStore.isSlowthAppForeground())
+            configureGroupedSoft()
             return false
         }
         let decision = BlockingRules.decide(softContext(state), .recordingStopped)
@@ -123,11 +123,13 @@ enum BlockingCoordinator {
         return state.realtimeYouTubeBlockingEnabled && decision.deferred != true
     }
 
-    private static func configureGroupedSoft(arm: Bool) {
+    /// A session leaves soft apps open, so it is never saved without a monitor, not
+    /// even while Slowth is on screen: killed there, it gets no hostClosed.
+    private static func configureGroupedSoft() {
         SoftYouTubeActivityMonitoring.stop()
         GroupedSoftActivityMonitoring.stop()
         do {
-            if let session = try IOSPauseCoordinator.prepareGroupedSoftSession(), arm,
+            if let session = try IOSPauseCoordinator.prepareGroupedSoftSession(),
                !GroupedSoftActivityMonitoring.start(session) {
                 try IOSPauseCoordinator.groupedSoftRegistrationFailed(generation: session.generation)
             }

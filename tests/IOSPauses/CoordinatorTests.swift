@@ -152,9 +152,14 @@ struct RecordingHealthStore {
 }
 enum GroupedSoftActivityMonitoring {
     static var fails = false
-    static func start(_ session: GroupedSoftSession<String>) -> Bool { !fails }
+    static var armed: String?
+    static func start(_ session: GroupedSoftSession<String>) -> Bool {
+        armed = fails ? nil : session.generation
+        return !fails
+    }
     // Same as production, which this macOS build can't compile.
     static func stop(generation: String? = nil) {
+        armed = nil
         let center = DeviceActivityCenter()
         center.stopOnly(center.activities.filter { $0.rawValue.hasPrefix("groupedSoft.v2.") })
     }
@@ -1184,6 +1189,24 @@ enum DebugMode { static var isEnabled = true }
             assert(IOSPauseCoordinator.intervalEnded(.init("slowth.pause.next-\(seconds)")) == .restored)
             assert(shield("group") == group.applicationTokens)
         }
+        // Slowth killed on screen: no hostClosed, and the foreground flag stays on.
+        reset()
+        GroupedApps.isEnabled = true
+        GroupedApps.usesAppSettings = true
+        GroupedApps.data = try JSONEncoder().encode(group)
+        GroupedApps.softTokens = [group.applicationTokens.first!]
+        SharedStore.state.broadcastActive = false
+        BlockingCoordinator.hostOpened(facebookSupported: true, xSupported: true)
+        assert(shield("group") == group.applicationTokens.subtracting(GroupedApps.softTokens))
+        let onScreen = GroupedApps.softSession!
+        assert(GroupedSoftActivityMonitoring.armed == onScreen.generation, "Open soft apps always have a monitor")
+        BlockingCoordinator.usageThreshold(.init(onScreen.events.first!.key), activity: .init("groupedSoft.v2." + onScreen.generation))
+        assert(shield("group") == group.applicationTokens)
+        // No room for the monitor: soft apps stay blocked instead of open unwatched.
+        GroupedSoftActivityMonitoring.fails = true
+        BlockingCoordinator.hostOpened(facebookSupported: true, xSupported: true)
+        assert(shield("group") == group.applicationTokens && GroupedApps.softSession == nil)
+
         // The recorder died without a callback while selected apps were open.
         for usesSettings in [true, false] {
             reset()
