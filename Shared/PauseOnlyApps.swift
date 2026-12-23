@@ -473,6 +473,10 @@ enum GroupedApps {
         AppGroup.defaults.set(target, forKey: "groupedApps.returnTarget")
         AppGroup.defaults.synchronize()
     }
+    static func clearReturn() {
+        AppGroup.defaults.removeObject(forKey: "groupedApps.returnTarget")
+        AppGroup.defaults.synchronize()
+    }
     static var returnTarget: String? { AppGroup.defaults.string(forKey: "groupedApps.returnTarget") }
 }
 #endif

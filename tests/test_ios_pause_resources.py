@@ -47,6 +47,14 @@ class PauseResourcesTests(unittest.TestCase):
         self.assertEqual(calls, [('BlockingPauseMonitor.swift',
                                   'if !names.isEmpty { stopMonitoring(names) }')])
 
+    def test_category_shield_opens_slowth_like_an_app_shield(self):
+        # Shield extensions need Apple's tokens, so check the wiring in the source.
+        source = (ROOT / 'ShieldActionIOS/ShieldActionExtension.swift').read_text()
+        for kind in ('ApplicationToken', 'ActivityCategoryToken'):
+            body = source.split(f': {kind}, completionHandler', 1)[1].split('\n    }\n', 1)[0]
+            self.assertIn('openSlowth(action,', body, kind)
+            self.assertNotIn('respond(', body, kind)
+
     def test_changed_integration_anchor_fails_closed(self):
         from prepare_ios_pause_resources import replace_once
         for text in ('missing', 'anchor anchor'):
