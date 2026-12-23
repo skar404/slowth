@@ -38,9 +38,11 @@ final class TipStoreTests: XCTestCase {
             return [old]
         })
         await fulfillment(of: [launchStarted], timeout: 2)
+        // Without a launch load the call below would wait forever; fail instead.
+        let finish = try XCTUnwrap(finishLaunchLoad)
         await store.loadHistory()
         XCTAssertEqual(store.history, [bought, old])
-        finishLaunchLoad?.resume()
+        finish.resume()
         try await Task.sleep(nanoseconds: 50_000_000)
         XCTAssertEqual(store.history, [bought, old])
         XCTAssertFalse(store.isLoadingHistory)
