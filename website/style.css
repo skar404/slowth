@@ -69,7 +69,8 @@ li::marker { color: var(--studio-ink); }
 }
 .skip-link:focus { transform: translateY(1rem); }
 
-/* A solid paper header also anchors the language list. */
+/* A solid paper header also anchors the language list; it scrolls away while the list is open. */
+.site-header:has(.language-switcher[open]) { position: relative; }
 .site-header {
   position: sticky;
   inset-block-start: 0;
@@ -152,6 +153,7 @@ summary::-webkit-details-marker { display: none; }
   font-size: .9rem;
   text-decoration: none;
 }
+.language-menu [aria-current] { text-decoration: underline; text-underline-offset: .22em; }
 .language-menu a:hover, .language-menu [aria-current],
 .language-switcher summary:hover, .language-switcher[open] summary { background: var(--studio-slowth); }
 
@@ -395,27 +397,25 @@ td { color: var(--studio-muted); }
 
 /* Keep the column headers available to screen readers in the card layout. */
 @media (max-width: 44rem) {
-  table, tbody { display: block; }
-  thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
-  caption { display: block; }
-  tbody tr {
+  .compare-table, .compare-table tbody { display: block; }
+  .compare-table thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .compare-table caption { display: block; }
+  .compare-table tbody tr {
     display: grid;
     gap: .85rem;
     padding: 1.1rem;
     border: 1px solid var(--studio-rule);
     border-radius: 1rem;
   }
-  tbody tr + tr { margin-block-start: .85rem; }
-  tbody :is(th, td) { display: block; padding: 0; border: 0; }
-  [data-label]::before {
+  .compare-table tbody tr + tr { margin-block-start: .85rem; }
+  .compare-table tbody :is(th, td) { display: block; padding: 0; border: 0; }
+  .compare-table [data-label]::before {
     content: attr(data-label);
     display: block;
     margin-block-end: .3rem;
     color: var(--studio-muted);
     font: .76rem/1.5 var(--studio-mono);
   }
-  .time-table tbody tr { grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); }
-  .time-table tbody th { inline-size: auto; }
   .time-table td b { display: block; }
   .compare-table td:last-child { padding: .8rem; border-radius: .65rem; }
 }
@@ -530,7 +530,7 @@ footer > * { min-inline-size: 0; max-inline-size: 100%; }
   .store-links .studio-store { grid-column: 1 / -1; }
   .intro-copy .store-links { justify-content: start; justify-items: start; }
 }
-@container (max-width: 18rem) {
+@container (max-width: 290px) {
   .store-links { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -572,6 +572,9 @@ footer > * { min-inline-size: 0; max-inline-size: 100%; }
     grid-template-columns: minmax(0, 1fr);
   }
   .intro { row-gap: 1.6rem; }
+  /* Two header rows on a phone would cover too much of a small screen. */
+  :root { --clearance: 1rem; }
+  .site-header { position: relative; }
   .intro h1 { font-size: clamp(2.8rem, 14.6vw, 5rem); }
   .localized .intro h1 { font-size: clamp(2.55rem, 11.8vw, 4.5rem); }
   .hero-visual, .setup-section .screenshot { grid-area: auto; }
