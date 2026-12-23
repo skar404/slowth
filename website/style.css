@@ -221,7 +221,7 @@ h2 + p, h3 + p { margin-block-start: 1.25rem; }
   border-radius: var(--radius);
   background: var(--tint);
 }
-figcaption { padding-inline: 1.25rem; text-align: center; }
+figcaption { padding-inline: 1.25rem; text-align: center; text-wrap: balance; }
 .phone {
   position: relative;
   inline-size: min(100% - 2.5rem, clamp(14rem, 23vw, 18.5rem));
@@ -587,7 +587,7 @@ td { color: var(--studio-muted); }
   block-size: .45rem;
   margin-block-start: .55rem;
   border-radius: 1rem;
-  background: color-mix(in srgb, var(--studio-ink) 35%, var(--studio-slowth));
+  background: color-mix(in srgb, var(--studio-ink) 48%, var(--studio-slowth));
 }
 .time-table tr:nth-child(1) td::after { inline-size: 12.5%; }
 .time-table tr:nth-child(2) td::after { inline-size: 25%; background: var(--studio-ink); }
@@ -637,6 +637,7 @@ td { color: var(--studio-muted); }
   .compare-table thead th {
     padding: .75rem;
     align-content: center;
+    text-wrap: balance;
     text-transform: none;
     letter-spacing: normal;
     font-size: .88rem;
@@ -660,6 +661,7 @@ td { color: var(--studio-muted); }
     padding-block: .6rem;
     padding-inline: 0 .75rem;
     line-height: 1.45;
+    text-wrap: pretty;
     /* Keep Reels, Shorts and other short names intact. */
     -webkit-hyphenate-limit-before: 5;
     -webkit-hyphenate-limit-after: 5;
@@ -694,6 +696,7 @@ td { color: var(--studio-muted); }
   font-size: 1.06rem;
   font-weight: 600;
   line-height: 1.45;
+  text-wrap: balance;
 }
 :is(.questions, .time-figure) summary::after {
   content: "+";
@@ -708,6 +711,8 @@ td { color: var(--studio-muted); }
 :is(.questions, .time-figure) details[open] summary::after { background: var(--studio-slowth); }
 :is(.questions, .time-figure) details[open] summary::after { transform: rotate(45deg); }
 .questions details p { padding-block-end: 1.4rem; }
+/* Wrap the link as a unit when it fits, leaving room for the final punctuation. */
+.questions p a { display: inline-block; max-inline-size: calc(100% - 1em); outline-offset: 1px; }
 .project-intro h2 { font-size: clamp(2.1rem, 4.1vw, 3.5rem); }
 .link-row { gap: 1rem 1.6rem; margin-block-start: 1.5rem; }
 .partner-panel { padding: clamp(1.5rem, 3vw, 2.5rem); border-radius: var(--radius); background: var(--tint); }
@@ -742,7 +747,11 @@ footer > * { min-inline-size: 0; max-inline-size: 100%; }
 .footer-tag { color: var(--studio-muted); font-weight: 400; }
 .footer-guides { gap: .5rem 1.2rem; }
 .copyright, .screenshot-language-note, .footer-guides { flex-basis: 100%; margin: 0; }
-.footer-badge { max-inline-size: 100%; }
+.copyright [data-digivated-project] { display: inline-block; max-inline-size: 100%; }
+.footer-badge { inline-size: fit-content; max-inline-size: 100%; }
+/* The badge's inline styles dim the image and zero its line height. */
+.footer-badge img { color: #000; line-height: 1.5; }
+.footer-badge:focus-visible { opacity: 1 !important; filter: none !important; }
 
 /* Shared reading layout for support, guides and policy. */
 .support-main, .privacy-main { margin-block: var(--space); font-size: 1.075rem; }
@@ -750,7 +759,7 @@ footer > * { min-inline-size: 0; max-inline-size: 100%; }
 /* Keep long policy names such as Datenschutzerklärung together. */
 .privacy-main h1 { font-size: clamp(1.85rem, 9vw, 4.8rem); }
 .privacy-main .lede, .support-intro .lede { margin-block-start: 1.5rem; max-inline-size: 60ch; }
-.privacy-main .lede { padding: 1.4rem; background: var(--tint); border-radius: 1rem; }
+.privacy-main .lede, .privacy-main .card { padding: 1.4rem; background: var(--tint); border-radius: 1rem; }
 .support-main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
@@ -786,8 +795,10 @@ footer > * { min-inline-size: 0; max-inline-size: 100%; }
   border-radius: var(--radius);
   background: var(--studio-slowth);
 }
+.support-main :is(.guide-cta, .contact-section) p { color: var(--studio-ink); }
 .guide-cta .studio-store, .guide-related { margin-block-start: 1.5rem; }
 .guide-related { font-size: .95rem; }
+.guide-related a { display: inline-block; max-inline-size: 100%; }
 
 .store-links { gap: .75rem; }
 .closing { container-type: inline-size; }
@@ -905,6 +916,7 @@ footer > * { min-inline-size: 0; max-inline-size: 100%; }
     padding: .85rem 0;
     line-height: 1.4;
     text-align: start;
+    text-wrap: balance;
   }
   .platform-strip b { font-size: 1.25rem; }
   .platform-strip span { text-align: end; }
@@ -935,11 +947,17 @@ footer > * { min-inline-size: 0; max-inline-size: 100%; }
   .note { padding: 1rem; margin-block: 1.15rem; }
   :is(.questions, .time-figure) summary { padding-block: .95rem; gap: .65rem; font-size: 1rem; }
   .mac-section { padding-block-start: 1.5rem; }
-  .compare-section h2, .closing h2 { font-size: clamp(2.15rem, 9.2vw, 3.25rem); }
+  .compare-section h2, .closing h2 { font-size: clamp(1.875rem, 8.2vw, 3.25rem); }
   .compare-section .section-heading { text-align: start; }
   .compare-section .section-heading > p:last-child { margin-inline: 0; }
   .desktop-options .store-links { justify-content: center; }
   .closing { padding: 2rem 1rem; }
+  .footer-guides {
+    display: grid;
+    grid-template-columns: fit-content(30%) minmax(0, 1fr);
+    align-items: baseline;
+  }
+  .footer-guides a { grid-column: 2; justify-self: start; }
   .footer-badge { display: block; float: none !important; margin-block-start: 1rem; }
 }
 @media (max-width: 22rem) {
@@ -994,6 +1012,10 @@ footer > * { min-inline-size: 0; max-inline-size: 100%; }
       overflow: clip;
       transition: block-size .28s ease, content-visibility .28s allow-discrete;
     }
-    .questions details[open]::details-content { block-size: auto; }
+    .questions details[open]::details-content {
+      block-size: auto;
+      /* Leave room for the 3px focus outline and its 1px offset on answer links. */
+      overflow-clip-margin: 4px;
+    }
   }
 }
