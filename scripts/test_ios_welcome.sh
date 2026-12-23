@@ -6,7 +6,7 @@ trap 'rm -rf "$output"' EXIT
 for mode in Release Debug; do
     flags=(-DRECORDING_SELECTION_TESTS -module-cache-path "$output/cache")
     if [[ "$mode" == Debug ]]; then flags+=(-DDEBUG); fi
-    xcrun swiftc "${flags[@]}" Shared/AppLocalization.swift Shared/WebSettingsNotifications.swift Shared/SharedStore.swift Shared/RecordingLiveness.swift \
+    xcrun swiftc "${flags[@]}" Shared/AppLocalization.swift Shared/WebSettingsNotifications.swift Shared/SharedStore.swift Shared/MonotonicClocks.swift \
         Shared/RecordingAdmission.swift iOS/IOSWelcomeEligibility.swift tests/IOSWelcomeTests.swift \
         -o "$output/welcome"
     "$output/welcome"

@@ -349,6 +349,7 @@ enum SharedStoreKey {
     static let standardDefaultsMigrated = "siteBlockingStandardDefaults"
     static let strictModeUntil = "strictModeUntil"
     static let strictModeStartedAt = "strictModeStartedAt"
+    static let strictModeAnchor = "strictModeAnchor"
     static let rules = "rules"
     static let rulesEtag = "rulesEtag"
     static let rulesFetchedAt = "rulesFetchedAt"
@@ -399,6 +400,7 @@ enum SharedStore {
     private static var d: UserDefaults { AppGroup.defaults }
 
     static func snapshot() -> SharedState {
+        let strict = resolvedStrictModeUntil()
         let stored = d.dictionary(forKey: SharedStoreKey.siteBlocking)
         let legacy = d.dictionary(forKey: SharedStoreKey.toggles) ?? [:]
         var toggles = Dictionary(uniqueKeysWithValues: SharedState.supportedSites.map { site in
@@ -410,18 +412,14 @@ enum SharedStore {
             // New installs and legacy modes already hold what the user chose.
             d.set(true, forKey: SharedStoreKey.standardDefaultsMigrated)
         } else if !d.bool(forKey: SharedStoreKey.standardDefaultsMigrated),
-                  d.double(forKey: SharedStoreKey.strictModeUntil) <= Date().timeIntervalSince1970 {
+                  strict == nil {
             // Moving to Standard can turn a flag off, so it waits for Strict mode to end.
             toggles = SiteBlockingSettings.movedToStandardDefaults(toggles)
             d.set(toggles.mapValues { $0.dictionary }, forKey: SharedStoreKey.siteBlocking)
             d.set(true, forKey: SharedStoreKey.standardDefaultsMigrated)
         }
 
-        var until: Date? = nil
-        if let ts = d.object(forKey: SharedStoreKey.strictModeUntil) as? Double, ts > 0 {
-            let date = Date(timeIntervalSince1970: ts)
-            if date > Date() { until = date }
-        }
+        let until = strict
 
         let fetchedAt: Date? = {
             let ts = d.double(forKey: SharedStoreKey.rulesFetchedAt)
@@ -585,6 +583,25 @@ enum SharedStore {
         NotificationCenter.default.post(name: .slowthWebSettingsChanged, object: nil)
     }
 
+    /// The saved end, corrected when the phone's date was changed since. All dates
+    /// stay calendar dates for the interface and Safari.
+    private static func resolvedStrictModeUntil() -> Date? {
+        guard let stored = d.object(forKey: SharedStoreKey.strictModeUntil) as? Double, stored > 0 else { return nil }
+        let now = StrictModeClock.Now.current()
+        let saved = d.dictionary(forKey: SharedStoreKey.strictModeAnchor).flatMap(StrictModeClock.init)
+        guard let clock = StrictModeClock.resolve(until: stored, anchor: saved, now: now) else { return nil }
+        if clock != saved {
+            if clock.until != stored {
+                let started = d.double(forKey: SharedStoreKey.strictModeStartedAt)
+                if started > 0 { d.set(started + clock.until - stored, forKey: SharedStoreKey.strictModeStartedAt) }
+                // Before the anchor: a reader in between rebuilds it from this date.
+                d.set(clock.until, forKey: SharedStoreKey.strictModeUntil)
+            }
+            d.set(clock.dictionary, forKey: SharedStoreKey.strictModeAnchor)
+        }
+        return Date(timeIntervalSince1970: clock.until)
+    }
+
     static func setStrictMode(_ enabled: Bool) throws -> SharedState {
         defer { NotificationCenter.default.post(name: .slowthWebSettingsChanged, object: nil) }
         var state = snapshot()
@@ -598,13 +615,16 @@ enum SharedStore {
             let until = startedAt.addingTimeInterval(24 * 3600)
             state.strictModeUntil = until
             state.strictModeStartedAt = startedAt
-            d.set(until.timeIntervalSince1970, forKey: SharedStoreKey.strictModeUntil)
             d.set(startedAt.timeIntervalSince1970, forKey: SharedStoreKey.strictModeStartedAt)
+            d.set(until.timeIntervalSince1970, forKey: SharedStoreKey.strictModeUntil)
+            d.removeObject(forKey: SharedStoreKey.strictModeAnchor)
+            _ = resolvedStrictModeUntil()
         } else {
             state.strictModeUntil = nil
             state.strictModeStartedAt = nil
             d.removeObject(forKey: SharedStoreKey.strictModeUntil)
             d.removeObject(forKey: SharedStoreKey.strictModeStartedAt)
+            d.removeObject(forKey: SharedStoreKey.strictModeAnchor)
         }
         return state
     }
@@ -652,6 +672,7 @@ enum SharedStore {
         guard DebugMode.isEnabled else { return }
         d.removeObject(forKey: SharedStoreKey.strictModeUntil)
         d.removeObject(forKey: SharedStoreKey.strictModeStartedAt)
+        d.removeObject(forKey: SharedStoreKey.strictModeAnchor)
     }
     #endif
 

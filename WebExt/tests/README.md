@@ -12,7 +12,7 @@ UserDefaults suite that is removed when the test exits:
 ```sh
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swiftc \
   Shared/AppLocalization.swift Shared/WebSettingsNotifications.swift \
-  Shared/SharedStore.swift WebExt/tests/NativeSettingsTests.swift \
+  Shared/SharedStore.swift Shared/MonotonicClocks.swift WebExt/tests/NativeSettingsTests.swift \
   -o /tmp/safari-native-tests
 /tmp/safari-native-tests
 ```
