@@ -28,21 +28,19 @@ enum BlockingPauseMonitor {
         return String(id.hasSuffix(Kind.backup.rawValue) ? id.dropLast(Kind.backup.rawValue.count) : id)
     }
     // Kept outside SQLite: it matters exactly when the ledger can't be read.
-    private static let lastEndKey = "pause.lastEnd"
+    // One key per pause, so finishing one can't erase the mark of the next.
+    private static func lastEndKey(_ id: String) -> String { "pause.lastEnd." + id }
     /// No later end will come for this pause, and the pause was not finished yet.
     static func isLastEnd(_ activity: DeviceActivityName) -> Bool {
-        AppGroup.defaults.string(forKey: lastEndKey) == activity.rawValue
+        pauseID(activity).flatMap { AppGroup.defaults.string(forKey: lastEndKey($0)) } == activity.rawValue
     }
-    static func finished(_ id: String) {
-        guard let last = AppGroup.defaults.string(forKey: lastEndKey), pauseID(.init(last)) == id else { return }
-        AppGroup.defaults.removeObject(forKey: lastEndKey)
-    }
+    static func finished(_ id: String) { AppGroup.defaults.removeObject(forKey: lastEndKey(id)) }
     static func start(_ lease: IOSPauseLease) throws {
         stopEnded(now: Date(timeIntervalSince1970: lease.started.wall))
         try schedule(name(lease.id, .main), endingAt: lease.expiresAt)
         // Optional: a full activity budget must not refuse the pause itself.
         let hasBackup = (try? schedule(name(lease.id, .backup), endingAt: lease.expiresAt + backupDelay)) != nil
-        AppGroup.defaults.set(name(lease.id, hasBackup ? .backup : .main).rawValue, forKey: lastEndKey)
+        AppGroup.defaults.set(name(lease.id, hasBackup ? .backup : .main).rawValue, forKey: lastEndKey(lease.id))
     }
     static func stopPause(_ id: String) {
         // First: iOS also reports the end of an interval that is stopped early.

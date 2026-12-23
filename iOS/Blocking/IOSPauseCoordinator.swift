@@ -585,20 +585,25 @@ enum IOSPauseCoordinator {
         return !hasSelectionConflict(lease.target, state: state)
     }
 
+    /// iOS can kill the recorder without a callback, leaving broadcastActive set.
+    private static func recorderIsFresh(_ target: String) -> Bool {
+        let age = Date().timeIntervalSince1970 - AppGroup.defaults.double(forKey: "pause.runtime.\(target).at")
+        return age >= 0 && age <= 3
+    }
+
     /// Current runtime wishes are updated even while the temporary overlay hides Shield.
     /// They are not user preferences. A stopped/stale recorder defaults to protection.
     private static func restore(_ lease: IOSPauseLease, state: SharedState, rest: IOSDetectionRest?, inferenceFailed: Bool = false) {
         guard lease.kind == "application" else { return }
         let target = lease.target
         let current = decoded(selection(target, state: state))
-        let age = Date().timeIntervalSince1970 - AppGroup.defaults.double(forKey: "pause.runtime.\(target).at")
         var context = BlockingContext(target: target, enabled: enabled(target, state: state),
             recording: state.broadcastActive, pauseOnly: PauseOnlyApps.contains(target),
             inferenceFailed: inferenceFailed,
             pendingRest: rest != nil && rest?.released == nil && rest?.completed != true && rest?.selection == selection(target, state: state),
             soft: state.softYouTubeBlockingEnabled, deferred: state.youtubeShieldRestoreDeferred,
             validSelection: current != nil)
-        context.runtimeFresh = age >= 0 && age <= 3
+        context.runtimeFresh = recorderIsFresh(target)
         context.runtimeWantsShield = AppGroup.defaults.object(forKey: "pause.runtime.\(target).shield") as? Bool ?? true
         let decision = BlockingRules.decide(context, .pauseEnded)
         let filtered = target == "apps" && state.broadcastActive && rest?.released == nil &&
@@ -863,7 +868,11 @@ enum IOSPauseCoordinator {
                     reconcile(&ledger, now: now, enforceApplications: true)
                     return .alreadyEnded
                 }
-                guard lease.endsWithInterval(now) else { return .tooEarly }
+                guard lease.endsWithInterval(now) else {
+                    // It may have been revoked or left half-finished before its deadline.
+                    reconcile(&ledger, now: now, enforceApplications: true)
+                    return ledger.lease == nil ? .restored : .tooEarly
+                }
                 let state = SharedStore.snapshot()
                 restore(lease, state: state, rest: ledger.detectionRests?[lease.target],
                     inferenceFailed: ledger.inferenceFailed(lease.target, selection: selection(lease.target, state: state)))
@@ -882,7 +891,7 @@ enum IOSPauseCoordinator {
             let state = SharedStore.snapshot()
             guard protectionAuthorized(state) else { return .storageFailed }
             var protected = false
-            for target in apps where PauseOnlyApps.contains(target) || !state.broadcastActive {
+            for target in apps where PauseOnlyApps.contains(target) || !state.broadcastActive || !recorderIsFresh(target) {
                 if enabled(target, state: state), let selected = decoded(selection(target, state: state)) {
                     write(target, selection: selected, allowSoftDeferral: false)
                     protected = true

@@ -1119,6 +1119,29 @@ enum DebugMode { static var isEnabled = true }
             assert(IOSPauseCoordinator.intervalEnded(backup) == .failedClosed)
             assert(shield("group") == group.applicationTokens)
 
+            // The recorder was killed: its stale flag must not leave the group open.
+            activity = try pausedGroup()
+            SharedStore.state.broadcastActive = true
+            AppGroup.defaults.set(Date().timeIntervalSince1970 - 10, forKey: "pause.runtime.apps.at")
+            CoordinatorTestEnvironment.databaseURL = root.appendingPathComponent("missing/state.sqlite")
+            assert(IOSPauseCoordinator.intervalEnded(backup) == .failedClosed)
+            assert(shield("group") == group.applicationTokens)
+            // A live recorder owns protection.
+            activity = try pausedGroup()
+            SharedStore.state.broadcastActive = true
+            AppGroup.defaults.set(Date().timeIntervalSince1970, forKey: "pause.runtime.apps.at")
+            CoordinatorTestEnvironment.databaseURL = root.appendingPathComponent("missing/state.sqlite")
+            assert(IOSPauseCoordinator.intervalEnded(backup) == .storageFailed && shield("group") == nil)
+
+            // Revoked before its deadline (Strict mode from Safari): any callback ends it.
+            activity = try pausedGroup()
+            SharedStore.state.isStrictModeActive = true
+            SharedStore.pausesAllowedInStrictMode = false
+            assert(IOSPauseCoordinator.intervalEnded(activity) == .restored)
+            assert(shield("group") == group.applicationTokens)
+            SharedStore.state.isStrictModeActive = false
+            SharedStore.pausesAllowedInStrictMode = true
+
             // A finished pause: its leftover backup never blocks without the ledger.
             activity = try pausedGroup()
             advance(length)
