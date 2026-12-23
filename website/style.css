@@ -266,8 +266,8 @@ figcaption { padding-inline: 1.25rem; text-align: center; text-wrap: balance; }
 
 /* The collage scales from a 620-unit canvas. At that width 1em is 100px.
    Cards and speech bubbles stay in flow so extra lines grow the scene. */
-.hero-visual {
-  grid-area: scene;
+.hero-visual { grid-area: scene; }
+.hero-visual, .family-visual {
   container-type: inline-size;
   border-radius: 2.25rem;
   background: radial-gradient(ellipse at 41% 42%, #e6eddc, var(--studio-slowth) 70%, #d4e1c9);
@@ -394,17 +394,17 @@ figcaption { padding-inline: 1.25rem; text-align: center; text-wrap: balance; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .slip { animation: clear-slip 1s cubic-bezier(.5, .02, .13, 1.15) var(--move) backwards; }
-  .slip s::after { animation: strike .42s ease-out var(--draw) backwards; }
+  .hero-visual .slip { animation: clear-slip 1s cubic-bezier(.5, .02, .13, 1.15) var(--move) backwards; }
+  .hero-visual .slip s::after { animation: strike .42s ease-out var(--draw) backwards; }
   .traces { animation: appear .6s ease-out 1.38s backwards; }
   .stay { animation: rise .6s ease-out 1.8s backwards; }
-  .invitation { animation: rise .65s cubic-bezier(.19, .7, .33, 1.12) 2.17s backwards; }
-  .reply { animation: rise .65s cubic-bezier(.19, .7, .33, 1.12) 2.62s backwards; }
-  .heart { animation: beat .53s ease-out 3.09s backwards; }
+  .hero-visual .invitation { animation: rise .65s cubic-bezier(.19, .7, .33, 1.12) 2.17s backwards; }
+  .hero-visual .reply { animation: rise .65s cubic-bezier(.19, .7, .33, 1.12) 2.62s backwards; }
+  .hero-visual .heart { animation: beat .53s ease-out 3.09s backwards; }
   @keyframes clear-slip { from { transform: var(--from); } }
   @keyframes strike { from { transform: scaleX(0); } }
   @keyframes appear { from { opacity: 0; } }
-  @keyframes rise { from { opacity: 0; transform: translateY(.42em); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(var(--rise, .42em)); } }
   @keyframes beat {
     from { transform: scale(0); }
     65% { transform: scale(1.22); }
@@ -431,7 +431,7 @@ figcaption { padding-inline: 1.25rem; text-align: center; text-wrap: balance; }
   font: 400 clamp(1.4rem, 2.35vw, 2.1rem)/1.15 var(--studio-display);
   letter-spacing: -.035em;
 }
-.privacy-section, .time-section, .apps-section, .feature-section, .desktop-options,
+.privacy-section, .time-section, .apps-section, .family-section, .feature-section, .desktop-options,
 .faq-section, .project-section {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -449,7 +449,7 @@ figcaption { padding-inline: 1.25rem; text-align: center; text-wrap: balance; }
 
 /* Product sections */
 #features { display: block; }
-.time-section, .apps-section, .feature-section, .compare-section, .desktop-options,
+.time-section, .apps-section, .family-section, .feature-section, .compare-section, .desktop-options,
 .faq-section, .project-section {
   padding-block: clamp(2.75rem, 6vw, 5rem);
   border-block-start: 1px solid var(--studio-rule);
@@ -462,7 +462,7 @@ figcaption { padding-inline: 1.25rem; text-align: center; text-wrap: balance; }
 .time-figure { padding-block-start: 2.5rem; }
 .time-figure details { border-block: 1px solid var(--studio-rule); }
 .time-figure details[open] { padding-block-end: 1.25rem; }
-.feature-section, .apps-section { align-items: center; }
+.feature-section, .apps-section, .family-section { align-items: center; }
 .apps-section { row-gap: clamp(1.5rem, 3vw, 2.5rem); }
 .compare-section .section-heading {
   max-inline-size: 60rem;
@@ -516,6 +516,89 @@ figcaption { padding-inline: 1.25rem; text-align: center; text-wrap: balance; }
 }
 .note { margin-block: 1.5rem; font-size: .94rem; }
 .note b { display: block; margin-block-end: .35rem; }
+
+/* The conversation sits in the sky above the walk. The green setup panel
+   provides the lower boundary, so this section only needs the shared top rule. */
+.family-section { grid-template-columns: 50% minmax(0, 1fr); }
+.family-section .section-lede { max-inline-size: 43ch; }
+.family-section .small-note { font-size: .9375rem; margin-block-start: 1rem; }
+.family-visual { grid-area: 1 / 1; }
+.family-visual .collage { padding: 0; }
+.family-visual .drawing { width: 100%; }
+.family-visual .slips { display: none; }
+.family-visual .chat-line {
+  position: absolute;
+  align-items: center;
+  gap: .3em;
+  margin: 0;
+  --rise: .16em;
+}
+.family-visual .invitation { top: .27em; left: .46em; }
+.family-visual .reply { top: 1.18em; right: .44em; }
+.family-visual .portrait { width: .88em; margin: 0; background: #f3b68d; }
+.family-visual .reply .portrait { background: #f6da86; }
+.family-visual .bubble {
+  display: flex;
+  align-items: center;
+  gap: .15em;
+  padding: .135em .3em .165em;
+}
+.family-visual .message { font-size: .36em; }
+.family-visual .paw { width: .39em; rotate: 12deg; }
+.family-visual .heart { width: .38em; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: entry 35% entry 100%) {
+    /* Start the clock once both cards are in view. Pausing the same animations
+       on the way back preserves the last frame and prevents a second play. */
+    .family-visual {
+      --walk: waiting;
+      animation: family-in-view auto linear forwards;
+      animation-timeline: view();
+      animation-range: entry 35% entry 100%;
+    }
+    @keyframes family-in-view { from, to { --walk: started; } }
+    @container style(--walk) {
+      .family-visual .slips { display: block; }
+      .family-visual .slip {
+        position: absolute;
+        margin: 0;
+        transform-origin: center;
+        animation: dismiss-slip .58s cubic-bezier(.5, .02, .26, 1) 1.02s forwards;
+      }
+      .family-visual .instagram {
+        top: .64em;
+        left: .65em;
+        rotate: -8deg;
+        --draw: .2s;
+        --away: translate(-1.25em, -.5em) rotate(-12deg);
+      }
+      .family-visual .youtube {
+        top: .73em;
+        right: .62em;
+        rotate: 7deg;
+        --draw: .56s;
+        --away: translate(1.25em, -.5em) rotate(12deg);
+        animation-delay: 1.16s;
+      }
+      .family-visual .slip s::after { animation: strike .39s ease-out var(--draw) backwards; }
+      .family-visual .invitation { animation: rise .55s ease-out 1.57s backwards; }
+      .family-visual .reply { animation: rise .55s ease-out 2s backwards; }
+      .family-visual .heart { animation: beat .48s ease-out 2.43s backwards; }
+      .family-visual .tail { transform-origin: 429px 498px; animation: wag .86s ease-out 2.5s; }
+    }
+    @container style(--walk: waiting) {
+      .family-visual :is(.slip, .chat-line, .heart, .tail),
+      .family-visual .slip s::after { animation-play-state: paused; }
+    }
+    @keyframes dismiss-slip { to { opacity: 0; transform: var(--away); visibility: hidden; } }
+    @keyframes wag {
+      20%, 65% { transform: rotate(6deg); }
+      42%, 85% { transform: rotate(-13deg); }
+    }
+  }
+}
+
 /* The setup instructions and the matching capture share a single field. */
 .setup-section {
   grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
@@ -868,7 +951,7 @@ footer > * { min-inline-size: 0; max-inline-size: 100%; }
   .steps li { column-gap: .75rem; }
 }
 @media (max-width: 44rem) {
-  .platform-strip, .privacy-section, .time-section, .apps-section,
+  .platform-strip, .privacy-section, .time-section, .apps-section, .family-section,
   .feature-section, .desktop-options, .faq-section, .project-section {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -905,12 +988,14 @@ footer > * { min-inline-size: 0; max-inline-size: 100%; }
   .intro-requirements { margin-inline: auto; }
   .intro h1 { font-size: clamp(2.8rem, min(14vw, 8svh), 5.25rem); line-height: .98; }
   .localized .intro h1 { font-size: clamp(2.4rem, 11.8vw, 4.5rem); }
-  .apps-section .screenshot, .setup-section .screenshot { grid-area: auto; }
-  .hero-visual {
+  .apps-section .screenshot, .setup-section .screenshot, .family-visual { grid-area: auto; }
+  .hero-visual, .family-visual {
     justify-self: center;
-    inline-size: min(100%, 42svh, 27.5rem);
     border-radius: 1.5rem;
   }
+  .hero-visual { inline-size: min(100%, 42svh, 27.5rem); }
+  .family-visual { inline-size: min(100%, 27.5rem); }
+  .family-section .small-note { margin-block-start: .75rem; }
   .platform-strip { padding-block: 0 1.25rem; }
   .platform-strip p {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -924,7 +1009,7 @@ footer > * { min-inline-size: 0; max-inline-size: 100%; }
   .platform-strip b { font-size: 1.25rem; }
   .platform-strip span { text-align: end; }
   .platform-strip p + p { border-inline-start: 0; border-block-start: 1px solid var(--studio-rule); }
-  .time-section, .feature-section, .faq-section, .project-section { row-gap: 1.5rem; }
+  .time-section, .family-section, .feature-section, .faq-section, .project-section { row-gap: 1.5rem; }
   .eyebrow { margin-block-end: .8rem; }
   h2 + p { margin-block-start: 1rem; }
   .time-figure { padding-block-start: 0; }
