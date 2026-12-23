@@ -56,10 +56,18 @@ enum BlockingPauseMonitor {
     }
     #endif
     private static func schedule(_ name: DeviceActivityName, endingAt expiresAt: Double) throws {
-        var calendar = Calendar(identifier: .gregorian); calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        // Apple doesn't document whether a schedule honours the components' own time
+        // zone, so they name the device's: the moment is right either way.
         func components(_ date: Double) -> DateComponents {
-            var c = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: Date(timeIntervalSince1970: date))
-            c.calendar = calendar; c.timeZone = calendar.timeZone; return c
+            let date = Date(timeIntervalSince1970: date)
+            func named(in zone: TimeZone) -> DateComponents {
+                var calendar = Calendar(identifier: .gregorian); calendar.timeZone = zone
+                var c = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
+                c.calendar = calendar; c.timeZone = zone; return c
+            }
+            let local = named(in: .current)
+            // The hour repeated when clocks go back names two moments locally.
+            return local.date == date ? local : named(in: TimeZone(secondsFromGMT: 0)!)
         }
         let end = ceil(expiresAt)
         let schedule = DeviceActivitySchedule(intervalStart: components(end - 900), intervalEnd: components(end), repeats: false)
@@ -78,7 +86,7 @@ enum BlockingPauseMonitor {
     /// process is starting right now is never touched.
     static func stopEnded(now: Date = Date()) {
         let center = DeviceActivityCenter()
-        var calendar = Calendar(identifier: .gregorian); calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        var calendar = Calendar(identifier: .gregorian); calendar.timeZone = .current
         let ended = center.activities.filter { activity in
             guard activity.rawValue.hasPrefix(IOSPauseCoordinator.activityPrefix),
                   let schedule = center.schedule(for: activity), !schedule.repeats,

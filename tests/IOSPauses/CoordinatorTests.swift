@@ -1072,6 +1072,15 @@ enum DebugMode { static var isEnabled = true }
             activity = try pausedGroup()
             let backup = DeviceActivityName(activity.rawValue + ".backup")
             assert(DeviceActivityCenter.monitored == [activity.rawValue, backup.rawValue])
+            for (name, delay) in [(activity, 0), (backup, BlockingPauseMonitor.backupDelay)] {
+                // Right whether or not iOS honours the components' own time zone.
+                var end = DeviceActivityCenter.schedules[name.rawValue]!.intervalEnd
+                let expected = Date(timeIntervalSince1970: ceil(CoordinatorTestEnvironment.now.wall + length + delay))
+                assert(end.date == expected)
+                end.timeZone = nil; end.calendar = nil
+                var device = Calendar(identifier: .gregorian); device.timeZone = .current
+                assert(device.date(from: end) == expected, "The end is named in the device's time zone")
+            }
             IOSPauseCoordinator.callback(backup)
             assert(shield("group") == nil)
             advance(length)
