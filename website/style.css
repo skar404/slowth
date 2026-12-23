@@ -1184,6 +1184,10 @@ footer > * { min-inline-size: 0; max-inline-size: 100%; }
 }
 
 /* Static by default, with the shield already covering the feed. */
+@media (prefers-reduced-motion: reduce) {
+  /* The resting shield looks the same for every app, so there is nothing to pick. */
+  .demo-picker { display: none; }
+}
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
   a:not(.skip-link), summary, summary::after { transition: color .18s ease, background-color .18s ease, transform .18s ease; }
