@@ -182,65 +182,53 @@ h2 + p, h3 + p { margin-block-start: 1.25rem; }
 .text-link { display: inline-block; font-size: .96rem; font-weight: 600; }
 .small-note, .intro-requirements { max-inline-size: 65ch; font-size: .875rem; line-height: 1.6; }
 
-/* The heading precedes the phone in the reading order, including on mobile. */
+/* The reading order stays the same when the demo moves under the headline. */
 .intro {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: clamp(1.25rem, 2vw, 2rem) clamp(2rem, 5vw, 4rem);
-  padding-block: clamp(2rem, 4vw, 3.75rem) clamp(1.5rem, 3vw, 2.5rem);
+  gap: clamp(1.2rem, 2vw, 1.8rem) clamp(2rem, 5vw, 4rem);
+  padding-block: clamp(1.35rem, 2vw, 1.75rem) clamp(2rem, 4vw, 4rem);
 }
 .intro-heading { align-self: end; }
-.intro h1 { font-size: clamp(3rem, 7.4vw, 6.65rem); line-height: 1; }
-.intro h1 em { font-size: .73em; }
-.localized .intro h1 { font-size: clamp(2.8rem, 5.95vw, 5.25rem); line-height: 1.06; }
-.localized .intro h1 em { display: block; margin-block-start: .12em; }
+.intro h1 { font-size: clamp(3rem, 7.9vw, 7rem); line-height: .96; }
+.intro h1 em { font-size: .69em; }
+.localized .intro h1 { font-size: clamp(2.8rem, 5.95vw, 5.125rem); line-height: 1.04; }
+.localized .intro h1 em { display: block; font-size: .65em; margin-block-start: .15em; }
+.intro-description { max-inline-size: 48ch; }
 .intro-copy .store-links { margin-block: 1.7rem 1rem; }
 .availability { display: flex; flex-wrap: wrap; gap: .2rem 1rem; }
-.intro-requirements { margin-block: .8rem 1.25rem; }
+.intro-requirements { margin-block: 1.25rem .85rem; }
 .hero-visual, .screenshot {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   place-items: center;
   align-content: center;
   gap: 1.25rem;
-  padding-block: clamp(1.5rem, 3vw, 2.5rem) 1.5rem;
+  padding-block: clamp(1.5rem, 3vw, 2.5rem);
   border-radius: var(--radius);
-  background: var(--studio-slowth);
+  background-color: var(--studio-slowth);
 }
 .hero-visual {
   grid-area: 1 / 2 / 3 / 3;
   container-type: inline-size;
-  gap: 1rem;
-  padding-block: clamp(1rem, 2vw, 1.5rem);
+  gap: .875rem;
+  padding-block: 1.2rem;
+  background-image:
+    radial-gradient(ellipse at 25% 18%, #fffef480, transparent 61%),
+    radial-gradient(ellipse at 70% 92%, #41634230, transparent 64%);
 }
 .screenshot { background: var(--tint); }
 figcaption { padding-inline: 1.25rem; text-align: center; }
-
-/* Fine minute marks sit behind the device, like the edge of a clock face. */
-.hero-visual::before {
-  content: "";
-  grid-area: 2 / 1;
-  inline-size: min(94%, 30rem);
-  aspect-ratio: 1;
-  border: 1px solid color-mix(in srgb, var(--studio-ink) 16%, transparent);
-  border-radius: 50%;
-}
-@supports (mask: radial-gradient(black, transparent)) {
-  .hero-visual::before {
-    background: repeating-conic-gradient(color-mix(in srgb, var(--studio-ink) 30%, transparent) 0 .3deg, transparent .3deg 6deg);
-    mask: radial-gradient(closest-side, transparent 95%, black 95% 98%, transparent 98% 99.45%, black 99.45%);
-  }
-}
+.hero-visual figcaption { color: var(--studio-ink); }
 .phone {
-  grid-area: 1 / 1;
   position: relative;
-  inline-size: min(100% - 2.5rem, clamp(14rem, 21vw, 17.5rem));
+  inline-size: min(100% - 2.5rem, clamp(14rem, 23vw, 18.5rem));
   aspect-ratio: 1470 / 3000;
   filter: drop-shadow(0 14px 14px #101e1526);
 }
 .hero-visual .phone {
-  grid-area: 2 / 1;
-  inline-size: min(100% - 2.5rem, clamp(14rem, min(25vw, 32vh), 18rem));
+  inline-size: min(100% - 1.75rem, clamp(16rem, min(31vw, 35.5vh), 20rem));
+  filter: drop-shadow(0 4px 3px #172b2421) drop-shadow(7px 16px 16px #172b2433);
 }
 .phone > :first-child {
   position: absolute;
@@ -257,10 +245,6 @@ figcaption { padding-inline: 1.25rem; text-align: center; }
 .instagram, .hero-visual { --icon: url('img/optimized/apps/instagram-96.webp'); }
 .youtube { --icon: url('img/optimized/apps/youtube-96.webp'); }
 .tiktok { --icon: url('img/optimized/apps/tiktok-96.webp'); }
-.hero-visual:has([value="youtube"]:checked) { --icon: url('img/optimized/apps/youtube-96.webp'); }
-.hero-visual:has([value="tiktok"]:checked) { --icon: url('img/optimized/apps/tiktok-96.webp'); }
-/* Without :has() the picker could not change the feed, so it is not shown. */
-@supports not selector(:has(*)) { .demo-picker { display: none; } }
 .facebook { --icon: url('img/optimized/apps/facebook-96.webp'); }
 .x { --icon: url('img/optimized/apps/x-96.webp'); }
 .brand {
@@ -281,9 +265,13 @@ figcaption { padding-inline: 1.25rem; text-align: center; }
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: .4rem;
-  max-inline-size: calc(100% - 1.25rem);
+  max-inline-size: calc(100% - 1rem);
+  padding: .25rem;
+  background: var(--studio-paper);
+  border-radius: 2rem;
+  box-shadow: 0 1px 2px #172b241f;
 }
+@supports not selector(:has(*)) { .demo-picker { display: none; } }
 .demo-picker label { position: relative; display: flex; cursor: pointer; }
 .demo-picker input {
   position: absolute;
@@ -292,123 +280,297 @@ figcaption { padding-inline: 1.25rem; text-align: center; }
   clip-path: inset(50%);
 }
 .demo-picker .brand {
-  min-block-size: 2.6rem;
-  padding-inline: clamp(.35rem, 2.3cqi, .95rem);
-  background: var(--studio-paper);
+  min-block-size: 2.5rem;
+  padding-inline: clamp(.25rem, 2.35cqi, .95rem);
   border-radius: 2rem;
-  font: 600 clamp(.77rem, 3.8cqi, .9rem)/1.2 var(--studio-sans);
+  font: 600 clamp(.72rem, 3.7cqi, .9rem)/1.2 var(--studio-sans);
 }
-.demo-picker input:checked + .brand {
-  background: var(--studio-ink);
-  color: var(--studio-paper);
-}
+.demo-picker input:checked + .brand { background: var(--studio-ink); color: var(--studio-paper); }
 @media (forced-colors: active) {
   .demo-picker input:checked + .brand { text-decoration: underline; }
 }
-.demo-picker input:focus + .brand {
+.demo-picker input:focus-visible + .brand {
   outline: 3px solid var(--studio-accent);
   outline-offset: 2px;
 }
 
-/* Keep the app and playback controls visible when the shield stops the feed. */
-.hero-visual { --app-title: "Reels"; --progress: #ff7395; }
-.hero-visual:has([value="youtube"]:checked) { --app-title: "Shorts"; --progress: #ff5046; }
-.hero-visual:has([value="tiktok"]:checked) { --app-title: "TikTok"; --progress: #6be1dd; }
+/* Inside the iPhone all sizes follow the screen width. */
+.hero-visual {
+  --title: "Reels";
+  --progress: #ff5480;
+  --swipe: reels-swipe;
+  --block: reels-block;
+  --play: reels-play;
+  --pan: reels-pan;
+}
+.hero-visual:has([value="youtube"]:checked) {
+  --icon: url('img/optimized/apps/youtube-96.webp');
+  --title: "Shorts";
+  --progress: #ff1744;
+  --swipe: shorts-swipe;
+  --block: shorts-block;
+  --play: shorts-play;
+  --pan: shorts-pan;
+}
+.hero-visual:has([value="tiktok"]:checked) {
+  --icon: url('img/optimized/apps/tiktok-96.webp');
+  --title: "";
+  --progress: #4bfbef;
+  --swipe: tiktok-swipe;
+  --block: tiktok-block;
+  --play: tiktok-play;
+  --pan: tiktok-pan;
+}
 .demo-screen {
   container-type: inline-size;
   overflow: hidden;
-  background: #192e35;
+  background: #10151a;
   color: white;
-  --cycle: 8.4s;
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  line-height: 1.2;
+  text-align: left;
+  letter-spacing: normal;
 }
-/* Move a fraction of one full strip so device-pixel rounding doesn't accumulate. */
-.feed { position: absolute; inset: 0 0 -300%; }
-.clip { block-size: 25%; }
-.clip svg { display: block; inline-size: 100%; block-size: 100%; }
-.coast { background: linear-gradient(#283949, #be7b6c 27%, #f7bd85 43%, #24343b 57%); }
-.pines { background: linear-gradient(#182b42, #588188 32%, #b3c7b1 50%, #142e33 63%); }
-.dunes { background: linear-gradient(#483940, #a16c5b 23%, #ffce94 46%, #362e37 65%); }
-.feed-title, .feed-actions, .feed-author, .feed-progress { position: absolute; }
-.feed-title {
-  inset: 10% auto auto 7%;
-  font: 650 8cqi/1 var(--studio-sans);
-  letter-spacing: -.04em;
-  text-shadow: 0 1px 5px #16253180;
+.feed-symbols, .feed-app, .feed, .footage, .grain, .feed-header, .feed-actions, .feed-caption,
+.feed-nav, .feed-shield, .status-bar { position: absolute; }
+.feed-app, .feed, .footage, .grain, .feed-shield { inset: 0; }
+.feed { transform: translateY(-100%); }
+.clip { position: relative; isolation: isolate; overflow: hidden; block-size: 100%; }
+.footage svg { display: block; width: 100%; height: 100%; }
+.concert {
+  --artwork: radial-gradient(ellipse at 45% 80%, #21141e 28%, transparent 31%), linear-gradient(40deg, #6b2334, #ffda9c 65%, #823748);
 }
-.feed-title::after { content: var(--app-title); }
-.feed-actions { inline-size: 11%; inset: auto 6% 14% auto; }
-.feed-author {
-  inset: auto auto 14% 7%;
-  inline-size: 12%;
-  aspect-ratio: 1;
-  background: linear-gradient(145deg, #ffe8bd, #b88065);
-  border: 1px solid;
-  border-radius: 50%;
+.concert .footage {
+  background:
+    radial-gradient(ellipse 46% 25% at 76% 42%, #fff5c1, #ffb352a1 50%, transparent),
+    radial-gradient(ellipse 65% 27% at 4% 53%, #f87028, transparent),
+    linear-gradient(163deg, #120e21 8%, #782c32 26%, #ef7833 41%, #632328 59%, #130e17 72%);
 }
-.feed-author::before, .feed-author::after {
+.rain {
+  --artwork: radial-gradient(ellipse at 60% 67%, #162333 24%, transparent 27%), linear-gradient(135deg, #4d999f, #ffe6b5 60%, #345f6f);
+}
+.rain .footage {
+  background: linear-gradient(#0e293e 2%, #416f82 24%, #cee3d9 51%, #304152 62%);
+}
+.grain { opacity: .34; mix-blend-mode: overlay; }
+.clip::after {
   content: "";
   position: absolute;
+  inset: 0;
+  background: linear-gradient(#0007, transparent 26% 52%, #0006 72%, #000e 94%);
+}
+.status-bar {
+  inset: 2.3% 8.8% auto 12%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 4.2cqi;
+  font-weight: 650;
+}
+.status-bar svg { width: 22%; }
+.status-bar::before {
+  content: "";
+  position: absolute;
+  left: 68%;
+  width: 1.65cqi;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ff453a;
+  box-shadow: 0 0 0 .38cqi #34191d;
+}
+.demo-screen::after {
+  content: "";
+  position: absolute;
+  inset: auto 33% 1.05%;
+  height: 1.15cqi;
   border-radius: 1rem;
   background: currentColor;
 }
-.feed-author::before { inset: 38% auto auto 135%; inline-size: 245%; block-size: 22%; }
-.feed-author::after { inset: 146% auto auto 0; inline-size: 480%; block-size: 16%; opacity: .54; }
-.feed-progress {
-  inset: auto 7% 6%;
-  block-size: 1.6cqi;
-  border-radius: 1rem;
-  background: #ffffff4d;
+.feed-header, .feed-nav, .feed-author, .feed-track, .feed-actions {
+  display: flex;
+  align-items: center;
 }
+.feed-header, .feed-caption, .feed-actions { text-shadow: 0 1px 4px #0009; }
+.feed-header {
+  inset: 8.2% 4.5% auto;
+  gap: 4cqi;
+  font-size: 5.7cqi;
+  font-weight: 700;
+  letter-spacing: -.025em;
+}
+.feed-header .brand { margin-right: auto; gap: 1.75cqi; }
+.feed-header .brand::before { width: 5.9cqi; }
+.feed-nav .selected { fill: white; stroke: none; }
+.feed-header .brand::after { content: var(--title); }
+:is(.feed-header, .feed-nav, .feed-actions, .feed-track) svg {
+  display: block;
+  width: 6.4cqi;
+  aspect-ratio: 1;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.9;
+  fill: none;
+}
+.feed-caption, .feed-actions { z-index: 1; }
+.feed-caption {
+  inset: auto 19% 12% 4%;
+  font-size: 3.65cqi;
+  font-weight: 450;
+}
+.feed-author { gap: 2cqi; margin-bottom: 2.6cqi; font-weight: 650; }
+.avatar, .cover {
+  display: block;
+  width: 8cqi;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--artwork, linear-gradient(30deg, #444936, #efddbc));
+  border: .38cqi solid #fffe;
+}
+.follow {
+  font-size: 3.2cqi;
+  padding: .9cqi 2.4cqi;
+  border-radius: 2cqi;
+  border: .3cqi solid #fffa;
+}
+.follow::after { content: "Follow"; }
+.feed-track { gap: 1.5cqi; margin-top: 2.6cqi; font-size: 3.1cqi; }
+.feed-track svg { width: 3.4cqi; }
+.feed-actions {
+  flex-direction: column;
+  inset: auto 2% 12% auto;
+  font-size: 3.05cqi;
+  font-weight: 600;
+  width: 12cqi;
+  gap: .95cqi;
+}
+.feed-actions svg { margin-top: 3.1cqi; width: 7.1cqi; }
+.feed-actions .cover { margin-top: 3.2cqi; width: 6.7cqi; border-radius: 1.6cqi; }
+.feed-nav {
+  inset: auto 0 0;
+  height: 9.3%;
+  justify-content: space-around;
+  padding: 0 1cqi 4cqi;
+  background: #080808;
+}
+.feed-nav .avatar { width: 6.4cqi; }
+.feed-progress { position: absolute; inset: 0 0 auto; height: .62cqi; background: #fff4; }
 .feed-progress::after {
   content: "";
   display: block;
-  block-size: 100%;
-  border-radius: inherit;
+  height: 100%;
   background: var(--progress);
   transform-origin: left;
-  transform: scaleX(.38);
+  transform: scaleX(.34);
 }
-.feed-shield {
+
+/* Show the app's own action rail and navigation when its radio is selected. */
+.demo-screen :is(.yt, .tt, .other), .feed-actions .avatar { display: none; }
+.hero-visual:has(:checked:not([value="instagram"])) .demo-screen .ig { display: none; }
+.hero-visual:has(:checked:not([value="instagram"])) .demo-screen .other,
+.hero-visual:has([value="youtube"]:checked) .demo-screen .yt,
+.hero-visual:has([value="tiktok"]:checked) .demo-screen .tt { display: block; }
+.hero-visual:has([value="youtube"]:checked) .like { display: none; }
+.hero-visual:has([value="youtube"]:checked) .follow {
+  background: white;
+  color: #111;
+  border-radius: 3rem;
+  text-shadow: none;
+}
+.hero-visual:has([value="youtube"]:checked) .follow::after { content: "Subscribe"; }
+.hero-visual:has([value="tiktok"]:checked) .feed-header { font-size: 4.25cqi; }
+.feed-header .brand + .tt { opacity: .75; }
+.feed-header .tt:last-of-type { margin-right: auto; border-bottom: .55cqi solid; }
+.hero-visual:has([value="tiktok"]:checked) .feed-actions .avatar {
+  position: relative;
+  display: block;
+  width: 10.5cqi;
+  margin-bottom: 2.6cqi;
+}
+.feed-actions .avatar::after {
+  content: "+";
   position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(transparent 14%, #111a19b3 40% 76%, transparent 96%);
+  inset: auto 25% -22%;
+  text-align: center;
+  border-radius: 50%;
+  background: #fe2c55;
+  font-size: 4cqi;
 }
-.shield-card {
-  display: grid;
-  justify-items: center;
-  gap: 4cqi;
-  padding: 11cqi 16cqi 9cqi;
-  border-radius: 11cqi;
-  background: var(--studio-paper);
-  color: var(--studio-ink);
-  box-shadow: 0 4cqi 10cqi #101e154d;
-  font: 400 15cqi/1 var(--studio-display);
-  letter-spacing: -.05em;
+.hero-visual:has([value="tiktok"]:checked) .feed-author :is(.avatar, .follow) { display: none; }
+.hero-visual:has([value="tiktok"]:checked) .feed-author::before { content: "@"; margin-right: -2cqi; }
+.hero-visual:has([value="tiktok"]:checked) .cover { border-radius: 50%; box-shadow: 0 0 0 1.6cqi #292929; }
+.hero-visual:has(:checked:not([value="instagram"])) .feed-actions svg { fill: white; stroke-width: 1; }
+
+/* Screen Time's detectedConfiguration. Keep the system status and home bar above the material. */
+.feed-shield {
+  background: rgba(23, 43, 36, .38);
+  text-align: center;
+  letter-spacing: -.02em;
 }
-.shield-card img { inline-size: 46cqi; border-radius: 50%; }
-.shield-card svg { inline-size: 15cqi; }
+/* Some WebKit renderers expose only the prefixed filter and omit it in
+   snapshots. Blur the app itself there, including in the static frame. */
+@supports (backdrop-filter: blur(1px)) {
+  .feed-shield { backdrop-filter: blur(5cqi) saturate(1.35) brightness(.62); }
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .feed-app {
+    --material: blur(4.6cqi) saturate(1.35) brightness(.62);
+    filter: var(--material);
+    --playing: 1;
+  }
+}
+.shield-message {
+  position: absolute;
+  inset: 42% 7% auto;
+  transform: translateY(-50%);
+  text-wrap: balance;
+}
+.shield-message img {
+  width: 20cqi;
+  margin: 0 auto 5cqi;
+  border-radius: 22.5%;
+}
+.shield-title { font-size: 6.5cqi; line-height: 1.1; font-weight: 700; }
+.shield-subtitle {
+  margin: 2.5cqi auto 0;
+  max-width: 72cqi;
+  font-size: 4.25cqi;
+  line-height: 1.3;
+  color: rgb(255 255 255 / 80%);
+}
+.shield-buttons {
+  position: absolute;
+  inset: auto 6% 6.5%;
+  font-size: 4.35cqi;
+  font-weight: 600;
+}
+.shield-buttons div {
+  padding-block: 4cqi;
+  margin-bottom: 5.6cqi;
+  border-radius: 4cqi;
+  background: rgb(171, 204, 156);
+  color: rgb(31, 56, 41);
+}
 
 /* Facts and privacy */
 .platform-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(.75rem, 1.5vw, 1.25rem);
-  margin-block-end: clamp(1.5rem, 3vw, 2.5rem);
+  padding-block: clamp(1.5rem, 3vw, 2.5rem);
+  border-block-start: 1px solid var(--studio-rule);
 }
 .platform-strip p {
   display: grid;
   align-content: start;
-  gap: .5rem;
+  gap: .35rem;
   margin: 0;
-  padding: clamp(1.15rem, 2.35vw, 2rem);
-  border: 1px solid var(--studio-rule);
-  border-radius: 1rem;
+  padding: .5rem 1rem;
+  text-align: center;
 }
+.platform-strip p + p { border-inline-start: 1px solid var(--studio-rule); }
 .platform-strip b {
-  font: 400 clamp(1.4rem, 2.15vw, 1.95rem)/1.15 var(--studio-display);
-  letter-spacing: -.03em;
+  font: 400 clamp(1.4rem, 2.35vw, 2.1rem)/1.15 var(--studio-display);
+  letter-spacing: -.035em;
 }
 .privacy-section, .time-section, .apps-section, .feature-section, .desktop-options,
 .faq-section, .project-section {
@@ -418,7 +580,8 @@ figcaption { padding-inline: 1.25rem; text-align: center; }
   align-items: start;
 }
 .privacy-section {
-  padding: clamp(1.5rem, 5vw, 4.5rem);
+  align-items: center;
+  padding: clamp(1.5rem, 4vw, 3.5rem);
   background: var(--studio-slowth);
   border-radius: var(--radius);
 }
@@ -429,36 +592,60 @@ figcaption { padding-inline: 1.25rem; text-align: center; }
 #features { display: block; }
 .time-section, .apps-section, .feature-section, .compare-section, .desktop-options,
 .faq-section, .project-section {
-  padding-block: var(--space);
+  padding-block: clamp(3.5rem, 7vw, 6rem);
   border-block-start: 1px solid var(--studio-rule);
 }
 .time-section { border: 0; }
+.time-section h2 { font-size: clamp(2.35rem, 4.45vw, 3.85rem); }
 .time-section, .feature-section, .apps-section { align-items: center; }
-.apps-section { row-gap: clamp(1.5rem, 4vw, 3.5rem); }
-.apps-section .screenshot { grid-area: 2 / 2; }
-.works-with {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: .5rem;
+.apps-section { row-gap: 2rem; }
+.apps-section .section-heading, .compare-section .section-heading {
+  grid-column: 1 / -1;
+  max-inline-size: 60rem;
+  margin-inline: auto;
+  text-align: center;
 }
-.works-with-label { grid-column: 1 / -1; margin-block-end: .25rem; }
+:is(.apps-section, .compare-section) .section-heading > p:last-child {
+  max-inline-size: 56ch;
+  margin-inline: auto;
+}
+:is(.apps-section, .compare-section, .closing) h2 {
+  font-size: clamp(2.55rem, 5.5vw, 4.7rem);
+  line-height: 1.03;
+}
+.apps-section .screenshot { grid-area: 3 / 2; }
+.works-with {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  align-items: center;
+  justify-content: center;
+  margin-block-end: clamp(.5rem, 2vw, 2rem);
+}
+.works-with-label { margin-inline-end: .5rem; }
 .chip {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: .85rem .25rem;
-  border-radius: .65rem;
+  padding: .75rem 1.05rem;
+  border-radius: 2rem;
   background: var(--tint);
   color: var(--studio-ink);
-  text-align: center;
   font-size: .94rem;
   font-weight: 600;
 }
-.feature-list { margin-block: 1.75rem; }
+.feature-list { margin-block: 2rem; }
 .apps-section .feature-list { margin-block-start: 0; }
-.feature-list > div { padding-block: 1.2rem; border-block-start: 1px solid var(--studio-rule); }
-.feature-list dd { margin-block-start: .35rem; }
+.feature-list > div { padding-block: 1.5rem; border-block-start: 1px solid var(--studio-rule); }
+.feature-list dt {
+  font: 400 clamp(1.5rem, 2.35vw, 2rem)/1.16 var(--studio-display);
+  letter-spacing: -.032em;
+  text-wrap: balance;
+}
+.feature-list dd { margin-block-start: .55rem; }
 .feature-list > div:last-child { padding-block-end: 0; }
+.apps-section .feature-list > div:first-child { border: 0; padding-block-start: 0; }
 .note, .card {
   background: var(--tint);
   padding: 1.2rem 1.5rem;
@@ -466,7 +653,16 @@ figcaption { padding-inline: 1.25rem; text-align: center; }
 }
 .note { margin-block: 1.5rem; font-size: .94rem; }
 .note b { display: block; margin-block-end: .35rem; }
-.setup-section .screenshot { grid-area: 1 / 1; }
+/* The setup instructions and the matching capture share a single field. */
+.setup-section {
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  padding: clamp(1.5rem, 4.5vw, 4rem);
+  border: none;
+  border-radius: var(--radius);
+  background: var(--studio-slowth);
+}
+.setup-section .screenshot { grid-area: 1 / 1; padding: 0; background: none; }
+.setup-section :is(p, figcaption) { color: var(--studio-ink); }
 .steps {
   --step-size: clamp(2.65rem, 4.5vw, 3.4rem);
   --step-gap: 1.75rem;
@@ -486,17 +682,18 @@ figcaption { padding-inline: 1.25rem; text-align: center; }
   position: absolute;
   inset-block: var(--step-size) calc(-1 * var(--step-gap));
   inset-inline-start: calc(var(--step-size) / 2 - 1px);
-  border-inline-start: 2px solid var(--studio-rule);
+  border-inline-start: 2px solid color-mix(in srgb, var(--studio-ink) 22%, transparent);
 }
 .step-number {
   display: grid;
   place-items: center;
   block-size: var(--step-size);
   border-radius: 50%;
-  background: var(--studio-slowth);
+  background: var(--studio-paper);
   color: var(--studio-ink);
   font: 400 calc(var(--step-size) * .56)/1 var(--studio-display);
 }
+.steps li:first-child .step-number { color: var(--studio-paper); background: var(--studio-ink); }
 .steps h3 { align-self: center; font-size: clamp(1.55rem, 2.4vw, 2rem); }
 .steps p { grid-column: 2; margin: 0; }
 .desktop-options { padding-block-start: 0; border: none; }
@@ -525,24 +722,32 @@ td { color: var(--studio-muted); }
   content: "";
   display: block;
   inline-size: 100%;
-  block-size: .35rem;
+  block-size: .55rem;
   margin-block-start: .75rem;
   border-radius: 1rem;
   background: color-mix(in srgb, var(--studio-ink) 35%, var(--studio-slowth));
 }
 .time-table tr:nth-child(1) td::after { inline-size: 12.5%; }
-.time-table tr:nth-child(2) td::after { inline-size: 25%; }
+.time-table tr:nth-child(2) td::after { inline-size: 25%; background: var(--studio-ink); }
 .time-table tr:nth-child(3) td::after { inline-size: 50%; }
 .time-figure .small-note { margin-block-start: 1rem; }
-.compare-section .section-heading { max-inline-size: 60rem; }
-.compare-section .section-heading > p:last-child { max-inline-size: 65ch; }
+.compare-section { border: none; }
 .table-scroll { margin-block-start: 2.5rem; }
-.compare-table { font-size: .97rem; }
+.compare-table { font-size: 1rem; }
 .compare-table thead th:first-child { inline-size: 23%; }
 .compare-table :is(.compare-slowth, td:last-child) { background: var(--tint); color: var(--studio-ink); }
 .compare-slowth { border-start-start-radius: .8rem; border-start-end-radius: .8rem; }
 .compare-table tr:last-child td:last-child { border-end-start-radius: .8rem; border-end-end-radius: .8rem; }
-.compare-section .note { margin-block-end: 0; }
+/* Make the distinction between detection and a whole-app limit easy to scan. */
+.compare-table tbody tr:nth-child(-n+2) td:last-child { background: var(--studio-slowth); }
+.compare-section .note {
+  max-inline-size: 78ch;
+  margin: 2rem auto 0;
+  padding: 0;
+  text-align: center;
+  color: var(--studio-muted);
+  background: none;
+}
 
 /* Keep the column headers available to screen readers in the card layout. */
 @media (max-width: 44rem) {
@@ -600,6 +805,12 @@ td { color: var(--studio-muted); }
   padding: clamp(2.5rem, 6vw, 5rem) 1.25rem;
   text-align: center;
   background: var(--studio-slowth);
+}
+.closing > img {
+  inline-size: clamp(4rem, 6vw, 5rem);
+  margin: 0 auto 1.25rem;
+  border-radius: 22.5%;
+  box-shadow: 0 3px 6px #20282012;
 }
 .closing h2 { max-inline-size: 25ch; margin: 0 auto 2rem; }
 .closing .store-links { justify-content: center; }
@@ -714,23 +925,47 @@ footer > * { min-inline-size: 0; max-inline-size: 100%; }
   .contents a + a { border: none; }
   .contents a { text-decoration: underline; padding-block: .55rem; }
   .platform-strip p { font-size: .94rem; }
-  .chip { flex-direction: column; font-size: .84rem; }
+  .chip { padding: .65rem .75rem; font-size: .84rem; }
+  .works-with-label { flex-basis: 100%; margin: 0 0 .5rem; text-align: center; }
+  .setup-section { gap: 1.5rem; }
+  .steps { --step-size: 2.4rem; }
+  .steps li { column-gap: .75rem; }
 }
 @media (max-width: 44rem) {
   .intro, .platform-strip, .privacy-section, .time-section, .apps-section,
   .feature-section, .desktop-options, .faq-section, .project-section {
     grid-template-columns: minmax(0, 1fr);
   }
-  .intro { row-gap: 1.6rem; }
+  .intro { row-gap: 1.25rem; }
   /* Two header rows on a phone would cover too much of a small screen. */
   :root { --clearance: 1rem; }
   .site-header { position: relative; }
-  .intro h1 { font-size: clamp(2.8rem, 14.6vw, 5rem); }
-  .localized .intro h1 { font-size: clamp(2.55rem, 11.8vw, 4.5rem); }
+  .intro-heading, .intro-copy { text-align: center; }
+  .intro-heading .eyebrow {
+    justify-content: center;
+    max-inline-size: 25em;
+    margin-inline: auto;
+    text-align: start;
+    text-wrap: balance;
+    margin-block-end: .85rem;
+    font-size: .72rem;
+  }
+  .intro-heading .eyebrow img { width: 32px; height: 32px; }
+  .intro-copy .store-links { justify-content: center; justify-items: center; }
+  .availability { justify-content: center; }
+  .intro-description, .intro-requirements { margin-inline: auto; }
+  .intro h1 { font-size: clamp(2.8rem, 15vw, 5.25rem); line-height: .98; }
+  .localized .intro h1 { font-size: clamp(2.4rem, 11.8vw, 4.5rem); }
   .hero-visual, .apps-section .screenshot, .setup-section .screenshot { grid-area: auto; }
-  .hero-visual .phone { inline-size: min(100% - 2.5rem, 13.5rem); }
-  .platform-strip { gap: .65rem; }
-  .platform-strip p { gap: .25rem; padding: 1.1rem 1.3rem; }
+  .hero-visual { padding-block: .85rem; gap: .7rem; }
+  .hero-visual .phone { inline-size: min(100% - 2rem, 17rem); }
+  .platform-strip { padding-block: .5rem 1.75rem; }
+  .platform-strip p { gap: .25rem; padding: 1rem; }
+  .platform-strip p + p { border-inline-start: 0; border-block-start: 1px solid var(--studio-rule); }
+  .works-with { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .works-with-label { grid-column: 1 / -1; }
+  .chip { flex-direction: column; padding-inline: .15rem; border-radius: .75rem; align-self: stretch; }
+  .setup-section { gap: 2.5rem; }
   .privacy-section { gap: 1.5rem; }
   .footer-badge { display: block; float: none !important; margin-block-start: 1rem; }
 }
@@ -738,7 +973,7 @@ footer > * { min-inline-size: 0; max-inline-size: 100%; }
   .works-with { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-[dir="rtl"] :is(h1, h2, h3, .platform-strip b, .time-table b) { letter-spacing: normal; line-height: 1.25; }
+[dir="rtl"] :is(h1, h2, h3, .platform-strip b, .time-table b, .feature-list dt) { letter-spacing: normal; line-height: 1.25; }
 [dir="rtl"] .intro h1 em { font-style: normal; }
 [dir="rtl"] :is(.eyebrow, .availability, .works-with-label, figcaption, caption, thead th,
 .screenshot-language-note, .copyright, .privacy-main .meta),
@@ -748,26 +983,62 @@ footer > * { min-inline-size: 0; max-inline-size: 100%; }
   letter-spacing: normal;
 }
 
-/* The fourth clip repeats the first. The last frame matches the next loop,
-   including the position of the progress bar. */
-@keyframes swipe {
-  0%, 14% { transform: translateY(0); }
-  20%, 34% { transform: translateY(-25%); }
-  40%, 54% { transform: translateY(-50%); }
-  60%, 100% { transform: translateY(-75%); }
+/* The first 8% resets the strip behind the material, then dissolves back
+   into the first clip. Skip that lead-in on first paint. A new animation
+   name restarts the same sequence when switching apps, even after it ended. */
+@keyframes reels-swipe {
+  0%, 30%, 100% { transform: translateY(-100%); }
+  3%, 24% { transform: translateY(0); }
 }
-@keyframes playback {
-  0%, 65%, 100% { transform: scaleX(.38); }
-  14%, 34%, 54% { transform: scaleX(.9); }
-  20%, 40%, 60% { transform: scaleX(.04); }
+@keyframes reels-block {
+  0%, 3%, 54%, 100% { opacity: 1; filter: var(--material, none); }
+  8%, 47% { opacity: var(--playing, 0); filter: none; }
 }
-@keyframes block-feed {
-  0%, 64%, 100% { opacity: 0; }
-  70%, 94% { opacity: 1; }
+@keyframes reels-pan {
+  0%, 8% { transform: var(--from); }
+  47%, 100% { transform: var(--to); }
 }
-@keyframes lift-shield {
-  0%, 64%, 100% { transform: translateY(8%) scale(.96); }
-  70%, 94% { transform: none; }
+@keyframes reels-play {
+  0%, 8% { transform: scaleX(.12); }
+  24% { transform: scaleX(.64); }
+  30% { transform: scaleX(.01); }
+  47%, 100% { transform: scaleX(.34); }
+}
+@keyframes shorts-swipe {
+  0%, 30%, 100% { transform: translateY(-100%); }
+  3%, 24% { transform: translateY(0); }
+}
+@keyframes shorts-block {
+  0%, 3%, 54%, 100% { opacity: 1; filter: var(--material, none); }
+  8%, 47% { opacity: var(--playing, 0); filter: none; }
+}
+@keyframes shorts-pan {
+  0%, 8% { transform: var(--from); }
+  47%, 100% { transform: var(--to); }
+}
+@keyframes shorts-play {
+  0%, 8% { transform: scaleX(.12); }
+  24% { transform: scaleX(.64); }
+  30% { transform: scaleX(.01); }
+  47%, 100% { transform: scaleX(.34); }
+}
+@keyframes tiktok-swipe {
+  0%, 30%, 100% { transform: translateY(-100%); }
+  3%, 24% { transform: translateY(0); }
+}
+@keyframes tiktok-block {
+  0%, 3%, 54%, 100% { opacity: 1; filter: var(--material, none); }
+  8%, 47% { opacity: var(--playing, 0); filter: none; }
+}
+@keyframes tiktok-pan {
+  0%, 8% { transform: var(--from); }
+  47%, 100% { transform: var(--to); }
+}
+@keyframes tiktok-play {
+  0%, 8% { transform: scaleX(.12); }
+  24% { transform: scaleX(.64); }
+  30% { transform: scaleX(.01); }
+  47%, 100% { transform: scaleX(.34); }
 }
 @keyframes grow-bar { from { inline-size: 0; } }
 @keyframes reveal-answer {
@@ -779,18 +1050,43 @@ footer > * { min-inline-size: 0; max-inline-size: 100%; }
   html { scroll-behavior: smooth; }
   a:not(.skip-link), summary, summary::after { transition: color .18s ease, background-color .18s ease, transform .18s ease; }
   .store-badge:hover, .studio-store:hover { transform: translateY(-2px); }
-  .feed { animation: swipe var(--cycle) cubic-bezier(.55, 0, .2, 1) 3; }
-  .feed-progress::after { animation: playback var(--cycle) linear 3; }
-  .feed-shield { animation: block-feed var(--cycle) ease 3; }
-  .shield-card { animation: lift-shield var(--cycle) ease 3; }
+  .demo-screen { --timing: 8.4s -.672s 3 both; }
+  .feed { animation: var(--swipe) var(--timing) cubic-bezier(.35, 0, .14, 1); }
+  .feed-progress::after { animation: var(--play) var(--timing) linear; }
+  .feed-shield { animation: var(--block) var(--timing) ease; }
+  @supports not (backdrop-filter: blur(1px)) {
+    .feed-app { animation: var(--block) var(--timing) ease; }
+  }
+  .footage, .spotlights, .raindrops { animation: var(--pan) var(--timing) linear; }
+  .concert .footage {
+    --from: scale(1.04) translate(-1%, .8%);
+    --to: scale(1.16) translate(2%, -1.4%);
+  }
+  .spotlights {
+    transform-origin: 50% 20%;
+    --from: skewX(-12deg);
+    --to: skewX(28deg);
+  }
+  .rain .footage {
+    --from: scale(1.22) translate(3%, -2%);
+    --to: scale(1.02);
+  }
+  .raindrops {
+    --from: translate(43px, -390px);
+    --to: translate(-10px, 95px);
+  }
+  .hero-visual:focus-within { --state: paused; }
+  @media (hover: hover) {
+    .hero-visual:hover { --state: paused; }
+  }
+  .demo-screen *, .demo-screen .feed-progress::after {
+    animation-play-state: var(--state, running);
+  }
   .time-table td::after { animation: grow-bar 1.1s ease-out; }
-  /* The demo plays three times and then rests on the shield; pointing at it or focusing the picker pauses it. */
-  .hero-visual:is(:hover, :focus-within) :is(.feed, .feed-shield, .shield-card),
-  .hero-visual:is(:hover, :focus-within) .feed-progress::after { animation-play-state: paused; }
-  :is(.platform-strip p, .chip, .card, .partner-panel, .note, .demo-picker .brand) {
+  :is(.chip, .card, .partner-panel, .apps-section .note, .demo-picker .brand) {
     transition: box-shadow .2s ease, transform .2s ease, background-color .2s ease, color .2s ease;
   }
-  :is(.platform-strip p, .chip, .card, .partner-panel, .note):is(:hover, :focus-within),
+  :is(.chip, .card, .partner-panel, .apps-section .note):is(:hover, :focus-within),
   .demo-picker label:is(:hover, :focus-within) .brand {
     transform: translateY(-3px);
     box-shadow: 0 8px 18px #20282012;
