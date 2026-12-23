@@ -83,6 +83,14 @@ enum SharedStore {
         assert(GroupedApps.blockedSelection(for: [.stories]) == nil)
         AppGroup.defaults.set(try JSONEncoder().encode(FamilyActivitySelection(applicationTokens: ["app-170"])), forKey: GroupedApps.key)
         assert(GroupedApps.wholeTokens.isEmpty, "Only apps in the list")
+        // Taking over older rules isn't loosening them, so Strict mode allows it.
+        try GroupedApps.adoptLegacy([.init(token: "old", stories: false, whole: true)])
+        assert(GroupedApps.settings(for: "old") == .init(token: "old", stories: false, whole: true))
+        assert(GroupedApps.settings(for: "app-170").stories == false, "Other rules stay")
+        assert(!GroupedApps.isConfigured, "Setup needs the shared list to be in use")
+        AppGroup.defaults.set(true, forKey: "groupedApps.enabled.v1")
+        assert(GroupedApps.isConfigured)
+        AppGroup.defaults.removeObject(forKey: "groupedApps.enabled.v1")
         // Whole categories are stored and shielded as categories, outside the 50-app limit.
         var categories = FamilyActivitySelection()
         categories.categoryTokens = ["social", "games"]

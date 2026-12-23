@@ -73,6 +73,8 @@ struct SharedState {
     var realtimeShieldEnabled = true
     var realtimeYouTubeBlockingEnabled = true
     var realtimeInstagramBlockingEnabled = true
+    var realtimeInstagramReelsBlockingEnabled = true
+    var realtimeInstagramStoriesBlockingEnabled = true
     var realtimeFacebookBlockingEnabled = false
     var realtimeXBlockingEnabled = false
     var softYouTubeBlockingEnabled = false
@@ -1226,6 +1228,21 @@ enum DebugMode { static var isEnabled = true }
         let afterCategory = try IOSPauseCoordinator.presentationSnapshot()
         assert(afterCategory.lease == nil)
         assert(shield("group") == group.applicationTokens, "A new category isn't open for the rest of a pause")
+
+        // The first shared list takes over apps from the older settings, rules included.
+        reset()
+        SharedStore.state.realtimeInstagramReelsBlockingEnabled = false
+        SharedStore.state.softYouTubeBlockingEnabled = true
+        SharedStore.state.facebookSelectionData = try selected("facebook-off")
+        SharedStore.state.realtimeShieldEnabled = false
+        PauseOnlyApps.selections = ["tiktok": try selected("tiktok"), "snapchat": try selected("youtube-original")]
+        let legacy = Dictionary(uniqueKeysWithValues: IOSPauseCoordinator.legacyApplications(SharedStore.state).map { ($0.token, $0) })
+        assert(Set(legacy.keys) == ["youtube-original", "instagram-original", "tiktok"], "Switched-off services aren't added")
+        assert(legacy["instagram-original"] == .init(token: "instagram-original", shortVideos: false))
+        assert(legacy["tiktok"] == .init(token: "tiktok", whole: true))
+        assert(legacy["youtube-original"] == .init(token: "youtube-original", whole: true), "The stricter rule wins")
+        GroupedApps.isEnabled = true
+        assert(IOSPauseCoordinator.legacyApplications(SharedStore.state).isEmpty, "Only once")
 
         // Closed during recording too: only a pause opens it.
         reset()

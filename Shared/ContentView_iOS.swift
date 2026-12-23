@@ -1096,7 +1096,7 @@ struct ContentView: View {
     /// or access without a single app (and no recording to stop).
     private var needsAppSetup: Bool {
         guard FamilyControlsAuth.isAuthorized(familyControlsAuthorization.authorizationStatus) else { return true }
-        return !(GroupedApps.isEnabled && GroupedApps.selection != nil) && !state.snapshot.broadcastActive
+        return !GroupedApps.isConfigured && !state.snapshot.broadcastActive
     }
 
     private var screenTimeAccessSection: some View {

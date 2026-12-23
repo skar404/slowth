@@ -180,6 +180,15 @@ enum GroupedApps {
         value.set(settings)
         try saveConfiguration(value)
     }
+    /// Rules of apps taken over from the older settings. They already applied, so
+    /// Strict mode has nothing to refuse. Called only under the coordinator lock.
+    static func adoptLegacy(_ settings: [AppBlockingSettings<ApplicationToken>]) throws {
+        guard !settings.isEmpty else { return }
+        try migrateSettings()
+        guard var value = configuration else { throw SharedStoreError.invalidValue }
+        for settings in settings { value.set(settings) }
+        try saveConfiguration(value)
+    }
     static func addedDate(for token: ApplicationToken) -> Date? { configuration?.settings(for: token).added }
     /// The picker only adds: apps unchecked there stay protected.
     static func adding(_ picked: Set<ApplicationToken>) -> Set<ApplicationToken> {
@@ -343,6 +352,9 @@ enum GroupedApps {
         return selected.applicationTokens.isEmpty && selected.categoryTokens.isEmpty ? nil : selected
     }
     static let key = "groupedApps.selection.v1"
+    /// The shared list is what the Apps tab shows and protects; apps left in the
+    /// older settings alone don't complete setup.
+    static var isConfigured: Bool { isEnabled && selection != nil }
     static var isEnabled: Bool { AppGroup.defaults.bool(forKey: "groupedApps.enabled.v1") }
     static var data: Data? { AppGroup.defaults.data(forKey: key) }
     /// Single apps and whole categories. Categories are shielded as categories,

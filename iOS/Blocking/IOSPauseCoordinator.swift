@@ -510,6 +510,34 @@ enum IOSPauseCoordinator {
         }
     }
 
+    /// Apps protected by the older one-app-per-service settings, with the same rules.
+    /// The first shared list takes them over: retiring those shields without this
+    /// opened the apps, in Strict mode too. Empty once the shared list is in use.
+    static func legacyApplications(_ state: SharedState) -> [AppBlockingSettings<ApplicationToken>] {
+        guard !GroupedApps.isEnabled else { return [] }
+        var state = state
+        state.realtimeShieldEnabled = true // Lost access hides shields, not the user's choice.
+        var result: [AppBlockingSettings<ApplicationToken>] = []
+        for target in apps where enabled(target, state: state) {
+            guard let token = decoded(selection(target, state: state))?.applicationTokens.first else { continue }
+            var settings = AppBlockingSettings(token: token)
+            if target == "instagram" {
+                settings.shortVideos = state.realtimeInstagramReelsBlockingEnabled
+                settings.stories = state.realtimeInstagramStoriesBlockingEnabled
+            }
+            settings.soft = target == "youtube" && state.softYouTubeBlockingEnabled
+            // These two stayed closed during recording as well.
+            if PauseOnlyApps.contains(target) { settings.whole = true }
+            if let index = result.firstIndex(where: { $0.token == token }) {
+                result[index].shortVideos = result[index].shortVideos || settings.shortVideos
+                result[index].stories = result[index].stories || settings.stories
+                result[index].soft = result[index].soft && settings.soft
+                result[index].whole = result[index].isWhole || settings.isWhole ? true : nil
+            } else { result.append(settings) }
+        }
+        return result
+    }
+
     static func retireLegacyApplications() throws {
         guard GroupedApps.isEnabled else { return }
         var endedID: String?

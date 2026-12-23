@@ -55,6 +55,16 @@ class PauseResourcesTests(unittest.TestCase):
             self.assertIn('openSlowth(action,', body, kind)
             self.assertNotIn('respond(', body, kind)
 
+    def test_first_shared_list_keeps_older_apps(self):
+        # AppState needs Apple's frameworks; the pieces it joins have their own tests.
+        state = (ROOT / 'Shared/AppState.swift').read_text()
+        commit = state.split('func commitGroupedTokens(', 1)[1].split('\n    }\n', 1)[0]
+        order = ['legacyApplications(', 'tokens.union(legacy', 'supportsApplicationCount(tokens',
+                 'adoptLegacy(legacy)', 'retireLegacyApplications()']
+        self.assertEqual(order, sorted(order, key=commit.index))
+        welcome = (ROOT / 'iOS/IOSWelcomeView.swift').read_text()
+        self.assertNotIn('hasRecordingSelection', welcome)
+
     def test_changed_integration_anchor_fails_closed(self):
         from prepare_ios_pause_resources import replace_once
         for text in ('missing', 'anchor anchor'):
