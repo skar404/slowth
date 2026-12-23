@@ -23,4 +23,26 @@ final class TipStoreTests: XCTestCase {
         try await Task.sleep(nanoseconds: 50_000_000)
         XCTAssertTrue(store.history.isEmpty)
     }
+
+    /// The launch load finishes after the one a purchase started: the newer result stays.
+    @MainActor
+    func testSlowLaunchLoadDoesNotOverwriteNewerHistory() async throws {
+        let old = entry(1, .coffee, day: 0), bought = entry(2, .beans, day: 5)
+        let launchStarted = expectation(description: "launch load started")
+        var calls = 0
+        var finishLaunchLoad: CheckedContinuation<Void, Never>?
+        let store = TipStore(fetchHistory: {
+            calls += 1
+            guard calls == 1 else { return [old, bought] }
+            await withCheckedContinuation { finishLaunchLoad = $0; launchStarted.fulfill() }
+            return [old]
+        })
+        await fulfillment(of: [launchStarted], timeout: 2)
+        await store.loadHistory()
+        XCTAssertEqual(store.history, [bought, old])
+        finishLaunchLoad?.resume()
+        try await Task.sleep(nanoseconds: 50_000_000)
+        XCTAssertEqual(store.history, [bought, old])
+        XCTAssertFalse(store.isLoadingHistory)
+    }
 }

@@ -31,6 +31,7 @@ final class TipStore: ObservableObject {
     @Published private(set) var isLoadingHistory = false
 
     private var updatesTask: Task<Void, Never>?
+    private var historyLoad = 0
 
     private let fetchHistory: @MainActor () async -> [TipHistoryEntry]
 
@@ -89,9 +90,14 @@ final class TipStore: ObservableObject {
     func loadHistory() async {
         guard FeatureFlags.tipsEnabled else { return }
         ensureTransactionListener()
+        // A slow load from launch must not overwrite the one a purchase started later.
+        historyLoad += 1
+        let load = historyLoad
         isLoadingHistory = true
-        defer { isLoadingHistory = false }
-        history = await fetchHistory().sorted { $0.date > $1.date }
+        let entries = await fetchHistory()
+        guard load == historyLoad else { return }
+        isLoadingHistory = false
+        history = entries.sorted { $0.date > $1.date }
     }
 
     private static func storeKitHistory() async -> [TipHistoryEntry] {
