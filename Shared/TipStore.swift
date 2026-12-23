@@ -32,8 +32,15 @@ final class TipStore: ObservableObject {
 
     private var updatesTask: Task<Void, Never>?
 
-    init() {
+    private let fetchHistory: @MainActor () async -> [TipHistoryEntry]
+
+    /// Tests pass their own past tips; the app uses StoreKit.
+    init(fetchHistory: @escaping @MainActor () async -> [TipHistoryEntry] = TipStore.storeKitHistory) {
+        self.fetchHistory = fetchHistory
         ensureTransactionListener()
+        // Transaction.updates doesn't repeat finished tips, so past ones have to
+        // be read at launch or the history stays empty until the next purchase.
+        Task { [weak self] in await self?.loadHistory() }
     }
 
     deinit {
@@ -84,15 +91,18 @@ final class TipStore: ObservableObject {
         ensureTransactionListener()
         isLoadingHistory = true
         defer { isLoadingHistory = false }
-        let ourProductIDs = Set(TipProductID.allCases.map(\.rawValue))
+        history = await fetchHistory().sorted { $0.date > $1.date }
+    }
+
+    private static func storeKitHistory() async -> [TipHistoryEntry] {
         var entries: [TipHistoryEntry] = []
         for await result in Transaction.all {
-            guard let transaction = try? checkVerified(result) else { continue }
-            guard ourProductIDs.contains(transaction.productID) else { continue }
-            guard transaction.revocationDate == nil else { continue }
+            guard case .verified(let transaction) = result,
+                  TipProductID(rawValue: transaction.productID) != nil,
+                  transaction.revocationDate == nil else { continue }
             entries.append(TipHistoryEntry(id: transaction.id, productID: transaction.productID, date: transaction.purchaseDate))
         }
-        history = entries.sorted { $0.date > $1.date }
+        return entries
     }
 
     func displayName(for productID: String) -> String {
