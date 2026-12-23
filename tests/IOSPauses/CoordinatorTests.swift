@@ -30,7 +30,8 @@ enum IOSProtectionAuthorization {
     }
 }
 final class ManagedSettingsStore {
-    struct Name: Hashable { let rawValue: String; init(_ value: String) { rawValue = value } }
+    struct Name: Hashable { let rawValue: String; init(_ value: String) { rawValue = value }
+}
     enum Categories { case specific(Set<String>) }
     final class Shield {
         var applications: Set<String>? {
@@ -57,7 +58,11 @@ struct DeviceActivityCenter {
         guard Self.schedules[name.rawValue] != nil || Self.schedules.count < 20 else { throw IOSPauseError.unavailable }
         Self.schedules[name.rawValue] = during
     }
-    func stopMonitoring(_ names: [DeviceActivityName]) { for name in names { Self.schedules.removeValue(forKey: name.rawValue) } }
+    func stopMonitoring(_ names: [DeviceActivityName]) {
+        // Like iOS: an empty list stops every activity.
+        if names.isEmpty { Self.schedules.removeAll() }
+        for name in names { Self.schedules.removeValue(forKey: name.rawValue) }
+    }
 }
 struct SiteFlags { var dictionary = ["shorts": true] }
 struct SharedState {
@@ -130,7 +135,11 @@ enum DeviceActivityEvent { struct Name { let rawValue: String; init(_ value: Str
 enum GroupedSoftActivityMonitoring {
     static var fails = false
     static func start(_ session: GroupedSoftSession<String>) -> Bool { !fails }
-    static func stop(generation: String? = nil) {}
+    // Same as production, which this macOS build can't compile.
+    static func stop(generation: String? = nil) {
+        let center = DeviceActivityCenter()
+        center.stopOnly(center.activities.filter { $0.rawValue.hasPrefix("groupedSoft.v2.") })
+    }
     static func generation(_ activity: DeviceActivityName) -> String? {
         activity.rawValue.hasPrefix("groupedSoft.v2.") ? String(activity.rawValue.dropFirst("groupedSoft.v2.".count)) : nil
     }
@@ -431,8 +440,8 @@ enum DebugMode { static var isEnabled = true }
         try IOSPauseCoordinator.startApplication(target: "youtube", id: "expires")
         advance(3600)
         _ = try IOSPauseCoordinator.snapshot()
-        assert(DeviceActivityCenter.monitored == ["slowth.pause.expires"], "Reconciliation leaves the ended registration")
-        for index in 0..<19 {
+        assert(DeviceActivityCenter.monitored == ["slowth.pause.expires", "slowth.pause.expires.backup"], "Reconciliation leaves the ended registration")
+        for index in 0..<18 {
             let end = DateComponents(calendar: Calendar(identifier: .gregorian), timeZone: TimeZone(secondsFromGMT: 0),
                                      year: 2026, month: 10, day: 1, hour: 0, minute: 0, second: index)
             try DeviceActivityCenter().startMonitoring(.init("slowth.pause.leaked-\(index)"),
@@ -441,9 +450,9 @@ enum DebugMode { static var isEnabled = true }
         let soft = DeviceActivitySchedule(intervalStart: DateComponents(hour: 0), intervalEnd: DateComponents(hour: 23), repeats: true)
         expectFailure { try DeviceActivityCenter().startMonitoring(.init("groupedSoft.v2.full"), during: soft) }
         try IOSPauseCoordinator.startApplication(target: "youtube", id: "after-leak")
-        assert(DeviceActivityCenter.monitored == ["slowth.pause.after-leak"], "Only ended pause registrations are released")
+        assert(DeviceActivityCenter.monitored == ["slowth.pause.after-leak", "slowth.pause.after-leak.backup"], "Only ended pause registrations are released")
         BlockingPauseMonitor.stopEnded(now: Date(timeIntervalSince1970: CoordinatorTestEnvironment.now.wall))
-        assert(DeviceActivityCenter.monitored == ["slowth.pause.after-leak"], "A running pause keeps its monitor")
+        assert(DeviceActivityCenter.monitored == ["slowth.pause.after-leak", "slowth.pause.after-leak.backup"], "A running pause keeps its monitor")
         try DeviceActivityCenter().startMonitoring(.init("groupedSoft.v2.free"), during: soft)
         try IOSPauseCoordinator.finish(id: "after-leak")
         DeviceActivityCenter.schedules = [:]
@@ -1021,6 +1030,129 @@ enum DebugMode { static var isEnabled = true }
         _ = try IOSPauseCoordinator.groupedSoftThreshold(generation: pausedSession.generation, event: event)
         assert(shield("group") == nil, "A usage event cannot end the user's pause")
         print("PASS: independent soft apps, stale events, registration failure, rest priority and active user pause")
+
+        // Slowth closed, recording off: only the system's end callback runs, once.
+        for seconds in IOSPauseLedger.pauseSecondOptions {
+            func pausedGroup() throws -> DeviceActivityName {
+                reset()
+                DeviceActivityCenter.schedules = [:]
+                GroupedApps.isEnabled = true
+                GroupedApps.usesAppSettings = true
+                GroupedApps.data = try JSONEncoder().encode(group)
+                SharedStore.state.broadcastActive = false
+                BlockingCoordinator.hostOpened(facebookSupported: true, xSupported: true)
+                try IOSPauseCoordinator.setPauseSeconds(seconds)
+                try IOSPauseCoordinator.startApplication(target: "apps", id: "closed-\(seconds)")
+                CoordinatorTestEnvironment.inExtension = true
+                assert(shield("group") == nil)
+                return DeviceActivityName(IOSPauseCoordinator.activityPrefix + "closed-\(seconds)")
+            }
+            let length = Double(seconds)
+            var activity = try pausedGroup()
+            IOSPauseCoordinator.callback(activity)
+            IOSPauseCoordinator.intervalEnded(activity)
+            assert(shield("group") == nil, "A callback at the start is not the end")
+            advance(length - 1)
+            IOSPauseCoordinator.intervalEnded(.init("slowth.pause.other"))
+            assert(shield("group") == nil, "Another pause's end changes nothing")
+            IOSPauseCoordinator.intervalEnded(activity)
+            assert(shield("group") == group.applicationTokens, "An early end callback must restore protection")
+            assert(DeviceActivityCenter.monitored.isEmpty)
+            try check(IOSPauseCoordinator.presentationSnapshot().spent.values.reduce(0, +) == 1)
+
+            // The wall clock was corrected forward: the callback is on time by the
+            // wall, but two seconds of the pause remain on the continuous clock.
+            activity = try pausedGroup()
+            CoordinatorTestEnvironment.now.wall += length
+            CoordinatorTestEnvironment.now.continuous += length - 2
+            IOSPauseCoordinator.intervalEnded(activity)
+            assert(shield("group") == group.applicationTokens)
+
+            // The first callback is lost or can't open storage: the backup restores.
+            activity = try pausedGroup()
+            let backup = DeviceActivityName(activity.rawValue + ".backup")
+            assert(DeviceActivityCenter.monitored == [activity.rawValue, backup.rawValue])
+            IOSPauseCoordinator.callback(backup)
+            assert(shield("group") == nil)
+            advance(length)
+            let storage = CoordinatorTestEnvironment.databaseURL
+            CoordinatorTestEnvironment.databaseURL = root.appendingPathComponent("missing/state.sqlite")
+            IOSPauseCoordinator.intervalEnded(activity)
+            assert(shield("group") == nil)
+            CoordinatorTestEnvironment.databaseURL = storage
+            advance(BlockingPauseMonitor.backupDelay)
+            IOSPauseCoordinator.intervalEnded(backup)
+            assert(shield("group") == group.applicationTokens)
+
+            // Far too early: the pause goes on and the later end still restores.
+            activity = try pausedGroup()
+            advance(length - 10)
+            assert(IOSPauseCoordinator.intervalEnded(activity) == .tooEarly && shield("group") == nil)
+            advance(10 + BlockingPauseMonitor.backupDelay)
+            assert(IOSPauseCoordinator.intervalEnded(backup) == .restored)
+            assert(shield("group") == group.applicationTokens)
+
+            // Leaving Slowth with no soft app must not cancel the running pause's end.
+            activity = try pausedGroup()
+            CoordinatorTestEnvironment.inExtension = false
+            BlockingCoordinator.hostClosed(facebookSupported: true, xSupported: true)
+            assert(DeviceActivityCenter.monitored == [activity.rawValue, backup.rawValue],
+                   "Slowth in the background keeps the end of the pause registered")
+            advance(length)
+            assert(IOSPauseCoordinator.intervalEnded(activity) == .restored)
+            assert(shield("group") == group.applicationTokens, "The pause ends with Slowth never reopened")
+
+            // Storage stays unreadable: the last end protects without it.
+            activity = try pausedGroup()
+            advance(length + BlockingPauseMonitor.backupDelay)
+            CoordinatorTestEnvironment.databaseURL = root.appendingPathComponent("missing/state.sqlite")
+            assert(IOSPauseCoordinator.intervalEnded(activity) == .storageFailed && shield("group") == nil)
+            assert(IOSPauseCoordinator.intervalEnded(backup) == .failedClosed)
+            assert(shield("group") == group.applicationTokens)
+
+            // A finished pause: its leftover backup never blocks without the ledger.
+            activity = try pausedGroup()
+            advance(length)
+            assert(IOSPauseCoordinator.intervalEnded(activity) == .restored)
+            ManagedSettingsStore(named: .init("RealtimeShield.group")).shield.applications = nil // e.g. a soft session
+            CoordinatorTestEnvironment.databaseURL = root.appendingPathComponent("missing/state.sqlite")
+            assert(IOSPauseCoordinator.intervalEnded(backup) == .storageFailed && shield("group") == nil)
+
+            // Back to back: late ends of the first pause never touch the second.
+            activity = try pausedGroup()
+            advance(length)
+            CoordinatorTestEnvironment.inExtension = false
+            try IOSPauseCoordinator.startApplication(target: "apps", id: "next-\(seconds)")
+            CoordinatorTestEnvironment.inExtension = true
+            assert(IOSPauseCoordinator.intervalEnded(activity) == .alreadyEnded)
+            assert(IOSPauseCoordinator.intervalEnded(backup) == .alreadyEnded && shield("group") == nil)
+            let current = CoordinatorTestEnvironment.databaseURL
+            CoordinatorTestEnvironment.databaseURL = root.appendingPathComponent("missing/state.sqlite")
+            assert(IOSPauseCoordinator.intervalEnded(backup) == .storageFailed && shield("group") == nil)
+            CoordinatorTestEnvironment.databaseURL = current
+            advance(length)
+            assert(IOSPauseCoordinator.intervalEnded(.init("slowth.pause.next-\(seconds)")) == .restored)
+            assert(shield("group") == group.applicationTokens)
+        }
+        // No room for the backup: the pause still starts and ends.
+        reset()
+        SharedStore.state.broadcastActive = false
+        DeviceActivityCenter.schedules = [:]
+        for index in 0..<19 { DeviceActivityCenter.schedules["other-\(index)"] =
+            DeviceActivitySchedule(intervalStart: .init(), intervalEnd: .init(), repeats: true) }
+        try IOSPauseCoordinator.startApplication(target: "youtube", id: "no-backup")
+        assert(shield("youtube") == nil && DeviceActivityCenter.monitored.count == 20)
+        advance(180)
+        // The only end there will be: protect even if storage can't be read.
+        let readable = CoordinatorTestEnvironment.databaseURL
+        CoordinatorTestEnvironment.databaseURL = root.appendingPathComponent("missing/state.sqlite")
+        assert(IOSPauseCoordinator.intervalEnded(.init("slowth.pause.no-backup")) == .failedClosed)
+        assert(shield("youtube") == ["youtube-original"])
+        CoordinatorTestEnvironment.databaseURL = readable
+        IOSPauseCoordinator.intervalEnded(.init("slowth.pause.no-backup"))
+        assert(shield("youtube") == ["youtube-original"] && DeviceActivityCenter.monitored.count == 19)
+        DeviceActivityCenter.schedules = [:]
+        print("PASS: an early, shifted or lost end callback restores protection with Slowth closed")
 
         #if DEBUG
         // Debug blocking override: one clock for the window and the pause ledger.

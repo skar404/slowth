@@ -105,6 +105,7 @@ Safari retains its existing quota/prepare/acknowledge interface.
 | Completed rest with healthy active recording | Commit release, then clear with fixed three-second grace |
 | Recording startup/resume | Commit fresh grace; faults still block |
 | Expired pause, stale recorder intent | Restore protection |
+| Pause ends with Slowth closed, recording off | The end callback restores protection, or a backup end 30 s later |
 | TikTok or Snapchat | Protect independently of recording; a valid pause can open |
 | Soft YouTube, Slowth foreground | Open, cancel previous monitor |
 | Soft YouTube, leaving Slowth | Arm a fresh one-second usage monitor |
@@ -123,6 +124,18 @@ The historical store names `RealtimeShield.<target>`, SQLite location and
 single-row encoding, settings keys, generations and revision binding are unchanged.
 Persist a grant before clearing Shield; then recheck it in a separate transaction.
 Soft callbacks also retain the foreground/generation check after writing Shield.
+
+## Did iOS end the pause?
+
+Stop monitors only with `DeviceActivityCenter.stopOnly`: Apple's `stopMonitoring([])`
+stops every activity of the app, running pauses included.
+
+`DeviceActivityMonitorExtension` logs every start and end it gets (subsystem
+`com.slowth.realtimeshield`, category `DeviceActivity`, Release included): a random
+pause ID, which monitor (`.backup` or the main one) and the outcome
+`restored`, `alreadyEnded`, `tooEarly`, `storageFailed` or `failedClosed`.
+No line after the start means iOS delivered nothing. With the iPhone connected:
+`scripts/collect_realtime_shield_logs.sh 30m` (asks for the Mac password).
 
 ## Changing a rule
 

@@ -87,7 +87,7 @@ enum SoftYouTubeActivityMonitoring {
                 || activity.rawValue == retiredInstagramActivityName
         }
         if !activities.isEmpty {
-            center.stopMonitoring(activities)
+            center.stopOnly(activities)
             RTLog.activityMonitor.notice(
                 "Stopped \(activities.count, privacy: .public) soft/retired monitor(s)"
             )
@@ -113,7 +113,7 @@ enum SoftYouTubeActivityMonitoring {
     }
 
     static func stop(activity: DeviceActivityName, generation: String) {
-        DeviceActivityCenter().stopMonitoring([activity])
+        DeviceActivityCenter().stopOnly([activity])
         _ = SharedStore.clearSoftYouTubeMonitorGeneration(ifMatching: generation)
     }
 }
@@ -146,7 +146,7 @@ enum GroupedSoftActivityMonitoring {
     }
     static func stop(generation: String? = nil) {
         let center = DeviceActivityCenter()
-        center.stopMonitoring(center.activities.filter {
+        center.stopOnly(center.activities.filter {
             generation == nil
                 ? $0.rawValue.hasPrefix(prefix) : $0.rawValue == prefix + generation!
         })

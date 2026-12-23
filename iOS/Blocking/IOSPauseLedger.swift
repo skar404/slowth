@@ -46,6 +46,12 @@ struct IOSPauseLease: Codable {
         return now.boot != started.boot || elapsed < 0 || elapsed >= effectiveDuration ||
             abs((now.wall - started.wall) - elapsed) > 3
     }
+    /// The system's end callback can arrive a moment early and is not repeated.
+    /// The allowance is short so a pause is never noticeably cut.
+    static let endTolerance: TimeInterval = 5
+    func endsWithInterval(_ now: IOSPauseClock) -> Bool {
+        expired(now) || now.continuous - started.continuous >= effectiveDuration - Self.endTolerance
+    }
 }
 
 /// Mandatory detection rest; independent of pause quotas and strict-mode policy.

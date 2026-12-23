@@ -36,6 +36,17 @@ class PauseResourcesTests(unittest.TestCase):
             self.assertIn('ns.getStateCached(site)', (bundle / 'background.js').read_text())
         self.assertEqual(originals, {name: (source / name).read_bytes() for name in originals})
 
+    def test_monitors_are_stopped_only_by_name(self):
+        # stopMonitoring([]) stops every activity, including a running pause's end.
+        folders = ('iOS', 'Shared', 'RealtimeShield', 'DeviceActivityIOS', 'ShieldActionIOS',
+                   'ShieldConfigIOS', 'PauseActivityIOS')
+        calls = [(path.name, line.strip()) for folder in folders
+                 for path in (ROOT / folder).rglob('*.swift')
+                 for line in path.read_text().splitlines()
+                 if 'stopMonitoring(' in line and not line.strip().startswith('//')]
+        self.assertEqual(calls, [('BlockingPauseMonitor.swift',
+                                  'if !names.isEmpty { stopMonitoring(names) }')])
+
     def test_changed_integration_anchor_fails_closed(self):
         from prepare_ios_pause_resources import replace_once
         for text in ('missing', 'anchor anchor'):

@@ -415,7 +415,7 @@ enum IOSPauseCoordinator {
             write(target, selection: enabled(target, state: state) && protectionAuthorized(state)
                 ? decoded(selection(target, state: state)) : nil)
         }
-        if let endedID { BlockingPauseMonitor.stop([DeviceActivityName(activityPrefix + endedID)]) }
+        if let endedID { BlockingPauseMonitor.stopPause(endedID) }
         refreshLiveActivity()
     }
 
@@ -521,7 +521,7 @@ enum IOSPauseCoordinator {
                 write(target, selection: nil)
             }
         }
-        if let endedID { BlockingPauseMonitor.stop([DeviceActivityName(activityPrefix + endedID)]) }
+        if let endedID { BlockingPauseMonitor.stopPause(endedID) }
     }
 
     static func selection(_ target: String, state: SharedState) -> Data? {
@@ -616,6 +616,7 @@ enum IOSPauseCoordinator {
         if lease.kind == "application" && !enforceApplications { return }
         if lease.phase != "preparing" { restore(lease, state: state, rest: ledger.detectionRests?[lease.target], inferenceFailed: ledger.inferenceFailed(lease.target, selection: selection(lease.target, state: state))) }
         ledger.finish(now: now)
+        BlockingPauseMonitor.finished(lease.id)
     }
 
     static func snapshot(enforceApplications: Bool = true) throws -> IOSPauseLedger {
@@ -791,10 +792,9 @@ enum IOSPauseCoordinator {
             return ledger.lease!
         }
         AppGroup.defaults.set(true, forKey: "pause.hasStarted")
-        let name = DeviceActivityName(activityPrefix + id)
         var mayHaveGranted = false
         do {
-            try BlockingPauseMonitor.start(name, lease: lease)
+            try BlockingPauseMonitor.start(lease)
             try db.transaction { ledger in
                 guard let current = ledger.lease, current.id == id, valid(current, state: SharedStore.snapshot()) else { throw IOSPauseError.stale }
                 try ledger.activate(id, now: clock(), strict: strictModeBlocksPauses(SharedStore.snapshot()))
@@ -810,7 +810,7 @@ enum IOSPauseCoordinator {
             let original = error
             // If compensation fails, retain the monitor and durable lease for retry.
             if (try? finish(id: id, refundKnownNonGrant: !mayHaveGranted)) != nil {
-                BlockingPauseMonitor.stop([name])
+                BlockingPauseMonitor.stopPause(id)
             }
             throw original
         }
@@ -831,9 +831,12 @@ enum IOSPauseCoordinator {
                 inferenceFailed: ledger.inferenceFailed(lease.target, selection: selection(lease.target, state: state)))
             ledger.finish(now: clock(), refundKnownNonGrant: refundKnownNonGrant)
         }
-        BlockingPauseMonitor.stop([DeviceActivityName(activityPrefix + id)])
+        BlockingPauseMonitor.stopPause(id)
         refreshLiveActivity()
     }
+
+    /// What the end of a pause's interval did; logged by the monitor extension.
+    enum IntervalEnd: String { case restored, alreadyEnded, tooEarly, storageFailed, failedClosed }
 
     static func callback(_ activity: DeviceActivityName) {
         #if DEBUG
@@ -844,6 +847,49 @@ enum IOSPauseCoordinator {
         #endif
         guard activity.rawValue.hasPrefix(activityPrefix) else { return }
         _ = try? snapshot()
+    }
+
+    /// With recording off, the end of the interval is the only thing that wakes
+    /// Slowth to restore protection, and each end is delivered once. Requiring the
+    /// exact deadline left apps open when it came a moment early or the wall clock
+    /// had been corrected by a second or two. Only the named pause is finished.
+    @discardableResult
+    static func intervalEnded(_ activity: DeviceActivityName) -> IntervalEnd? {
+        guard let id = BlockingPauseMonitor.pauseID(activity) else { callback(activity); return nil }
+        do {
+            let result = try database().transaction { ledger -> IntervalEnd in
+                let now = clock()
+                guard let lease = ledger.lease, lease.id == id else {
+                    reconcile(&ledger, now: now, enforceApplications: true)
+                    return .alreadyEnded
+                }
+                guard lease.endsWithInterval(now) else { return .tooEarly }
+                let state = SharedStore.snapshot()
+                restore(lease, state: state, rest: ledger.detectionRests?[lease.target],
+                    inferenceFailed: ledger.inferenceFailed(lease.target, selection: selection(lease.target, state: state)))
+                ledger.finish(now: now)
+                return .restored
+            }
+            // Too early keeps the later end registered.
+            if result == .restored { BlockingPauseMonitor.stopPause(id) }
+            refreshLiveActivity()
+            return result
+        } catch {
+            // The later end tries again. After it nothing else would, so protect
+            // without the ledger; the unread lease is reconciled on the next access.
+            // A leftover end of a finished or earlier pause must change nothing.
+            guard BlockingPauseMonitor.isLastEnd(activity) else { return .storageFailed }
+            let state = SharedStore.snapshot()
+            guard protectionAuthorized(state) else { return .storageFailed }
+            var protected = false
+            for target in apps where PauseOnlyApps.contains(target) || !state.broadcastActive {
+                if enabled(target, state: state), let selected = decoded(selection(target, state: state)) {
+                    write(target, selection: selected, allowSoftDeferral: false)
+                    protected = true
+                }
+            }
+            return protected ? .failedClosed : .storageFailed
+        }
     }
 
     static func prepareSafari(target: String, id: String) throws {
