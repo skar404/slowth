@@ -117,6 +117,50 @@ enum SoftYouTubeActivityMonitoring {
         _ = SharedStore.clearSoftYouTubeMonitorGeneration(ifMatching: generation)
     }
 }
+/// While a recording runs, selected apps are open and only the recorder closes them.
+/// If iOS kills it, or the phone restarts, nothing else wakes Slowth. So one minute
+/// of use of those apps wakes the monitor extension, which checks the recorder.
+enum RecordingWatchMonitoring {
+    static let prefix = "recordingWatch.v1."
+    static func owns(_ activity: DeviceActivityName) -> Bool { activity.rawValue.hasPrefix(prefix) }
+
+    static func start() {
+        stop()
+        let state = SharedStore.snapshot()
+        var applications = Set<ApplicationToken>()
+        var categories = Set<ActivityCategoryToken>()
+        for target in IOSPauseCoordinator.apps {
+            guard let data = IOSPauseCoordinator.selection(target, state: state),
+                  let selection = try? JSONDecoder().decode(FamilyActivitySelection.self, from: data) else { continue }
+            applications.formUnion(selection.applicationTokens)
+            categories.formUnion(selection.categoryTokens)
+        }
+        guard !applications.isEmpty || !categories.isEmpty else { return }
+        let threshold = DateComponents(minute: 1)
+        let event: DeviceActivityEvent
+        if #available(iOS 17.4, *) {
+            event = DeviceActivityEvent(applications: applications, categories: categories,
+                                        threshold: threshold, includesPastActivity: false)
+        } else {
+            event = DeviceActivityEvent(applications: applications, categories: categories, threshold: threshold)
+        }
+        let schedule = DeviceActivitySchedule(intervalStart: DateComponents(hour: 0, minute: 0, second: 0),
+            intervalEnd: DateComponents(hour: 23, minute: 59, second: 59), repeats: true)
+        BlockingPauseMonitor.stopEnded()
+        do {
+            // Fresh names give every check its own counter.
+            let id = UUID().uuidString
+            try DeviceActivityCenter().startMonitoring(.init(prefix + id), during: schedule, events: [.init(id): event])
+        } catch {
+            RTLog.activityMonitor.error("Could not arm the recording watch: \(String(describing: error), privacy: .public)")
+        }
+    }
+    static func stop() {
+        let center = DeviceActivityCenter()
+        center.stopOnly(center.activities.filter(owns))
+    }
+}
+
 /// A single activity owns one independently consumed event per soft app.
 enum GroupedSoftActivityMonitoring {
     static let prefix = "groupedSoft.v2."

@@ -17,7 +17,7 @@ enum BroadcastAutoLaunch {
     private static let expiry: TimeInterval = 6
 
     static func request() {
-        guard !AppGroup.defaults.bool(forKey: SharedStoreKey.broadcastActive),
+        guard !RecordingLiveness.isActive(AppGroup.defaults),
               SharedStore.hasRecordingSelection() else { requestedAt = nil; return }
         requestedAt = Date()
     }
@@ -25,7 +25,7 @@ enum BroadcastAutoLaunch {
     fileprivate static func take() -> Bool {
         guard let requestedAt else { return false }
         let age = Date().timeIntervalSince(requestedAt)
-        if age > expiry || AppGroup.defaults.bool(forKey: SharedStoreKey.broadcastActive) {
+        if age > expiry || RecordingLiveness.isActive(AppGroup.defaults) {
             self.requestedAt = nil
             return false
         }
@@ -40,7 +40,7 @@ private final class ChromeHidingBroadcastPickerView: RPSystemBroadcastPickerView
     private var readinessTimer: Timer?
 
     private func refreshReadiness() {
-        let active = AppGroup.defaults.bool(forKey: SharedStoreKey.broadcastActive)
+        let active = RecordingLiveness.isActive(AppGroup.defaults)
         let enabled = active || (hostEnabled && SharedStore.hasRecordingSelection())
         isUserInteractionEnabled = enabled
         alpha = enabled ? 1 : 0.4

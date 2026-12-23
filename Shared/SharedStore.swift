@@ -495,7 +495,7 @@ enum SharedStore {
         let realtimeXReelsBlockingEnabled = requestedXReelsBlocking && hasValidXSelection
         if !hasValidXSelection { d.set(false, forKey: SharedStoreKey.realtimeXReelsBlockingEnabled) }
 
-        let broadcastActive = d.bool(forKey: SharedStoreKey.broadcastActive)
+        let broadcastActive = RecordingLiveness.isActive(d)
 
         func date(forKey key: String) -> Date? {
             let ts = d.double(forKey: key)

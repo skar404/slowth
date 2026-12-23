@@ -300,6 +300,7 @@ targets:
         excludes: ["Info.plist"]
       - path: iOS/Pause/PauseActivityAttributes.swift
       - path: Shared/WebAppService.swift
+      - path: Shared/RecordingLiveness.swift
       - path: Shared/AppGroup.swift
       - path: iOS/Views/MonitoringRing.swift
       - path: iOS/PauseActivityCard.swift
@@ -464,6 +465,10 @@ targets:
       - path: Shared/AppGroup.swift
         buildPhase: sources
       - path: Shared/FeatureFlags.swift
+        buildPhase: sources
+      - path: Shared/RecordingHealthProbe.swift
+        buildPhase: sources
+      - path: Shared/RecordingLiveness.swift
         buildPhase: sources
       - path: Shared/RealtimeShieldLog.swift
         buildPhase: sources

@@ -86,6 +86,37 @@ struct RecordingHealthProbeTests {
         flock(descriptor, LOCK_UN)
         close(descriptor)
         assert(defaults.bool(forKey: "broadcastActive"))
+        // A recorder killed without a callback stops counting as active on its own.
+        let alive = try store.start(uptime: 1000)
+        assert(RecordingLiveness.isActive(defaults, now: 1015))
+        assert(!RecordingLiveness.isActive(defaults, now: 1015.1))
+        try check(try store.respond(session: alive, uptime: 1010))
+        assert(RecordingLiveness.isActive(defaults, now: 1025))
+        // The phone restarted: uptime began again.
+        assert(!RecordingLiveness.isActive(defaults, now: 40))
+        try check(try store.declareDeadIfSilent(settle: 0, uptime: { 1025 }) == .alive)
+        // Asleep with the phone, then reporting again: not dead.
+        var reads = 0
+        try check(try store.declareDeadIfSilent(settle: 0, uptime: { reads += 1; return reads == 1 ? 2000 : 1011 }) == .alive)
+        assert(defaults.bool(forKey: "broadcastActive"))
+        try check(try store.declareDeadIfSilent(settle: 0, uptime: { 2000 }) == .dead)
+        assert(!defaults.bool(forKey: "broadcastActive"))
+        try check(try !store.respond(session: alive, uptime: 2001))
+        try check(try store.declareDeadIfSilent(settle: 0, uptime: { 2000 }) == .stopped)
+        // Started by an older version: no heartbeat, so only the foreground check judges it.
+        defaults.set(true, forKey: "broadcastActive")
+        defaults.removeObject(forKey: RecordingLiveness.beatKey)
+        assert(RecordingLiveness.isActive(defaults, now: 9999))
+
+        // Stopping while another process holds the lock still turns the flag off,
+        // but never for a newer recording.
+        let stopping = try store.start()
+        let holder = open(lock.path, O_RDWR)
+        assert(holder >= 0 && flock(holder, LOCK_EX) == 0)
+        assert(!store.stopForGood(session: "older") && defaults.bool(forKey: "broadcastActive"))
+        assert(store.stopForGood(session: stopping) && !defaults.bool(forKey: "broadcastActive"))
+        flock(holder, LOCK_UN); close(holder)
+
         var window = RecordingHealthWindow()
         assert(!window.observe(active: true, now: 0))
         assert(window.observe(active: true, now: 0.25))

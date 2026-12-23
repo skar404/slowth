@@ -1,5 +1,6 @@
 // Compiles the production coordinator on macOS with only OS boundaries replaced.
 import Foundation
+import os
 
 enum CoordinatorTestEnvironment {
     static var now = IOSPauseClock(wall: 1_792_000_000, continuous: 1000, boot: "test")
@@ -132,6 +133,23 @@ enum GroupedApps {
     }
 }
 enum DeviceActivityEvent { struct Name { let rawValue: String; init(_ value: String) { rawValue = value } } }
+enum RTLog { static let activityMonitor = Logger(subsystem: "slowth.tests", category: "monitor") }
+enum RecordingWatchMonitoring {
+    static var armed = false
+    static func owns(_ activity: DeviceActivityName) -> Bool { activity.rawValue.hasPrefix("recordingWatch.") }
+    static func start() { armed = true }
+    static func stop() { armed = false }
+}
+struct RecordingHealthStore {
+    enum Liveness { case alive, stopped, dead }
+    static var liveness: Liveness? = .alive
+    static func shared() throws -> Self { .init() }
+    func declareDeadIfSilent() throws -> Liveness {
+        guard let value = Self.liveness else { throw IOSPauseError.storage }
+        if value == .dead { SharedStore.state.broadcastActive = false }
+        return value
+    }
+}
 enum GroupedSoftActivityMonitoring {
     static var fails = false
     static func start(_ session: GroupedSoftSession<String>) -> Bool { !fails }
@@ -1165,6 +1183,31 @@ enum DebugMode { static var isEnabled = true }
             advance(length)
             assert(IOSPauseCoordinator.intervalEnded(.init("slowth.pause.next-\(seconds)")) == .restored)
             assert(shield("group") == group.applicationTokens)
+        }
+        // The recorder died without a callback while selected apps were open.
+        for usesSettings in [true, false] {
+            reset()
+            GroupedApps.isEnabled = true
+            GroupedApps.usesAppSettings = usesSettings
+            GroupedApps.data = try JSONEncoder().encode(group)
+            BlockingCoordinator.hostOpened(facebookSupported: true, xSupported: true)
+            BlockingCoordinator.hostClosed(facebookSupported: true, xSupported: true)
+            ManagedSettingsApplier.clear(surface: .apps)
+            assert(shield("group") == nil)
+            func minuteOfUse() { BlockingCoordinator.usageThreshold(.init("any"), activity: .init("recordingWatch.v1.any")) }
+            RecordingWatchMonitoring.armed = false
+            RecordingHealthStore.liveness = .alive
+            minuteOfUse()
+            assert(RecordingWatchMonitoring.armed && shield("group") == nil, "A live recording keeps being watched")
+            RecordingWatchMonitoring.armed = false
+            RecordingHealthStore.liveness = nil
+            minuteOfUse()
+            assert(RecordingWatchMonitoring.armed && shield("group") == nil, "Unreadable storage proves nothing")
+            RecordingHealthStore.liveness = .dead
+            minuteOfUse()
+            assert(!RecordingWatchMonitoring.armed)
+            assert(shield("group") == group.applicationTokens, "A dead recording must not leave apps open")
+            RecordingHealthStore.liveness = .alive
         }
         // No room for the backup: the pause still starts and ends.
         reset()

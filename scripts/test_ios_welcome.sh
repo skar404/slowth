@@ -6,7 +6,7 @@ trap 'rm -rf "$output"' EXIT
 for mode in Release Debug; do
     flags=(-DRECORDING_SELECTION_TESTS -module-cache-path "$output/cache")
     if [[ "$mode" == Debug ]]; then flags+=(-DDEBUG); fi
-    xcrun swiftc "${flags[@]}" Shared/AppLocalization.swift Shared/WebSettingsNotifications.swift Shared/SharedStore.swift \
+    xcrun swiftc "${flags[@]}" Shared/AppLocalization.swift Shared/WebSettingsNotifications.swift Shared/SharedStore.swift Shared/RecordingLiveness.swift \
         Shared/RecordingAdmission.swift iOS/IOSWelcomeEligibility.swift tests/IOSWelcomeTests.swift \
         -o "$output/welcome"
     "$output/welcome"
@@ -23,7 +23,7 @@ for name in ['broadcastStarted', 'broadcastResumed']:
                    'loadClassifier()', 'IOSPauseCoordinator.beginRecordingGrace()', 'startRestWatchdog()']:
         assert gate < body.index(effect), (name, effect)
 body = s.split('override func broadcastFinished', 1)[1].split('override func ', 1)[0]
-assert body.index('guard admission.admitted else { return }') < body.index('RecordingHealthStore.shared().stop(session: session)')
+assert body.index('guard admission.admitted else { return }') < body.index('RecordingHealthStore.shared().stopForGood(session: session)')
 body = s.split('override func processSampleBuffer', 1)[1]
 assert body.index('guard admission.active,') < body.index('let sharedState = SharedStore.snapshot()')
 print('ReplayKit admission wiring checks passed')

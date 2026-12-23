@@ -21,7 +21,7 @@ phase() {
     printf '[webapps] %s completed in %ss\n' "$label" "$((SECONDS - started))"
 }
 phase 'Compile contracts' xcrun swiftc Shared/AppLocalization.swift Shared/WebSettingsNotifications.swift \
-  Shared/SharedStore.swift Shared/WebAppService.swift Shared/WebAppProfile.swift \
+  Shared/SharedStore.swift Shared/RecordingLiveness.swift Shared/WebAppService.swift Shared/WebAppProfile.swift \
   Shared/WebAppsRouter.swift Extension/NativeExtensionMessageHandler.swift \
   WebExt/tests/WebAppsTests.swift -o "$output/contracts"
 phase 'Run contracts' "$output/contracts"

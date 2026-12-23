@@ -137,7 +137,24 @@ enum BlockingCoordinator {
         }
     }
 
+    /// One minute of selected apps passed since the last check of the recorder.
+    static func checkRecording() {
+        let liveness: RecordingHealthStore.Liveness
+        // Unreadable storage proves nothing: look again after another minute.
+        do { liveness = try RecordingHealthStore.shared().declareDeadIfSilent() } catch { liveness = .alive }
+        switch liveness {
+        case .alive: RecordingWatchMonitoring.start()
+        case .stopped: RecordingWatchMonitoring.stop()
+        case .dead:
+            RecordingWatchMonitoring.stop()
+            _ = recordingStopped(SharedStore.snapshot())
+            enforceAtRest(SharedStore.snapshot(), facebookSupported: true, xSupported: true)
+            RTLog.activityMonitor.notice("Recording died without a callback — protection restored")
+        }
+    }
+
     static func usageThreshold(_ event: DeviceActivityEvent.Name, activity: DeviceActivityName) {
+        if RecordingWatchMonitoring.owns(activity) { checkRecording(); return }
         if let generation = GroupedSoftActivityMonitoring.generation(activity) {
             if (try? IOSPauseCoordinator.groupedSoftThreshold(generation: generation, event: event.rawValue)) == true {
                 GroupedSoftActivityMonitoring.stop(generation: generation)

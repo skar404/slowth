@@ -47,9 +47,16 @@ struct RecordingHealthStore {
         return try work()
     }
 
-    func start() throws -> String {
+    private func beat(_ now: TimeInterval) {
+        // Four calls a second; one saved beat a second is enough.
+        if let last = defaults.object(forKey: RecordingLiveness.beatKey) as? Double, now >= last, now - last < 1 { return }
+        defaults.set(now, forKey: RecordingLiveness.beatKey)
+    }
+
+    func start(uptime: TimeInterval = RecordingLiveness.uptime()) throws -> String {
         try locked {
             let session = UUID().uuidString
+            defaults.set(uptime, forKey: RecordingLiveness.beatKey)
             defaults.set(session, forKey: Self.sessionKey)
             defaults.set(true, forKey: "broadcastActive")
             defaults.set(false, forKey: "youtubeShieldRestoreDeferred")
@@ -69,10 +76,46 @@ struct RecordingHealthStore {
         }
     }
 
-    func respond(session: String) throws -> Bool {
+    /// The recorder is going away and gets no second chance: a busy lock must not
+    /// leave the flag on. Another recording's session is still never touched.
+    func stopForGood(session: String) -> Bool {
+        for _ in 0..<4 {
+            do { return try stop(session: session) }
+            catch StorageError.busy { continue }
+            catch { break }
+        }
+        defaults.synchronize()
+        guard defaults.string(forKey: Self.sessionKey) == session else { return false }
+        defaults.set(false, forKey: "broadcastActive")
+        defaults.synchronize()
+        return true
+    }
+
+    enum Liveness { case alive, stopped, dead }
+    /// For a process that wakes without Slowth. `settle` lets a recorder that slept
+    /// with the phone report again before it is declared dead.
+    func declareDeadIfSilent(settle: TimeInterval = 2,
+                             uptime: () -> TimeInterval = RecordingLiveness.uptime) throws -> Liveness {
+        defaults.synchronize()
+        guard defaults.bool(forKey: "broadcastActive") else { return .stopped }
+        guard RecordingLiveness.isStale(defaults, now: uptime()) else { return .alive }
+        if settle > 0 { Thread.sleep(forTimeInterval: settle) }
+        return try locked {
+            guard defaults.bool(forKey: "broadcastActive") else { return .stopped }
+            guard RecordingLiveness.isStale(defaults, now: uptime()) else { return .alive }
+            defaults.set(false, forKey: "broadcastActive")
+            defaults.removeObject(forKey: Self.sessionKey)
+            defaults.set(false, forKey: "youtubeShieldRestoreDeferred")
+            record("declared-dead")
+            return .dead
+        }
+    }
+
+    func respond(session: String, uptime: TimeInterval = RecordingLiveness.uptime()) throws -> Bool {
         try locked {
             guard defaults.bool(forKey: "broadcastActive"),
                   defaults.string(forKey: Self.sessionKey) == session else { return false }
+            beat(uptime)
             if let id = defaults.string(forKey: Self.requestKey),
                defaults.string(forKey: Self.responseKey) != id {
                 defaults.set(id, forKey: Self.responseKey)

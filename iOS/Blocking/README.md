@@ -106,6 +106,7 @@ Safari retains its existing quota/prepare/acknowledge interface.
 | Recording startup/resume | Commit fresh grace; faults still block |
 | Expired pause, stale recorder intent | Restore protection |
 | Pause ends with Slowth closed, recording off | The end callback restores protection, or a backup end 30 s later |
+| Recorder killed or phone restarted, no callback | Its heartbeat goes stale after 15 s and it no longer counts as recording; a minute of use of selected apps wakes the monitor extension, which restores protection |
 | TikTok or Snapchat | Protect independently of recording; a valid pause can open |
 | Soft YouTube, Slowth foreground | Open, cancel previous monitor |
 | Soft YouTube, leaving Slowth | Arm a fresh one-second usage monitor |
