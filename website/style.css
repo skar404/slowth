@@ -245,6 +245,7 @@ figcaption { padding-inline: 1.25rem; text-align: center; }
 .tiktok { --icon: url('img/optimized/apps/tiktok-96.webp'); }
 .facebook { --icon: url('img/optimized/apps/facebook-96.webp'); }
 .x { --icon: url('img/optimized/apps/x-96.webp'); }
+.snapchat { --icon: url('img/optimized/apps/snapchat-48.webp'); }
 .brand {
   display: inline-flex;
   align-items: center;
