@@ -142,7 +142,7 @@ enum RTLog { static let activityMonitor = Logger(subsystem: "slowth.tests", cate
 enum RecordingWatchMonitoring {
     static var armed = false
     static func owns(_ activity: DeviceActivityName) -> Bool { activity.rawValue.hasPrefix("recordingWatch.") }
-    static func start() { armed = true }
+    static func start(replacing fired: DeviceActivityName? = nil) { armed = true }
     static func stop() { armed = false }
     static func stop(_ activity: DeviceActivityName) { armed = false }
 }
@@ -1222,6 +1222,33 @@ enum DebugMode { static var isEnabled = true }
         assert(GroupedApps.softSession!.generation == onScreen.generation, "An unused session isn't closed and reopened")
         BlockingCoordinator.usageThreshold(.init(onScreen.events.first!.key), activity: .init("groupedSoft.v2." + onScreen.generation))
         assert(shield("group") == group.applicationTokens)
+        // Used one of two soft apps: the other, maybe playing, is never closed meanwhile.
+        GroupedApps.softTokens = ["youtube-original", "arbitrary-app"]
+        BlockingCoordinator.hostOpened(facebookSupported: true, xSupported: true)
+        let both = GroupedApps.softSession!
+        let used = both.events.first { $0.value == "youtube-original" }!.key
+        BlockingCoordinator.usageThreshold(.init(used), activity: .init("groupedSoft.v2." + both.generation))
+        assert(shield("group") == ["instagram-original", "youtube-original"])
+        BlockingCoordinator.hostOpened(facebookSupported: true, xSupported: true)
+        assert(GroupedSoftActivityMonitoring.shieldAtStart == ["instagram-original", "youtube-original"])
+        assert(shield("group") == ["instagram-original"] && GroupedApps.softSession!.generation != both.generation)
+        assert(GroupedSoftActivityMonitoring.armed == GroupedApps.softSession!.generation)
+        // Killed before the new monitor was armed: the old one still closes everything.
+        var interrupted = GroupedApps.softSession!
+        interrupted.pending = true; interrupted.kept = ["arbitrary-app"]
+        GroupedApps.softSession = interrupted
+        BlockingCoordinator.usageThreshold(.init("old"), activity: .init("groupedSoft.v2." + both.generation))
+        assert(shield("group") == group.applicationTokens && GroupedApps.softSession == nil)
+        // Storage is busy when the only event comes: closed, and armed anew next time.
+        BlockingCoordinator.hostOpened(facebookSupported: true, xSupported: true)
+        let busy = GroupedApps.softSession!, softStorage = CoordinatorTestEnvironment.databaseURL
+        CoordinatorTestEnvironment.databaseURL = root.appendingPathComponent("missing/state.sqlite")
+        BlockingCoordinator.usageThreshold(.init(busy.events.keys.first!), activity: .init("groupedSoft.v2." + busy.generation))
+        CoordinatorTestEnvironment.databaseURL = softStorage
+        assert(shield("group") == group.applicationTokens && GroupedApps.softSession == nil)
+        BlockingCoordinator.hostOpened(facebookSupported: true, xSupported: true)
+        assert(shield("group") == ["instagram-original"])
+        GroupedSoftActivityMonitoring.armed = nil
         // No room for the monitor: soft apps stay blocked instead of open unwatched.
         GroupedSoftActivityMonitoring.fails = true
         BlockingCoordinator.hostOpened(facebookSupported: true, xSupported: true)

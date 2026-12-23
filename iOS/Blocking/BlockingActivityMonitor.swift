@@ -128,8 +128,11 @@ enum RecordingWatchMonitoring {
     private static let missingKey = "recordingWatch.missing"
     static var isMissing: Bool { AppGroup.defaults.bool(forKey: missingKey) }
 
-    /// The previous watch goes only after the new one is registered.
-    static func start() {
+    /// The previous watch goes only after the new one is registered, and only the ones
+    /// seen before it: two processes doing this at once must not stop each other's.
+    /// One that already fired protects nothing, so it first frees its slot.
+    static func start(replacing fired: DeviceActivityName? = nil) {
+        if let fired { stop(fired) }
         let state = SharedStore.snapshot()
         var applications = Set<ApplicationToken>()
         var categories = Set<ActivityCategoryToken>()
@@ -161,9 +164,10 @@ enum RecordingWatchMonitoring {
             // Fresh names give every check its own counter.
             let id = UUID().uuidString
             let center = DeviceActivityCenter(), name = DeviceActivityName(prefix + id)
+            let previous = center.activities.filter(owns)
             try center.startMonitoring(name, during: schedule, events: [.init(id): event])
             AppGroup.defaults.removeObject(forKey: missingKey)
-            center.stopOnly(center.activities.filter { owns($0) && $0 != name })
+            center.stopOnly(previous)
         } catch {
             AppGroup.defaults.set(true, forKey: missingKey)
             RTLog.activityMonitor.error("Could not arm the recording watch: \(String(describing: error), privacy: .public)")

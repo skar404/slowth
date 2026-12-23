@@ -482,13 +482,14 @@ enum IOSPauseCoordinator {
             try GroupedApps.migrateSettings()
             let state = SharedStore.snapshot()
             let tokens = state.realtimeShieldEnabled && !state.broadcastActive ? GroupedApps.softTokens : []
-            if let current = GroupedApps.softSession, current.pending != true, !tokens.isEmpty,
-               Set(current.events.values) == tokens, isArmed(current.generation) {
+            let current = GroupedApps.softSession.flatMap { $0.pending != true && isArmed($0.generation) ? $0 : nil }
+            if let current, !tokens.isEmpty, Set(current.events.values) == tokens {
                 applyGroupedSettings(ledger, state: state)
                 return current
             }
             let session = tokens.isEmpty ? nil : GroupedSoftSession(generation: UUID().uuidString,
-                events: Dictionary(uniqueKeysWithValues: tokens.map { (UUID().uuidString, $0) }), pending: true)
+                events: Dictionary(uniqueKeysWithValues: tokens.map { (UUID().uuidString, $0) }), pending: true,
+                kept: current.map { Array(tokens.intersection($0.events.values)) })
             GroupedApps.softSession = session
             applyGroupedSettings(ledger, state: state)
             return session
@@ -500,6 +501,7 @@ enum IOSPauseCoordinator {
         try database().transaction { ledger in
             guard var session = GroupedApps.softSession, session.generation == generation else { return }
             session.pending = nil
+            session.kept = nil
             GroupedApps.softSession = session
             applyGroupedSettings(ledger, state: SharedStore.snapshot())
         }
@@ -518,6 +520,13 @@ enum IOSPauseCoordinator {
             let state = SharedStore.snapshot()
             // No foreground check: using the app means Slowth isn't on screen, and
             // the saved flag stays on if Slowth was killed there.
+            // Interrupted while replacing a session: the old monitor closes what it kept open.
+            if GroupedApps.softSession?.pending == true, GroupedApps.softSession?.generation != generation {
+                GroupedApps.softSession = nil
+                reconcile(&ledger, now: clock(), enforceApplications: true)
+                applyGroupedSettings(ledger, state: state)
+                return true
+            }
             guard !state.broadcastActive, state.realtimeShieldEnabled, var session = GroupedApps.softSession,
                   session.consume(event, generation: generation) != nil else { return false }
             GroupedApps.softSession = session

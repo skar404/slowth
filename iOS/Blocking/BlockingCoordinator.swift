@@ -132,8 +132,11 @@ enum BlockingCoordinator {
         do {
             // Shielded first, opened only once watched: being killed at any point is safe.
             let session = try IOSPauseCoordinator.prepareGroupedSoftSession(isArmed: GroupedSoftActivityMonitoring.isArmed)
-            GroupedSoftActivityMonitoring.stop(except: { GroupedApps.softSession?.generation })
+            // Apps kept open meanwhile need the old monitor until the new one is armed.
+            func stopPrevious() { GroupedSoftActivityMonitoring.stop(except: { GroupedApps.softSession?.generation }) }
+            defer { stopPrevious() }
             guard let session, session.pending == true else { return }
+            if session.openTokens.isEmpty { stopPrevious() }
             if GroupedSoftActivityMonitoring.start(session) {
                 try IOSPauseCoordinator.groupedSoftArmed(generation: session.generation)
             } else {
@@ -151,7 +154,7 @@ enum BlockingCoordinator {
         // Unreadable storage proves nothing: look again after another minute.
         do { liveness = try RecordingHealthStore.shared().declareDeadIfSilent() } catch { liveness = .alive }
         switch liveness {
-        case .alive: RecordingWatchMonitoring.start()
+        case .alive: RecordingWatchMonitoring.start(replacing: activity)
         case .stopped:
             // Killed after turning the flag off, the recorder may not have restored shields.
             enforceAtRest(SharedStore.snapshot(), facebookSupported: true, xSupported: true)
@@ -169,8 +172,18 @@ enum BlockingCoordinator {
     static func usageThreshold(_ event: DeviceActivityEvent.Name, activity: DeviceActivityName) {
         if RecordingWatchMonitoring.owns(activity) { checkRecording(activity); return }
         if let generation = GroupedSoftActivityMonitoring.generation(activity) {
-            if (try? IOSPauseCoordinator.groupedSoftThreshold(generation: generation, event: event.rawValue)) == true {
+            do {
+                if try IOSPauseCoordinator.groupedSoftThreshold(generation: generation, event: event.rawValue) {
+                    GroupedSoftActivityMonitoring.stop(generation: generation)
+                }
+            } catch {
+                // This event won't come again. Close every soft app; the next time Slowth
+                // opens, it arms a new session.
                 GroupedSoftActivityMonitoring.stop(generation: generation)
+                if GroupedApps.softSession?.generation == generation { GroupedApps.softSession = nil }
+                if !SharedStore.snapshot().broadcastActive {
+                    ManagedSettingsApplier.apply(surface: .apps, selection: GroupedApps.selection)
+                }
             }
             return
         }
