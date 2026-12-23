@@ -108,6 +108,8 @@ struct HowItWorksSheet: View {
                         + " · " + String(localized: "Stories", table: "Interface"),
                       text: String(localized: "New apps block both content types. Soft blocking is off by default.", table: "Interface"))
             Text(String(localized: "Example: block Reels, but allow Stories by turning Stories off for that app.", table: "Interface"))
+            guideItem(title: String(localized: "Block the whole app", table: "Interface"),
+                      text: String(localized: "Keep this app closed during recording too. Only a pause opens it.", table: "Interface"))
             guideItem(title: String(localized: "Soft blocking", table: "Interface"),
                       text: String(localized: "Without recording, briefly allow this app after leaving Slowth, then block it again when used.", table: "Interface"))
             Text(AppLocalization.string("Soft mode works well for audio podcasts. Picture in Picture may still be blocked when screen recording is off."))

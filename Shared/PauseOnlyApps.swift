@@ -254,8 +254,13 @@ enum GroupedApps {
     static var softTokens: Set<ApplicationToken> {
         let tokens = selection?.applicationTokens ?? []
         guard let value = configuration else { return tokens.intersection(softSelection?.applicationTokens ?? []) }
-        let soft = Set(value.apps.lazy.filter(\.soft).map(\.token))
+        let soft = Set(value.apps.lazy.filter { $0.soft && !$0.isWhole }.map(\.token))
         return tokens.intersection(soft)
+    }
+    /// Apps that stay closed during recording too.
+    static var wholeTokens: Set<ApplicationToken> {
+        guard let value = configuration else { return [] }
+        return (selection?.applicationTokens ?? []).intersection(value.apps.lazy.filter(\.isWhole).map(\.token))
     }
     static var softSession: GroupedSoftSession<ApplicationToken>? {
         get {
@@ -276,7 +281,8 @@ enum GroupedApps {
             return .init(shortVideos: legacy.shortVideos || categoryRules.contains { $0.shortVideos },
                          stories: legacy.stories || categoryRules.contains { $0.stories })
         }
-        let settings = (selection?.applicationTokens ?? []).map { value.settings(for: $0) }
+        // A whole app has nothing to recognize: it isn't open during recording.
+        let settings = (selection?.applicationTokens ?? []).map { value.settings(for: $0) }.filter { !$0.isWhole }
         return .init(shortVideos: settings.contains { $0.shortVideos } || categoryRules.contains { $0.shortVideos },
                      stories: settings.contains { $0.stories } || categoryRules.contains { $0.stories })
     }
@@ -323,7 +329,8 @@ enum GroupedApps {
         if let value = configuration {
             selected.applicationTokens = selected.applicationTokens.filter {
                 let rule = value.settings(for: $0)
-                return (rule.shortVideos && kinds.contains(.shortVideos)) || (rule.stories && kinds.contains(.stories))
+                return !rule.isWhole &&
+                    ((rule.shortVideos && kinds.contains(.shortVideos)) || (rule.stories && kinds.contains(.stories)))
             }
         } else {
             selected.applicationTokens = legacyContentRules.blockedTokens(from: selected.applicationTokens, kinds: kinds, exceptions: exceptions)
@@ -397,6 +404,7 @@ enum GroupedApps {
         var value = categoryConfiguration
         var settings = settings
         settings.soft = false
+        settings.whole = nil
         if SharedStore.snapshot().isStrictModeActive && settings.weakens(value.settings(for: settings.token)) {
             throw SharedStoreError.strictModeActive
         }

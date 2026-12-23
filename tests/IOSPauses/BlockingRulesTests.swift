@@ -19,6 +19,13 @@ import Foundation
                 assert(edited.settings(for: "a").weakens(.init(token: "a")))
             }
         }
+        // Closed as a whole: turning it on is stricter, turning it off isn't, and
+        // settings saved before it existed still read.
+        let whole = AppBlockingSettings(token: "a", soft: true, whole: true)
+        assert(!whole.weakens(.init(token: "a", soft: true)) && AppBlockingSettings(token: "a", soft: true).weakens(whole))
+        let old = Data(#"{"version":2,"apps":[{"token":"a","shortVideos":false,"stories":true,"soft":true}]}"#.utf8)
+        let read = try! JSONDecoder().decode(AppBlockingConfiguration<String>.self, from: old).settings(for: "a")
+        assert(read == .init(token: "a", shortVideos: false, soft: true) && !read.isWhole)
         var session = GroupedSoftSession(generation: "new", events: ["one": "a", "two": "b"])
         assert(session.consume("one", generation: "old") == nil && session.events.count == 2)
         assert(session.consume("one", generation: "new") == "a" && session.events.count == 1)

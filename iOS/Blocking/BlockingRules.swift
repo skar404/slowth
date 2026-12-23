@@ -191,8 +191,12 @@ struct AppBlockingSettings<Token: Hashable & Codable>: Codable, Equatable {
     var soft = false
     /// When the app joined the list. Absent in data written before Add/Remove.
     var added: Date? = nil
+    /// Closed during recording too, whatever is on screen; only a pause opens it.
+    /// Absent in data written before this setting. Soft blocking waits meanwhile.
+    var whole: Bool? = nil
+    var isWhole: Bool { whole == true }
     func weakens(_ old: Self) -> Bool {
-        (old.shortVideos && !shortVideos) || (old.stories && !stories) || (!old.soft && soft)
+        (old.isWhole && !isWhole) || (old.shortVideos && !shortVideos) || (old.stories && !stories) || (!old.soft && soft)
     }
 }
 

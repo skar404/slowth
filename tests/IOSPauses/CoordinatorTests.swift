@@ -111,6 +111,7 @@ enum PauseOnlyApps {
 enum GroupedApps {
     static var usesAppSettings = false
     static var softTokens = Set<String>()
+    static var wholeTokens = Set<String>()
     static var softSession: GroupedSoftSession<String>?
     static func migrateSettings() throws {}
 
@@ -205,6 +206,7 @@ enum DebugMode { static var isEnabled = true }
         func reset() {
             GroupedApps.usesAppSettings = false
             GroupedApps.softTokens = []
+            GroupedApps.wholeTokens = []
             GroupedApps.softSession = nil
             GroupedSoftActivityMonitoring.fails = false
             GroupedApps.rules = GroupedContentRules()
@@ -1206,6 +1208,45 @@ enum DebugMode { static var isEnabled = true }
         GroupedSoftActivityMonitoring.fails = true
         BlockingCoordinator.hostOpened(facebookSupported: true, xSupported: true)
         assert(shield("group") == group.applicationTokens && GroupedApps.softSession == nil)
+
+        // Closed during recording too: only a pause opens it.
+        reset()
+        GroupedApps.isEnabled = true
+        GroupedApps.usesAppSettings = true
+        GroupedApps.data = try JSONEncoder().encode(group)
+        let whole: Set<String> = [group.applicationTokens.sorted()[0]]
+        GroupedApps.wholeTokens = whole
+        SharedStore.state.broadcastActive = true
+        BlockingCoordinator.hostOpened(facebookSupported: true, xSupported: true)
+        assert(shield("group") == whole, "Recording opens only the other apps")
+        Bundle.main.bundleIdentifier = "test.Slowth.Broadcast"
+        try IOSPauseCoordinator.beginRecordingGrace()
+        ManagedSettingsApplier.clear(surface: .apps)
+        assert(shield("group") == whole, "The recorder's clears and grace leave it shielded")
+        advance(10)
+        try IOSPauseCoordinator.requestRest(target: "apps")
+        ManagedSettingsApplier.apply(surface: .apps, selection: group)
+        assert(shield("group") == group.applicationTokens)
+        advance(10)
+        try IOSPauseCoordinator.advanceRests()
+        assert(shield("group") == whole, "A finished rest opens only the other apps")
+        advance(10)
+        try IOSPauseCoordinator.startApplication(target: "apps", id: "whole")
+        assert(shield("group") == nil, "A pause opens the whole list")
+        ManagedSettingsApplier.clear(surface: .apps)
+        try IOSPauseCoordinator.refreshGroupedContentSettings()
+        assert(shield("group") == nil)
+        try IOSPauseCoordinator.finish(id: "whole")
+        assert(shield("group")?.isSuperset(of: whole) == true, "The end of the pause closes it again")
+        ManagedSettingsApplier.clear(surface: .apps)
+        assert(shield("group") == whole)
+        SharedStore.state.realtimeShieldEnabled = false
+        ManagedSettingsApplier.clear(surface: .apps)
+        assert(shield("group") == nil, "Turned-off protection blocks nothing")
+        SharedStore.state.realtimeShieldEnabled = true
+        SharedStore.state.broadcastActive = false
+        ManagedSettingsApplier.apply(surface: .apps, selection: group)
+        assert(shield("group") == group.applicationTokens)
 
         // The recorder died without a callback while selected apps were open.
         for usesSettings in [true, false] {

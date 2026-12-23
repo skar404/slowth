@@ -25,9 +25,15 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         if GroupedApps.isEnabled { GroupedApps.rememberReturn(token: application.token, name: application.localizedDisplayName) }
         guard let target = Self.protectionTarget(application) else { return Self.unidentifiedConfiguration }
         if PauseOnlyApps.contains(target) { return Self.pauseOnlyConfiguration }
-        if IOSPauseCoordinator.inferenceUnavailable(target) { return Self.unavailableConfiguration(target: target) }
+        if IOSPauseCoordinator.inferenceUnavailable(target), !Self.isWhole(application) { return Self.unavailableConfiguration(target: target) }
         Self.recordInstagramShieldPresentation(for: application)
+        // Closed by the user's setting, not by something detected on screen.
+        if Self.isWhole(application) { return Self.unidentifiedConfiguration }
         return Self.applicationConfiguration
+    }
+
+    private static func isWhole(_ application: Application) -> Bool {
+        GroupedApps.isEnabled && application.token.map { GroupedApps.wholeTokens.contains($0) } == true
     }
 
     override func configuration(shielding webDomain: WebDomain) -> ShieldConfiguration {

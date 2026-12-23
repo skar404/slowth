@@ -471,7 +471,7 @@ enum IOSPauseCoordinator {
                 protected = decoded(rest.blockedSelection ?? selected)
             }
         }
-        write("apps", selection: protected, allowSoftDeferral: !pendingRest && !failed)
+        write("apps", selection: protected, allowSoftDeferral: !pendingRest && !failed, openedByPause: paused)
     }
 
     static func prepareGroupedSoftSession() throws -> GroupedSoftSession<ApplicationToken>? {
@@ -556,7 +556,19 @@ enum IOSPauseCoordinator {
         default: return false
         }
     }
-    private static func write(_ target: String, selection: FamilyActivitySelection?, allowSoftDeferral: Bool = true) {
+    /// `openedByPause` is the only clear that opens apps closed during recording too;
+    /// the recorder's own clears and grace periods leave them shielded.
+    private static func write(_ target: String, selection: FamilyActivitySelection?, allowSoftDeferral: Bool = true,
+                              openedByPause: Bool = false) {
+        var selection = selection
+        if target == "apps", !openedByPause {
+            let state = SharedStore.snapshot(), whole = GroupedApps.wholeTokens
+            if !whole.isEmpty, state.broadcastActive, enabled(target, state: state), protectionAuthorized(state) {
+                var value = selection ?? FamilyActivitySelection()
+                value.applicationTokens.formUnion(whole)
+                selection = value
+            }
+        }
         BlockingShield.write(target, selection: selection, allowSoftDeferral: allowSoftDeferral)
     }
 
@@ -708,7 +720,7 @@ enum IOSPauseCoordinator {
                     }
                     write(outputTarget, selection: protected, allowSoftDeferral: !context.pendingRest && !context.inferenceFailed)
                 } else {
-                    write(outputTarget, selection: nil)
+                    write(outputTarget, selection: nil, openedByPause: context.activePause)
                 }
             }
             if endedPause { refreshLiveActivity() }
@@ -776,7 +788,7 @@ enum IOSPauseCoordinator {
                   !current.expired(clock()), valid(current, state: SharedStore.snapshot()) else {
                 throw IOSPauseError.stale
             }
-            write(target, selection: nil)
+            write(target, selection: nil, openedByPause: true)
         }
     }
 
@@ -809,7 +821,7 @@ enum IOSPauseCoordinator {
                 guard let current = ledger.lease, current.id == id, current.phase == "active",
                       !current.expired(clock()), valid(current, state: SharedStore.snapshot()) else { throw IOSPauseError.stale }
                 mayHaveGranted = true
-                write(target, selection: nil)
+                write(target, selection: nil, openedByPause: true)
             }
             Insights.record(InsightsMetric.pause)
         } catch {

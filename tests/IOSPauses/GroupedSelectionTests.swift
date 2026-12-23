@@ -72,6 +72,17 @@ enum SharedStore {
         assert(GroupedApps.library == ["new", "app-0"], "Remembering is idempotent")
         AppGroup.defaults.set(try JSONEncoder().encode(FamilyActivitySelection()), forKey: GroupedApps.key)
         assert(GroupedApps.selection == nil, "Removing the last app leaves nothing to enforce")
+        // Apps closed during recording too: never soft, nothing to recognize in them.
+        AppGroup.defaults.set(try JSONEncoder().encode(FamilyActivitySelection(applicationTokens: ["app-0", "app-170"])),
+                              forKey: GroupedApps.key)
+        try GroupedApps.setSettings(.init(token: "app-0", soft: true, whole: true))
+        try GroupedApps.setSettings(.init(token: "app-170", stories: false))
+        assert(GroupedApps.wholeTokens == ["app-0"] && GroupedApps.softTokens.isEmpty)
+        assert(GroupedApps.contentRules == .init(shortVideos: true, stories: false))
+        assert(GroupedApps.blockedSelection(for: [.shortVideos])?.applicationTokens == ["app-170"])
+        assert(GroupedApps.blockedSelection(for: [.stories]) == nil)
+        AppGroup.defaults.set(try JSONEncoder().encode(FamilyActivitySelection(applicationTokens: ["app-170"])), forKey: GroupedApps.key)
+        assert(GroupedApps.wholeTokens.isEmpty, "Only apps in the list")
         // Whole categories are stored and shielded as categories, outside the 50-app limit.
         var categories = FamilyActivitySelection()
         categories.categoryTokens = ["social", "games"]

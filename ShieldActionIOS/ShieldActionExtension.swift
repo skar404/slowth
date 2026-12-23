@@ -20,9 +20,10 @@ final class ShieldActionExtension: ShieldActionDelegate {
             completionHandler(.openParentalControlsApp)
         } else {
             let target = surface(containing: application)?.rawValue
-            let pauseOnly = target.map { PauseOnlyApps.contains($0) } ?? false
-            let unavailable = target.map { IOSPauseCoordinator.inferenceUnavailable($0) } ?? false
-            let hasRest = target.map { (try? IOSPauseCoordinator.hasRestForNotification(target: $0)) ?? false } ?? false
+            let whole = GroupedApps.isEnabled && GroupedApps.wholeTokens.contains(application)
+            let pauseOnly = whole || (target.map { PauseOnlyApps.contains($0) } ?? false)
+            let unavailable = !whole && (target.map { IOSPauseCoordinator.inferenceUnavailable($0) } ?? false)
+            let hasRest = !whole && target.map { (try? IOSPauseCoordinator.hasRestForNotification(target: $0)) ?? false } == true
             let message = ShieldNotification.message(known: target != nil, unavailable: unavailable,
                 pauseOnly: pauseOnly, recording: SharedStore.snapshot().broadcastActive, hasRest: hasRest)
             ShieldNotification.send(target: target, message: message, navigationToken: try? JSONEncoder().encode(application)) { error in
