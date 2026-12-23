@@ -213,6 +213,7 @@ h2 + p, h3 + p { margin-block-start: 1.25rem; }
 .availability { grid-area: free; display: flex; flex-wrap: wrap; gap: .2rem 1rem; }
 .intro-copy { grid-area: more; align-self: start; }
 .intro > :is(.intro-heading, .intro-description, .intro-copy) { margin-inline-end: 6%; }
+.intro-requirements a { display: inline-block; }
 .intro-requirements { max-inline-size: 65ch; margin-block: .25rem .75rem; font-size: .94rem; line-height: 1.6; }
 .screenshot {
   display: grid;
@@ -523,29 +524,35 @@ figcaption { padding-inline: 1.25rem; text-align: center; text-wrap: balance; }
 .family-section .section-lede { max-inline-size: 43ch; }
 .family-section .small-note { font-size: .9375rem; margin-block-start: 1rem; }
 .family-visual { grid-area: 1 / 1; }
-.family-visual .collage { padding: 0; }
-.family-visual .drawing { width: 100%; }
+/* The conversation stays in flow over the sky; longer lines push the walk down. */
+.family-visual .collage { display: flex; flex-direction: column; padding: 0; }
+.family-visual .drawing { order: 1; width: 100%; margin-block-start: -2.06em; }
 .family-visual .slips { display: none; }
 .family-visual .chat-line {
-  position: absolute;
+  position: relative;
+  z-index: 1;
   align-items: center;
   gap: .3em;
-  margin: 0;
   --rise: .16em;
 }
-.family-visual .invitation { top: .27em; left: .46em; }
-.family-visual .reply { top: 1.18em; right: .44em; }
-.family-visual .portrait { width: .88em; margin: 0; background: #f3b68d; }
+.family-visual .invitation { margin: .27em .44em 0 .46em; }
+.family-visual .reply { margin: .03em .44em 0 .46em; }
+.family-visual .portrait { flex: none; width: .88em; margin: 0; background: #f3b68d; }
 .family-visual .reply .portrait { background: #f6da86; }
 .family-visual .bubble {
   display: flex;
   align-items: center;
   gap: .15em;
+  max-width: 4.1em;
   padding: .135em .3em .165em;
 }
 .family-visual .message { font-size: .36em; }
+.family-visual :is(.paw, .heart) { flex: none; }
 .family-visual .paw { width: .39em; rotate: 12deg; }
 .family-visual .heart { width: .38em; }
+.localized .family-section h2 em { display: block; }
+:is(h1, h2, .message, .stay span):lang(ja) { word-break: auto-phrase; }
+:is(h1, h2, .message, .stay span):lang(ko) { word-break: keep-all; }
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) and (animation-range: entry 35% entry 100%) {
@@ -1048,20 +1055,10 @@ footer > * { min-inline-size: 0; max-inline-size: 100%; }
   .footer-guides a { grid-column: 2; justify-self: start; }
   .footer-badge { display: block; float: none !important; margin-block-start: 1rem; }
 }
-@media (min-width: 32rem) and (max-width: 44rem) {
-  .intro {
-    grid-template-columns: 1fr 135px 282px 1fr;
-    grid-template-areas:
-      "headline headline headline headline"
-      "scene    scene    scene    scene"
-      ".        store    browsers ."
-      "free     free     free     free"
-      "lede     lede     lede     lede"
-      "more     more     more     more";
-    column-gap: .75rem;
-  }
-  .intro .store-links { gap: .75rem; flex-wrap: nowrap; }
-  .availability { display: flex; justify-content: center; }
+/* Extensions are for computers: on phones their badges stay in #browsers. */
+@media (max-width: 44rem) {
+  .intro > .store-links { display: none; }
+  .intro { grid-template-areas: "headline headline" "scene scene" "store free" "lede lede" "more more"; }
 }
 @media (max-width: 22rem) {
   .works-with { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1122,3 +1119,7 @@ footer > * { min-inline-size: 0; max-inline-size: 100%; }
     }
   }
 }
+
+/* The project note follows the final download panel. */
+.closing + .project-section { margin-block-start: clamp(2rem, 4vw, 3.5rem); }
+.privacy-section + .compare-section { margin-block-start: clamp(2rem, 4vw, 3.5rem); }
