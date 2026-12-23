@@ -398,7 +398,8 @@ enum IOSPauseCoordinator {
             try save()
             let state = SharedStore.snapshot()
             let currentSelection = selection(target, state: state)
-            guard decoded(previousSelection)?.applicationTokens != decoded(currentSelection)?.applicationTokens else { return }
+            let old = decoded(previousSelection), new = decoded(currentSelection)
+            guard old?.applicationTokens != new?.applicationTokens || old?.categoryTokens != new?.categoryTokens else { return }
             #if !PAUSE_COORDINATOR_TESTS
             ShieldNavigationBindings.invalidate(target, defaults: AppGroup.defaults)
             #endif
@@ -594,7 +595,8 @@ enum IOSPauseCoordinator {
         }
         guard (lease.requiresRecording == false || state.broadcastActive), enabled(lease.target, state: state),
               let actual = decoded(selection(lease.target, state: state)),
-              let bound = decoded(lease.selection), actual.applicationTokens == bound.applicationTokens else { return false }
+              let bound = decoded(lease.selection), actual.applicationTokens == bound.applicationTokens,
+              actual.categoryTokens == bound.categoryTokens else { return false }
         return !hasSelectionConflict(lease.target, state: state)
     }
 

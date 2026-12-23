@@ -1209,6 +1209,24 @@ enum DebugMode { static var isEnabled = true }
         BlockingCoordinator.hostOpened(facebookSupported: true, xSupported: true)
         assert(shield("group") == group.applicationTokens && GroupedApps.softSession == nil)
 
+        // A category added during a pause ends it, like an added app.
+        reset()
+        GroupedApps.isEnabled = true
+        GroupedApps.usesAppSettings = true
+        GroupedApps.data = try JSONEncoder().encode(group)
+        SharedStore.state.broadcastActive = false
+        try IOSPauseCoordinator.startApplication(target: "apps", id: "category")
+        assert(shield("group") == nil)
+        var withCategory = group
+        withCategory.categoryTokens = ["social"]
+        let beforeCategory = GroupedApps.data
+        try IOSPauseCoordinator.selectionDidChange(target: "apps", previousSelection: beforeCategory) {
+            GroupedApps.data = try JSONEncoder().encode(withCategory)
+        }
+        let afterCategory = try IOSPauseCoordinator.presentationSnapshot()
+        assert(afterCategory.lease == nil)
+        assert(shield("group") == group.applicationTokens, "A new category isn't open for the rest of a pause")
+
         // Closed during recording too: only a pause opens it.
         reset()
         GroupedApps.isEnabled = true
