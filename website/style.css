@@ -255,8 +255,12 @@ figcaption { padding-inline: 1.25rem; text-align: center; }
 
 /* The picker, feed title and app list share the same local icons. */
 .instagram, .hero-visual { --icon: url('img/optimized/apps/instagram-96.webp'); }
-.youtube, .hero-visual:has([value="youtube"]:checked) { --icon: url('img/optimized/apps/youtube-96.webp'); }
-.tiktok, .hero-visual:has([value="tiktok"]:checked) { --icon: url('img/optimized/apps/tiktok-96.webp'); }
+.youtube { --icon: url('img/optimized/apps/youtube-96.webp'); }
+.tiktok { --icon: url('img/optimized/apps/tiktok-96.webp'); }
+.hero-visual:has([value="youtube"]:checked) { --icon: url('img/optimized/apps/youtube-96.webp'); }
+.hero-visual:has([value="tiktok"]:checked) { --icon: url('img/optimized/apps/tiktok-96.webp'); }
+/* Without :has() the picker could not change the feed, so it is not shown. */
+@supports not selector(:has(*)) { .demo-picker { display: none; } }
 .facebook { --icon: url('img/optimized/apps/facebook-96.webp'); }
 .x { --icon: url('img/optimized/apps/x-96.webp'); }
 .brand {
@@ -775,11 +779,14 @@ footer > * { min-inline-size: 0; max-inline-size: 100%; }
   html { scroll-behavior: smooth; }
   a:not(.skip-link), summary, summary::after { transition: color .18s ease, background-color .18s ease, transform .18s ease; }
   .store-badge:hover, .studio-store:hover { transform: translateY(-2px); }
-  .feed { animation: swipe var(--cycle) cubic-bezier(.55, 0, .2, 1) infinite; }
-  .feed-progress::after { animation: playback var(--cycle) linear infinite; }
-  .feed-shield { animation: block-feed var(--cycle) ease infinite; }
-  .shield-card { animation: lift-shield var(--cycle) ease infinite; }
+  .feed { animation: swipe var(--cycle) cubic-bezier(.55, 0, .2, 1) 3; }
+  .feed-progress::after { animation: playback var(--cycle) linear 3; }
+  .feed-shield { animation: block-feed var(--cycle) ease 3; }
+  .shield-card { animation: lift-shield var(--cycle) ease 3; }
   .time-table td::after { animation: grow-bar 1.1s ease-out; }
+  /* The demo plays three times and then rests on the shield; pointing at it or focusing the picker pauses it. */
+  .hero-visual:is(:hover, :focus-within) :is(.feed, .feed-shield, .shield-card),
+  .hero-visual:is(:hover, :focus-within) .feed-progress::after { animation-play-state: paused; }
   :is(.platform-strip p, .chip, .card, .partner-panel, .note, .demo-picker .brand) {
     transition: box-shadow .2s ease, transform .2s ease, background-color .2s ease, color .2s ease;
   }
