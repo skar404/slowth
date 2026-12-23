@@ -535,7 +535,9 @@ figcaption { padding-inline: 1.25rem; text-align: center; text-wrap: balance; }
 .family-crop {
   grid-area: 2 / 1;
   position: relative;
+  height: 26rem;
   height: 80cqi;
+  margin-block: -4rem -3rem;
   margin-block: -13cqi -9cqi;
   border-radius: clamp(1.5rem, 3vw, 2.25rem);
   background: var(--studio-slowth);
@@ -544,6 +546,7 @@ figcaption { padding-inline: 1.25rem; text-align: center; text-wrap: balance; }
 .family-crop .phone {
   position: absolute;
   left: 9%;
+  bottom: 1rem;
   bottom: 3.3cqi;
   inline-size: 66%;
   transform-origin: 50% 100%;
@@ -603,8 +606,8 @@ figcaption { padding-inline: 1.25rem; text-align: center; text-wrap: balance; }
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    /* The invitation drops in as the phone scrolls into view, then stays. */
-    .notification { animation: arrive linear both; animation-timeline: view(); animation-range: entry 40% entry 130%; }
+    /* The invitation settles before it is fully on screen, so it is never read half transparent. */
+    .notification { animation: arrive linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
     @keyframes arrive { from { opacity: 0; transform: translateY(-1em); } }
   }
 }
