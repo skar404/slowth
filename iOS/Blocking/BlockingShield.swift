@@ -21,7 +21,7 @@ enum BlockingShield {
             if GroupedApps.usesAppSettings {
                 var protected = selection
                 if allowSoftDeferral && !SharedStore.snapshot().broadcastActive {
-                    let pending = Set(GroupedApps.softSession?.events.values.map { $0 } ?? [])
+                    let pending = Set(GroupedApps.softSession.flatMap { $0.pending == true ? nil : $0 }?.events.values.map { $0 } ?? [])
                     protected?.applicationTokens.subtract(pending.intersection(GroupedApps.softTokens))
                 }
                 write("group", selection: protected)

@@ -239,6 +239,8 @@ struct AppBlockingConfiguration<Token: Hashable & Codable>: Codable {
 struct GroupedSoftSession<Token: Hashable & Codable>: Codable {
     var generation: String
     var events: [String: Token]
+    /// Saved but not watched yet: its apps stay shielded until the monitor is armed.
+    var pending: Bool? = nil
     mutating func consume(_ event: String, generation: String) -> Token? {
         guard self.generation == generation else { return nil }
         return events.removeValue(forKey: event)

@@ -148,7 +148,7 @@ enum GroupedApps {
               value.version == 2 else { return nil }
         return value
     }
-    static var usesAppSettings: Bool { configuration != nil }
+    static var usesAppSettings: Bool { isEnabled && configuration != nil }
     static func settings(for token: ApplicationToken) -> AppBlockingSettings<ApplicationToken> {
         configuration?.settings(for: token) ?? .init(token: token,
             shortVideos: legacyContentRules.shortVideos && !exception(for: token).allowShortVideos,

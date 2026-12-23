@@ -48,6 +48,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
     private var lastHandledInstagramUnlockAt: String?
     private var lastHandledFacebookUnlockAt: String?
     private var lastHandledXUnlockAt: String?
+    private var lastWatchAttempt: TimeInterval = 0
     private var observations = SurfaceObservationState()
     private var recordingBackend: ModelBackend = ModelSettings.defaultBackend
 
@@ -117,13 +118,14 @@ final class SampleHandler: RPBroadcastSampleHandler {
         stopRestWatchdog()
         guard let session = recordingHealthSession,
               (try? RecordingHealthStore.shared().stopForGood(session: session)) == true else { return }
-        RecordingWatchMonitoring.stop()
         WidgetCenter.shared.reloadTimelines(ofKind: BroadcastShortcut.widgetKind)
         resetStreaks()
         prepareEnabledSurfacesAfterBroadcastStops()
         _ = try? IOSPauseCoordinator.snapshot()
         publishDiagnostics(force: true)
         reshieldEnabledSurfaces()
+        // Last: until shields are back, the watch is what would notice a crash.
+        RecordingWatchMonitoring.stop()
     }
 
     override func broadcastResumed() {
@@ -169,7 +171,6 @@ final class SampleHandler: RPBroadcastSampleHandler {
         stopRestWatchdog()
         guard let session = recordingHealthSession,
               (try? RecordingHealthStore.shared().stopForGood(session: session)) == true else { return }
-        RecordingWatchMonitoring.stop()
         WidgetCenter.shared.reloadTimelines(ofKind: BroadcastShortcut.widgetKind)
         recordingHealthSession = nil
         resetStreaks()
@@ -177,6 +178,8 @@ final class SampleHandler: RPBroadcastSampleHandler {
         _ = try? IOSPauseCoordinator.snapshot()
         publishDiagnostics(force: true)
         reshieldEnabledSurfaces()
+        // Last: until shields are back, the watch is what would notice a crash.
+        RecordingWatchMonitoring.stop()
     }
 
     override func processSampleBuffer(
@@ -747,8 +750,13 @@ final class SampleHandler: RPBroadcastSampleHandler {
                     userInfo: [NSLocalizedDescriptionKey: String(localized: "Recording was interrupted. Stop the old recording if it is still shown by iOS, then start recording again.", table: "ApplicationNavigation", bundle: ShieldLocalization.bundle(in: .main))]))
                 return
             }
+            if RecordingWatchMonitoring.isMissing {
+                let now = RecordingLiveness.uptime()
+                if now - self.lastWatchAttempt >= 60 { self.lastWatchAttempt = now; RecordingWatchMonitoring.start() }
+            }
             self.consumeUnlockRequests(at: Date())
         }
+        lastWatchAttempt = RecordingLiveness.uptime()
         restWatchdog = timer
         timer.resume()
     }

@@ -47,6 +47,11 @@ struct StrictModeClock: Equatable {
     var uptime: TimeInterval
     var boot: String?
 
+    func isSameBoot(_ now: Now) -> Bool {
+        if let boot, let current = now.boot { return boot == current }
+        return now.uptime >= uptime
+    }
+
     static func resolve(until: TimeInterval, anchor: StrictModeClock?, now: Now) -> StrictModeClock? {
         guard var clock = anchor, clock.until == until else {
             // Also a lock saved by an older version: it keeps its calendar end.
@@ -55,9 +60,7 @@ struct StrictModeClock: Equatable {
             return .init(until: until - now.wall > duration ? now.wall + left : until,
                          left: left, wall: now.wall, uptime: now.uptime, boot: now.boot)
         }
-        let sameBoot: Bool
-        if let saved = clock.boot, let boot = now.boot { sameBoot = saved == boot }
-        else { sameBoot = now.uptime >= clock.uptime }
+        let sameBoot = clock.isSameBoot(now)
         let left = clock.left - max(0, sameBoot ? now.uptime - clock.uptime : now.wall - clock.wall)
         guard left > 0 else { return nil }
         let end = now.wall + left

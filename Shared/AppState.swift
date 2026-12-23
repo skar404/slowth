@@ -361,11 +361,12 @@ final class AppState: ObservableObject {
                 try IOSPauseCoordinator.selectionDidChange(target: "apps", previousSelection: previous) {
                     try GroupedApps.migrateSettings()
                     AppGroup.defaults.set(try JSONEncoder().encode(appsOnly), forKey: GroupedApps.key)
-                    AppGroup.defaults.set(true, forKey: "groupedApps.enabled.v1")
-                    AppGroup.defaults.synchronize()
                     try GroupedApps.adoptLegacy(legacy)
                     try GroupedApps.stampAdded(tokens, at: Date())
                     try afterSave()
+                    // Last: interrupted before this, the older settings still apply in full.
+                    AppGroup.defaults.set(true, forKey: "groupedApps.enabled.v1")
+                    AppGroup.defaults.synchronize()
                 }
             }
             committed = true

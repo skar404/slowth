@@ -475,16 +475,33 @@ enum IOSPauseCoordinator {
         write("apps", selection: protected, allowSoftDeferral: !pendingRest && !failed, openedByPause: paused)
     }
 
-    static func prepareGroupedSoftSession() throws -> GroupedSoftSession<ApplicationToken>? {
+    /// Returns a pending session to arm, or the current one if it is still armed and
+    /// unused: closing and reopening those apps for nothing could stop their audio.
+    static func prepareGroupedSoftSession(isArmed: (String) -> Bool) throws -> GroupedSoftSession<ApplicationToken>? {
         try database().transaction { ledger in
             try GroupedApps.migrateSettings()
             let state = SharedStore.snapshot()
             let tokens = state.realtimeShieldEnabled && !state.broadcastActive ? GroupedApps.softTokens : []
+            if let current = GroupedApps.softSession, current.pending != true, !tokens.isEmpty,
+               Set(current.events.values) == tokens, isArmed(current.generation) {
+                applyGroupedSettings(ledger, state: state)
+                return current
+            }
             let session = tokens.isEmpty ? nil : GroupedSoftSession(generation: UUID().uuidString,
-                events: Dictionary(uniqueKeysWithValues: tokens.map { (UUID().uuidString, $0) }))
+                events: Dictionary(uniqueKeysWithValues: tokens.map { (UUID().uuidString, $0) }), pending: true)
             GroupedApps.softSession = session
             applyGroupedSettings(ledger, state: state)
             return session
+        }
+    }
+
+    /// The monitor is armed, so its apps may open. A newer session keeps its own state.
+    static func groupedSoftArmed(generation: String) throws {
+        try database().transaction { ledger in
+            guard var session = GroupedApps.softSession, session.generation == generation else { return }
+            session.pending = nil
+            GroupedApps.softSession = session
+            applyGroupedSettings(ledger, state: SharedStore.snapshot())
         }
     }
 
@@ -524,6 +541,10 @@ enum IOSPauseCoordinator {
             if target == "instagram" {
                 settings.shortVideos = state.realtimeInstagramReelsBlockingEnabled
                 settings.stories = state.realtimeInstagramStoriesBlockingEnabled
+            }
+            if target == "facebook" {
+                settings.shortVideos = state.realtimeFacebookReelsBlockingEnabled
+                settings.stories = state.realtimeFacebookStoriesBlockingEnabled
             }
             settings.soft = target == "youtube" && state.softYouTubeBlockingEnabled
             // These two stayed closed during recording as well.
@@ -911,7 +932,8 @@ enum IOSPauseCoordinator {
                     reconcile(&ledger, now: now, enforceApplications: true)
                     return .alreadyEnded
                 }
-                guard lease.endsWithInterval(now) else {
+                // With no later end to come, an early one must do: the phone's date moved.
+                guard lease.endsWithInterval(now) || BlockingPauseMonitor.isLastEnd(activity) else {
                     // It may have been revoked or left half-finished before its deadline.
                     reconcile(&ledger, now: now, enforceApplications: true)
                     return ledger.lease == nil ? .restored : .tooEarly

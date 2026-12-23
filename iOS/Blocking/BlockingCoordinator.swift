@@ -79,6 +79,8 @@ enum BlockingCoordinator {
         _ = try? IOSPauseCoordinator.snapshot()
         SharedStore.setSlowthAppForeground(true)
         SoftYouTubeActivityMonitoring.stop()
+        // The list may have changed since the recording started.
+        if SharedStore.snapshot().broadcastActive { RecordingWatchMonitoring.start() }
         if GroupedApps.isEnabled {
             configureGroupedSoft()
             if GroupedApps.usesAppSettings { return }
@@ -127,10 +129,14 @@ enum BlockingCoordinator {
     /// even while Slowth is on screen: killed there, it gets no hostClosed.
     private static func configureGroupedSoft() {
         SoftYouTubeActivityMonitoring.stop()
-        GroupedSoftActivityMonitoring.stop()
         do {
-            if let session = try IOSPauseCoordinator.prepareGroupedSoftSession(),
-               !GroupedSoftActivityMonitoring.start(session) {
+            // Shielded first, opened only once watched: being killed at any point is safe.
+            let session = try IOSPauseCoordinator.prepareGroupedSoftSession(isArmed: GroupedSoftActivityMonitoring.isArmed)
+            GroupedSoftActivityMonitoring.stop(except: { GroupedApps.softSession?.generation })
+            guard let session, session.pending == true else { return }
+            if GroupedSoftActivityMonitoring.start(session) {
+                try IOSPauseCoordinator.groupedSoftArmed(generation: session.generation)
+            } else {
                 try IOSPauseCoordinator.groupedSoftRegistrationFailed(generation: session.generation)
             }
         } catch {
@@ -140,23 +146,28 @@ enum BlockingCoordinator {
     }
 
     /// One minute of selected apps passed since the last check of the recorder.
-    static func checkRecording() {
+    static func checkRecording(_ activity: DeviceActivityName) {
         let liveness: RecordingHealthStore.Liveness
         // Unreadable storage proves nothing: look again after another minute.
         do { liveness = try RecordingHealthStore.shared().declareDeadIfSilent() } catch { liveness = .alive }
         switch liveness {
         case .alive: RecordingWatchMonitoring.start()
-        case .stopped: RecordingWatchMonitoring.stop()
+        case .stopped:
+            // Killed after turning the flag off, the recorder may not have restored shields.
+            enforceAtRest(SharedStore.snapshot(), facebookSupported: true, xSupported: true)
+            RecordingWatchMonitoring.stop(activity)
         case .dead:
-            RecordingWatchMonitoring.stop()
+            // Selected apps were in use, so a saved "Slowth on screen" is a leftover.
+            SharedStore.setSlowthAppForeground(false)
             _ = recordingStopped(SharedStore.snapshot())
             enforceAtRest(SharedStore.snapshot(), facebookSupported: true, xSupported: true)
+            RecordingWatchMonitoring.stop(activity)
             RTLog.activityMonitor.notice("Recording died without a callback — protection restored")
         }
     }
 
     static func usageThreshold(_ event: DeviceActivityEvent.Name, activity: DeviceActivityName) {
-        if RecordingWatchMonitoring.owns(activity) { checkRecording(); return }
+        if RecordingWatchMonitoring.owns(activity) { checkRecording(activity); return }
         if let generation = GroupedSoftActivityMonitoring.generation(activity) {
             if (try? IOSPauseCoordinator.groupedSoftThreshold(generation: generation, event: event.rawValue)) == true {
                 GroupedSoftActivityMonitoring.stop(generation: generation)

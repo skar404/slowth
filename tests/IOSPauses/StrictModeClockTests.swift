@@ -62,6 +62,20 @@ import Foundation
         precondition(abs(moved.strictModeUntil!.timeIntervalSince1970 - until) < 5 && !moved.canCancelStrictMode())
         do { _ = try SharedStore.setStrictMode(false); preconditionFailure("Still locked") }
         catch SharedStoreError.strictModeActive {}
+        // Restarted with the date set back to the start: no second minute to cancel.
+        _ = moved
+        defaults.removePersistentDomain(forName: AppGroup.identifier)
+        let fresh = try SharedStore.setStrictMode(true)
+        precondition(fresh.canCancelStrictMode() && SharedStore.snapshot().canCancelStrictMode())
+        var other = defaults.dictionary(forKey: SharedStoreKey.strictModeAnchor)!
+        // An extension that can't read the boot identity is still the same boot.
+        other["boot"] = nil
+        defaults.set(other, forKey: SharedStoreKey.strictModeAnchor)
+        precondition(SharedStore.snapshot().canCancelStrictMode())
+        other["boot"] = "another"
+        defaults.set(other, forKey: SharedStoreKey.strictModeAnchor)
+        let again = SharedStore.snapshot()
+        precondition(again.isStrictModeActive && !again.canCancelStrictMode() && !SharedStore.snapshot().canCancelStrictMode())
         print("PASS: Strict mode keeps its 24 hours when the date is changed, across restarts and updates")
     }
 }

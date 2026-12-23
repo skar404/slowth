@@ -76,6 +76,8 @@ struct SharedState {
     var realtimeInstagramReelsBlockingEnabled = true
     var realtimeInstagramStoriesBlockingEnabled = true
     var realtimeFacebookBlockingEnabled = false
+    var realtimeFacebookReelsBlockingEnabled = true
+    var realtimeFacebookStoriesBlockingEnabled = false
     var realtimeXBlockingEnabled = false
     var softYouTubeBlockingEnabled = false
     var youtubeShieldRestoreDeferred = false
@@ -142,6 +144,7 @@ enum RecordingWatchMonitoring {
     static func owns(_ activity: DeviceActivityName) -> Bool { activity.rawValue.hasPrefix("recordingWatch.") }
     static func start() { armed = true }
     static func stop() { armed = false }
+    static func stop(_ activity: DeviceActivityName) { armed = false }
 }
 struct RecordingHealthStore {
     enum Liveness { case alive, stopped, dead }
@@ -158,8 +161,12 @@ enum GroupedSoftActivityMonitoring {
     static var armed: String?
     static func start(_ session: GroupedSoftSession<String>) -> Bool {
         armed = fails ? nil : session.generation
+        shieldAtStart = ManagedSettingsStore(named: .init("RealtimeShield.group")).shield.applications
         return !fails
     }
+    static var shieldAtStart: Set<String>?
+    static func isArmed(_ generation: String) -> Bool { armed == generation }
+    static func stop(except current: () -> String?) { if armed != current() { stop() } }
     // Same as production, which this macOS build can't compile.
     static func stop(generation: String? = nil) {
         armed = nil
@@ -1040,6 +1047,7 @@ enum DebugMode { static var isEnabled = true }
         assert(shield("group") == ["instagram-original"])
         try check(!IOSPauseCoordinator.groupedSoftThreshold(generation: session.generation, event: secondEvent))
         GroupedSoftActivityMonitoring.fails = true
+        GroupedSoftActivityMonitoring.armed = nil
         BlockingCoordinator.hostClosed(facebookSupported: true, xSupported: true)
         assert(shield("group") == group.applicationTokens && GroupedApps.softSession == nil)
         GroupedSoftActivityMonitoring.fails = false
@@ -1128,6 +1136,11 @@ enum DebugMode { static var isEnabled = true }
             assert(IOSPauseCoordinator.intervalEnded(backup) == .restored)
             assert(shield("group") == group.applicationTokens)
 
+            // The phone's date moved forward: both ends come early, and no other will.
+            activity = try pausedGroup()
+            assert(IOSPauseCoordinator.intervalEnded(activity) == .tooEarly)
+            assert(IOSPauseCoordinator.intervalEnded(backup) == .restored && shield("group") == group.applicationTokens)
+
             // Leaving Slowth with no soft app must not cancel the running pause's end.
             activity = try pausedGroup()
             CoordinatorTestEnvironment.inExtension = false
@@ -1204,6 +1217,9 @@ enum DebugMode { static var isEnabled = true }
         assert(shield("group") == group.applicationTokens.subtracting(GroupedApps.softTokens))
         let onScreen = GroupedApps.softSession!
         assert(GroupedSoftActivityMonitoring.armed == onScreen.generation, "Open soft apps always have a monitor")
+        assert(GroupedSoftActivityMonitoring.shieldAtStart == group.applicationTokens, "Shielded until the monitor is armed")
+        BlockingCoordinator.hostClosed(facebookSupported: true, xSupported: true)
+        assert(GroupedApps.softSession!.generation == onScreen.generation, "An unused session isn't closed and reopened")
         BlockingCoordinator.usageThreshold(.init(onScreen.events.first!.key), activity: .init("groupedSoft.v2." + onScreen.generation))
         assert(shield("group") == group.applicationTokens)
         // No room for the monitor: soft apps stay blocked instead of open unwatched.
@@ -1241,6 +1257,8 @@ enum DebugMode { static var isEnabled = true }
         assert(legacy["instagram-original"] == .init(token: "instagram-original", shortVideos: false))
         assert(legacy["tiktok"] == .init(token: "tiktok", whole: true))
         assert(legacy["youtube-original"] == .init(token: "youtube-original", whole: true), "The stricter rule wins")
+        SharedStore.state.realtimeFacebookBlockingEnabled = true
+        assert(IOSPauseCoordinator.legacyApplications(SharedStore.state).contains(.init(token: "facebook-off", stories: false)))
         GroupedApps.isEnabled = true
         assert(IOSPauseCoordinator.legacyApplications(SharedStore.state).isEmpty, "Only once")
 
@@ -1302,8 +1320,20 @@ enum DebugMode { static var isEnabled = true }
             RecordingHealthStore.liveness = nil
             minuteOfUse()
             assert(RecordingWatchMonitoring.armed && shield("group") == nil, "Unreadable storage proves nothing")
+            // Stopped, but killed before it restored the shields.
+            SharedStore.state.broadcastActive = false
+            RecordingHealthStore.liveness = .stopped
+            minuteOfUse()
+            assert(shield("group") == group.applicationTokens)
+            SharedStore.state.broadcastActive = true
+            ManagedSettingsApplier.clear(surface: .apps)
+            RecordingWatchMonitoring.armed = false
+            BlockingCoordinator.hostOpened(facebookSupported: true, xSupported: true)
+            assert(RecordingWatchMonitoring.armed && shield("group") == nil, "An edited list is watched too")
+            CoordinatorTestEnvironment.foreground = true
             RecordingHealthStore.liveness = .dead
             minuteOfUse()
+            assert(!CoordinatorTestEnvironment.foreground)
             assert(!RecordingWatchMonitoring.armed)
             assert(shield("group") == group.applicationTokens, "A dead recording must not leave apps open")
             RecordingHealthStore.liveness = .alive

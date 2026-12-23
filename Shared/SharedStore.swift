@@ -591,9 +591,10 @@ enum SharedStore {
         let saved = d.dictionary(forKey: SharedStoreKey.strictModeAnchor).flatMap(StrictModeClock.init)
         guard let clock = StrictModeClock.resolve(until: stored, anchor: saved, now: now) else { return nil }
         if clock != saved {
+            // A changed date or a restart ends the first minute for turning it off:
+            // its start can no longer be trusted, and must never move forward.
+            if clock.until != stored || saved?.isSameBoot(now) == false { d.removeObject(forKey: SharedStoreKey.strictModeStartedAt) }
             if clock.until != stored {
-                let started = d.double(forKey: SharedStoreKey.strictModeStartedAt)
-                if started > 0 { d.set(started + clock.until - stored, forKey: SharedStoreKey.strictModeStartedAt) }
                 // Before the anchor: a reader in between rebuilds it from this date.
                 d.set(clock.until, forKey: SharedStoreKey.strictModeUntil)
             }

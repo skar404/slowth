@@ -35,10 +35,10 @@ struct RecordingHealthStore {
         #else
         _ = created
         #endif
-        let deadline = ProcessInfo.processInfo.systemUptime + 0.25
+        let deadline = RecordingLiveness.uptime() + 0.25
         while flock(descriptor, LOCK_EX | LOCK_NB) != 0 {
             guard errno == EWOULDBLOCK || errno == EINTR else { throw StorageError.unavailable }
-            guard ProcessInfo.processInfo.systemUptime < deadline else { throw StorageError.busy }
+            guard RecordingLiveness.uptime() < deadline else { throw StorageError.busy }
             usleep(2_000)
         }
         defer { flock(descriptor, LOCK_UN) }

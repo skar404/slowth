@@ -124,8 +124,12 @@ enum RecordingWatchMonitoring {
     static let prefix = "recordingWatch.v1."
     static func owns(_ activity: DeviceActivityName) -> Bool { activity.rawValue.hasPrefix(prefix) }
 
+    /// Set when iOS refused the watch; the recorder asks again while it runs.
+    private static let missingKey = "recordingWatch.missing"
+    static var isMissing: Bool { AppGroup.defaults.bool(forKey: missingKey) }
+
+    /// The previous watch goes only after the new one is registered.
     static func start() {
-        stop()
         let state = SharedStore.snapshot()
         var applications = Set<ApplicationToken>()
         var categories = Set<ActivityCategoryToken>()
@@ -135,7 +139,7 @@ enum RecordingWatchMonitoring {
             applications.formUnion(selection.applicationTokens)
             categories.formUnion(selection.categoryTokens)
         }
-        guard !applications.isEmpty || !categories.isEmpty else { return }
+        guard !applications.isEmpty || !categories.isEmpty else { stop(); return }
         let threshold = DateComponents(minute: 1)
         let event: DeviceActivityEvent
         var start = DateComponents(hour: 0, minute: 0, second: 0)
@@ -156,15 +160,22 @@ enum RecordingWatchMonitoring {
         do {
             // Fresh names give every check its own counter.
             let id = UUID().uuidString
-            try DeviceActivityCenter().startMonitoring(.init(prefix + id), during: schedule, events: [.init(id): event])
+            let center = DeviceActivityCenter(), name = DeviceActivityName(prefix + id)
+            try center.startMonitoring(name, during: schedule, events: [.init(id): event])
+            AppGroup.defaults.removeObject(forKey: missingKey)
+            center.stopOnly(center.activities.filter { owns($0) && $0 != name })
         } catch {
+            AppGroup.defaults.set(true, forKey: missingKey)
             RTLog.activityMonitor.error("Could not arm the recording watch: \(String(describing: error), privacy: .public)")
         }
     }
     static func stop() {
+        AppGroup.defaults.removeObject(forKey: missingKey)
         let center = DeviceActivityCenter()
         center.stopOnly(center.activities.filter(owns))
     }
+    /// Only the watch that fired: a newer recording may have its own by now.
+    static func stop(_ activity: DeviceActivityName) { DeviceActivityCenter().stopOnly([activity]) }
 }
 
 /// A single activity owns one independently consumed event per soft app.
@@ -193,6 +204,13 @@ enum GroupedSoftActivityMonitoring {
             )
             return false
         }
+    }
+    static func isArmed(_ generation: String) -> Bool {
+        DeviceActivityCenter().activities.contains { $0.rawValue == prefix + generation }
+    }
+    static func stop(except current: () -> String?) {
+        let center = DeviceActivityCenter()
+        center.stopOnly(center.activities.filter { $0.rawValue.hasPrefix(prefix) && self.generation($0) != current() })
     }
     static func stop(generation: String? = nil) {
         let center = DeviceActivityCenter()
