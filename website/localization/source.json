@@ -43,8 +43,8 @@
     "source": "Free &amp; open source <span>No account needed</span>",
     "format": "html"
   },
-  "sc2ce77f7e2fc": {
-    "source": "When short videos are detected, Slowth blocks the app. Uses Screen Time and screen monitoring you start. <a href=\"#setup\">How it works</a>",
+  "sd5ea697bcef8": {
+    "source": "When short videos are detected, Slowth briefly blocks the whole app, so you can step away. Uses Screen Time and screen monitoring you start. <a href=\"#setup\">How it works</a>",
     "format": "html"
   },
   "sb202aa7feebe": {
@@ -327,8 +327,8 @@
     "source": "Is Slowth free? Is there an Android app?",
     "format": "html"
   },
-  "sfb3ca6da376b": {
-    "source": "Slowth is free and open source under GPLv3. Android is a proposed research and prototype workstream, not an available app.",
+  "sf3906ad95050": {
+    "source": "Slowth is free and open source under GPLv3. There is an early Android version on <a href=\"https://github.com/skar404/slowth/releases/tag/android-2026.12.1\">GitHub</a>. It is a prototype and is not on Google Play.",
     "format": "html"
   },
   "s09c2c42653b7": {
@@ -371,8 +371,8 @@
     "source": "Better content recognition, evaluation and compatibility testing.",
     "format": "html"
   },
-  "sbe30a6d9ab7b": {
-    "source": "Independent build verification, outreach and Android feasibility research with an experimental prototype.",
+  "s3470b09dfe4a": {
+    "source": "Independent build verification, outreach and further work on the Android prototype.",
     "format": "html"
   },
   "s37f038de0ccd": {
@@ -411,8 +411,8 @@
     "source": "Block Reels & YouTube Shorts in Apps on iPhone | Slowth",
     "format": "text"
   },
-  "sf96b79e6b8e7": {
-    "source": "Slowth — Less scrolling. More room for you. iPhone, iPad and Mac.",
+  "s914e00399821": {
+    "source": "Slowth: Reels, Shorts and short videos are crossed out. Friends stay.",
     "format": "text"
   },
   "s593ec16c4d84": {
@@ -1489,6 +1489,46 @@
   },
   "s88cbbe8b2324": {
     "source": "Guides:",
+    "format": "text"
+  },
+  "s733975ce8ba3": {
+    "source": "Short videos",
+    "format": "text"
+  },
+  "s6486e1eed35d": {
+    "source": "Friends stay.",
+    "format": "text"
+  },
+  "scf3ed578443f": {
+    "source": "Coffee at five?",
+    "format": "text"
+  },
+  "sab703ea0ac5c": {
+    "source": "See you there!",
+    "format": "text"
+  },
+  "s3e144d132309": {
+    "source": "A quick reply.<br><em>A long walk.</em>",
+    "format": "html"
+  },
+  "s1f6655b4fd2f": {
+    "source": "When a quick reply turns into a long scroll, you and your teen can agree to block short videos.",
+    "format": "text"
+  },
+  "s8f2c7f5b747d": {
+    "source": "You can each turn off Slowth’s Screen Time access on your own phone.",
+    "format": "text"
+  },
+  "sad5d396ae94b": {
+    "source": "Up for a walk?",
+    "format": "text"
+  },
+  "seb661edbb8b5": {
+    "source": "I’ll get the ball!",
+    "format": "text"
+  },
+  "sc305b04685b4": {
+    "source": "A parent and teen walk their dog together.",
     "format": "text"
   }
 }

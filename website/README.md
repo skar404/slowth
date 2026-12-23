@@ -25,7 +25,10 @@ Open http://127.0.0.1:8794/website/. No build step, executable frontend JavaScri
 
 ## Landing additions (December 2026)
 
-- Supported-app chips under the hero (brand names, not translated, `translate="no"`).
+- Hero scene: Reels, Shorts and short videos are crossed out, a chat with friends stays. It is an image of the idea, not of an app screen: on iPhone Slowth briefly blocks the whole app. HTML, inline SVG and CSS only; plays once, `prefers-reduced-motion` shows the final frame.
+- “A quick reply. A long walk.” (`#family`): a parent and a teen agree on blocking together. Never describe it as parental control: access is granted with `.individual` and each person can turn it off.
+- Supported-app chips in `#apps` (brand names, not translated, `translate="no"`). Snapchat and TikTok are blocked as whole apps; their short videos are not recognized inside the app. Icons are small copies in `img/optimized/apps/`.
+- Captions inside both scenes are translated and may wrap: the scenes grow with the text. After changing them, check every locale at 390, 600, 768 and 1440 px.
 - “The quiet math” table: daily minutes → days per year. Pure arithmetic (minutes × 365 ÷ 1,440), no external survey.
 - “Screen Time App Limits vs Slowth” table; on narrow screens rows become cards using `data-label`.
 
@@ -55,7 +58,7 @@ The Mac section is text-only at the user's request. It explains Safari support w
 
 Historical image URLs remain intact, but the page no longer loads the old iPhone gallery or Mac posters.
 
-`img/social-preview.jpg` is a 1200 × 630 link preview using the existing mascot. Open Graph metadata uses the identical `img/social-preview-3ba1ba653cd8.jpg` copy so link-preview services fetch the updated artwork under a new URL. When replacing the artwork, update this fingerprinted copy and both landing/support templates, then regenerate the localized pages. Canonical/Open Graph URLs use the production domain; the published assets use these URLs.
+`img/social-preview.jpg` is a 1200 × 630 link preview built from the home hero (December 2026). Open Graph metadata uses the identical `img/social-preview-140975f2c153.jpg` copy; the earlier `social-preview-3ba1ba653cd8.jpg` stays for links already shared so link-preview services fetch the updated artwork under a new URL. When replacing the artwork, update this fingerprinted copy and both landing/support templates, then regenerate the localized pages. Canonical/Open Graph URLs use the production domain; the published assets use these URLs.
 
 ## Checks
 
