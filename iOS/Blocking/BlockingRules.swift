@@ -191,8 +191,12 @@ struct AppBlockingSettings<Token: Hashable & Codable>: Codable, Equatable {
     var soft = false
     /// When the app joined the list. Absent in data written before Add/Remove.
     var added: Date? = nil
+    /// Closed during recording too, whatever is on screen; only a pause opens it.
+    /// Absent in data written before this setting. Soft blocking waits meanwhile.
+    var whole: Bool? = nil
+    var isWhole: Bool { whole == true }
     func weakens(_ old: Self) -> Bool {
-        (old.shortVideos && !shortVideos) || (old.stories && !stories) || (!old.soft && soft)
+        (old.isWhole && !isWhole) || (old.shortVideos && !shortVideos) || (old.stories && !stories) || (!old.soft && soft)
     }
 }
 
@@ -235,6 +239,14 @@ struct AppBlockingConfiguration<Token: Hashable & Codable>: Codable {
 struct GroupedSoftSession<Token: Hashable & Codable>: Codable {
     var generation: String
     var events: [String: Token]
+    /// Saved but not watched yet: its apps stay shielded until the monitor is armed.
+    var pending: Bool? = nil
+    /// Apps the previous session still held open; they stay open while this one is armed.
+    var kept: [Token]? = nil
+    /// The previous session's generation: its monitor watches `kept` until then.
+    var keptBy: String? = nil
+    var watchedGenerations: Set<String> { Set([generation, keptBy].compactMap { $0 }) }
+    var openTokens: [Token] { pending == true ? kept ?? [] : Array(events.values) }
     mutating func consume(_ event: String, generation: String) -> Token? {
         guard self.generation == generation else { return nil }
         return events.removeValue(forKey: event)

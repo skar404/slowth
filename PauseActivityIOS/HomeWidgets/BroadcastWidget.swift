@@ -8,7 +8,7 @@ private struct BroadcastEntry: TimelineEntry {
     let active: Bool
 
     static func current(_ color: WidgetColor) -> Self {
-        Self(color: color, active: AppGroup.defaults.bool(forKey: BroadcastShortcut.activeKey))
+        Self(color: color, active: RecordingLiveness.isActive(AppGroup.defaults))
     }
 
     static let placeholder = Self(color: .automatic, active: false)

@@ -36,6 +36,35 @@ class PauseResourcesTests(unittest.TestCase):
             self.assertIn('ns.getStateCached(site)', (bundle / 'background.js').read_text())
         self.assertEqual(originals, {name: (source / name).read_bytes() for name in originals})
 
+    def test_monitors_are_stopped_only_by_name(self):
+        # stopMonitoring([]) stops every activity, including a running pause's end.
+        folders = ('iOS', 'Shared', 'RealtimeShield', 'DeviceActivityIOS', 'ShieldActionIOS',
+                   'ShieldConfigIOS', 'PauseActivityIOS')
+        calls = [(path.name, line.strip()) for folder in folders
+                 for path in (ROOT / folder).rglob('*.swift')
+                 for line in path.read_text().splitlines()
+                 if 'stopMonitoring(' in line and not line.strip().startswith('//')]
+        self.assertEqual(calls, [('BlockingPauseMonitor.swift',
+                                  'if !names.isEmpty { stopMonitoring(names) }')])
+
+    def test_category_shield_opens_slowth_like_an_app_shield(self):
+        # Shield extensions need Apple's tokens, so check the wiring in the source.
+        source = (ROOT / 'ShieldActionIOS/ShieldActionExtension.swift').read_text()
+        for kind in ('ApplicationToken', 'ActivityCategoryToken'):
+            body = source.split(f': {kind}, completionHandler', 1)[1].split('\n    }\n', 1)[0]
+            self.assertIn('openSlowth(action,', body, kind)
+            self.assertNotIn('respond(', body, kind)
+
+    def test_first_shared_list_keeps_older_apps(self):
+        # AppState needs Apple's frameworks; the pieces it joins have their own tests.
+        state = (ROOT / 'Shared/AppState.swift').read_text()
+        commit = state.split('func commitGroupedTokens(', 1)[1].split('\n    }\n', 1)[0]
+        order = ['legacyApplications(', 'tokens.union(legacy', 'supportsApplicationCount(tokens',
+                 'adoptLegacy(legacy)', 'retireLegacyApplications()']
+        self.assertEqual(order, sorted(order, key=commit.index))
+        welcome = (ROOT / 'iOS/IOSWelcomeView.swift').read_text()
+        self.assertNotIn('hasRecordingSelection', welcome)
+
     def test_changed_integration_anchor_fails_closed(self):
         from prepare_ios_pause_resources import replace_once
         for text in ('missing', 'anchor anchor'):

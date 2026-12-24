@@ -398,7 +398,8 @@ enum IOSPauseCoordinator {
             try save()
             let state = SharedStore.snapshot()
             let currentSelection = selection(target, state: state)
-            guard decoded(previousSelection)?.applicationTokens != decoded(currentSelection)?.applicationTokens else { return }
+            let old = decoded(previousSelection), new = decoded(currentSelection)
+            guard old?.applicationTokens != new?.applicationTokens || old?.categoryTokens != new?.categoryTokens else { return }
             #if !PAUSE_COORDINATOR_TESTS
             ShieldNavigationBindings.invalidate(target, defaults: AppGroup.defaults)
             #endif
@@ -415,7 +416,7 @@ enum IOSPauseCoordinator {
             write(target, selection: enabled(target, state: state) && protectionAuthorized(state)
                 ? decoded(selection(target, state: state)) : nil)
         }
-        if let endedID { BlockingPauseMonitor.stop([DeviceActivityName(activityPrefix + endedID)]) }
+        if let endedID { BlockingPauseMonitor.stopPause(endedID) }
         refreshLiveActivity()
     }
 
@@ -471,19 +472,39 @@ enum IOSPauseCoordinator {
                 protected = decoded(rest.blockedSelection ?? selected)
             }
         }
-        write("apps", selection: protected, allowSoftDeferral: !pendingRest && !failed)
+        write("apps", selection: protected, allowSoftDeferral: !pendingRest && !failed, openedByPause: paused)
     }
 
-    static func prepareGroupedSoftSession() throws -> GroupedSoftSession<ApplicationToken>? {
+    /// Returns a pending session to arm, or the current one if it is still armed and
+    /// unused: closing and reopening those apps for nothing could stop their audio.
+    static func prepareGroupedSoftSession(isArmed: (String) -> Bool) throws -> GroupedSoftSession<ApplicationToken>? {
         try database().transaction { ledger in
             try GroupedApps.migrateSettings()
             let state = SharedStore.snapshot()
             let tokens = state.realtimeShieldEnabled && !state.broadcastActive ? GroupedApps.softTokens : []
+            let current = GroupedApps.softSession.flatMap { $0.pending != true && isArmed($0.generation) ? $0 : nil }
+            if let current, !tokens.isEmpty, Set(current.events.values) == tokens {
+                applyGroupedSettings(ledger, state: state)
+                return current
+            }
             let session = tokens.isEmpty ? nil : GroupedSoftSession(generation: UUID().uuidString,
-                events: Dictionary(uniqueKeysWithValues: tokens.map { (UUID().uuidString, $0) }))
+                events: Dictionary(uniqueKeysWithValues: tokens.map { (UUID().uuidString, $0) }), pending: true,
+                kept: current.map { Array(tokens.intersection($0.events.values)) }, keptBy: current?.generation)
             GroupedApps.softSession = session
             applyGroupedSettings(ledger, state: state)
             return session
+        }
+    }
+
+    /// The monitor is armed, so its apps may open. A newer session keeps its own state.
+    static func groupedSoftArmed(generation: String) throws {
+        try database().transaction { ledger in
+            guard var session = GroupedApps.softSession, session.generation == generation else { return }
+            session.pending = nil
+            session.kept = nil
+            session.keptBy = nil
+            GroupedApps.softSession = session
+            applyGroupedSettings(ledger, state: SharedStore.snapshot())
         }
     }
 
@@ -498,14 +519,56 @@ enum IOSPauseCoordinator {
     static func groupedSoftThreshold(generation: String, event: String) throws -> Bool {
         try database().transaction { ledger in
             let state = SharedStore.snapshot()
-            guard !state.broadcastActive, !SharedStore.isSlowthAppForeground(),
-                  state.realtimeShieldEnabled, var session = GroupedApps.softSession,
+            // No foreground check: using the app means Slowth isn't on screen, and
+            // the saved flag stays on if Slowth was killed there.
+            // Interrupted while replacing or closing a session: its monitor closes what
+            // was left open. Without a session no soft app may be open at all.
+            let current = GroupedApps.softSession
+            if current == nil || (current?.pending == true && current?.generation != generation) {
+                GroupedApps.softSession = nil
+                reconcile(&ledger, now: clock(), enforceApplications: true)
+                applyGroupedSettings(ledger, state: state)
+                return true
+            }
+            guard !state.broadcastActive, state.realtimeShieldEnabled, var session = GroupedApps.softSession,
                   session.consume(event, generation: generation) != nil else { return false }
             GroupedApps.softSession = session
             reconcile(&ledger, now: clock(), enforceApplications: true)
             applyGroupedSettings(ledger, state: state)
             return session.events.isEmpty
         }
+    }
+
+    /// Apps protected by the older one-app-per-service settings, with the same rules.
+    /// The first shared list takes them over: retiring those shields without this
+    /// opened the apps, in Strict mode too. Empty once the shared list is in use.
+    static func legacyApplications(_ state: SharedState) -> [AppBlockingSettings<ApplicationToken>] {
+        guard !GroupedApps.isEnabled else { return [] }
+        var state = state
+        state.realtimeShieldEnabled = true // Lost access hides shields, not the user's choice.
+        var result: [AppBlockingSettings<ApplicationToken>] = []
+        for target in apps where enabled(target, state: state) {
+            guard let token = decoded(selection(target, state: state))?.applicationTokens.first else { continue }
+            var settings = AppBlockingSettings(token: token)
+            if target == "instagram" {
+                settings.shortVideos = state.realtimeInstagramReelsBlockingEnabled
+                settings.stories = state.realtimeInstagramStoriesBlockingEnabled
+            }
+            if target == "facebook" {
+                settings.shortVideos = state.realtimeFacebookReelsBlockingEnabled
+                settings.stories = state.realtimeFacebookStoriesBlockingEnabled
+            }
+            settings.soft = target == "youtube" && state.softYouTubeBlockingEnabled
+            // These two stayed closed during recording as well.
+            if PauseOnlyApps.contains(target) { settings.whole = true }
+            if let index = result.firstIndex(where: { $0.token == token }) {
+                result[index].shortVideos = result[index].shortVideos || settings.shortVideos
+                result[index].stories = result[index].stories || settings.stories
+                result[index].soft = result[index].soft && settings.soft
+                result[index].whole = result[index].isWhole || settings.isWhole ? true : nil
+            } else { result.append(settings) }
+        }
+        return result
     }
 
     static func retireLegacyApplications() throws {
@@ -521,7 +584,7 @@ enum IOSPauseCoordinator {
                 write(target, selection: nil)
             }
         }
-        if let endedID { BlockingPauseMonitor.stop([DeviceActivityName(activityPrefix + endedID)]) }
+        if let endedID { BlockingPauseMonitor.stopPause(endedID) }
     }
 
     static func selection(_ target: String, state: SharedState) -> Data? {
@@ -555,7 +618,19 @@ enum IOSPauseCoordinator {
         default: return false
         }
     }
-    private static func write(_ target: String, selection: FamilyActivitySelection?, allowSoftDeferral: Bool = true) {
+    /// `openedByPause` is the only clear that opens apps closed during recording too;
+    /// the recorder's own clears and grace periods leave them shielded.
+    private static func write(_ target: String, selection: FamilyActivitySelection?, allowSoftDeferral: Bool = true,
+                              openedByPause: Bool = false) {
+        var selection = selection
+        if target == "apps", !openedByPause {
+            let state = SharedStore.snapshot(), whole = GroupedApps.wholeTokens
+            if !whole.isEmpty, state.broadcastActive, enabled(target, state: state), protectionAuthorized(state) {
+                var value = selection ?? FamilyActivitySelection()
+                value.applicationTokens.formUnion(whole)
+                selection = value
+            }
+        }
         BlockingShield.write(target, selection: selection, allowSoftDeferral: allowSoftDeferral)
     }
 
@@ -581,8 +656,15 @@ enum IOSPauseCoordinator {
         }
         guard (lease.requiresRecording == false || state.broadcastActive), enabled(lease.target, state: state),
               let actual = decoded(selection(lease.target, state: state)),
-              let bound = decoded(lease.selection), actual.applicationTokens == bound.applicationTokens else { return false }
+              let bound = decoded(lease.selection), actual.applicationTokens == bound.applicationTokens,
+              actual.categoryTokens == bound.categoryTokens else { return false }
         return !hasSelectionConflict(lease.target, state: state)
+    }
+
+    /// iOS can kill the recorder without a callback, leaving broadcastActive set.
+    private static func recorderIsFresh(_ target: String) -> Bool {
+        let age = Date().timeIntervalSince1970 - AppGroup.defaults.double(forKey: "pause.runtime.\(target).at")
+        return age >= 0 && age <= 3
     }
 
     /// Current runtime wishes are updated even while the temporary overlay hides Shield.
@@ -591,14 +673,13 @@ enum IOSPauseCoordinator {
         guard lease.kind == "application" else { return }
         let target = lease.target
         let current = decoded(selection(target, state: state))
-        let age = Date().timeIntervalSince1970 - AppGroup.defaults.double(forKey: "pause.runtime.\(target).at")
         var context = BlockingContext(target: target, enabled: enabled(target, state: state),
             recording: state.broadcastActive, pauseOnly: PauseOnlyApps.contains(target),
             inferenceFailed: inferenceFailed,
             pendingRest: rest != nil && rest?.released == nil && rest?.completed != true && rest?.selection == selection(target, state: state),
             soft: state.softYouTubeBlockingEnabled, deferred: state.youtubeShieldRestoreDeferred,
             validSelection: current != nil)
-        context.runtimeFresh = age >= 0 && age <= 3
+        context.runtimeFresh = recorderIsFresh(target)
         context.runtimeWantsShield = AppGroup.defaults.object(forKey: "pause.runtime.\(target).shield") as? Bool ?? true
         let decision = BlockingRules.decide(context, .pauseEnded)
         let filtered = target == "apps" && state.broadcastActive && rest?.released == nil &&
@@ -616,6 +697,7 @@ enum IOSPauseCoordinator {
         if lease.kind == "application" && !enforceApplications { return }
         if lease.phase != "preparing" { restore(lease, state: state, rest: ledger.detectionRests?[lease.target], inferenceFailed: ledger.inferenceFailed(lease.target, selection: selection(lease.target, state: state))) }
         ledger.finish(now: now)
+        BlockingPauseMonitor.finished(lease.id)
     }
 
     static func snapshot(enforceApplications: Bool = true) throws -> IOSPauseLedger {
@@ -701,7 +783,7 @@ enum IOSPauseCoordinator {
                     }
                     write(outputTarget, selection: protected, allowSoftDeferral: !context.pendingRest && !context.inferenceFailed)
                 } else {
-                    write(outputTarget, selection: nil)
+                    write(outputTarget, selection: nil, openedByPause: context.activePause)
                 }
             }
             if endedPause { refreshLiveActivity() }
@@ -769,7 +851,7 @@ enum IOSPauseCoordinator {
                   !current.expired(clock()), valid(current, state: SharedStore.snapshot()) else {
                 throw IOSPauseError.stale
             }
-            write(target, selection: nil)
+            write(target, selection: nil, openedByPause: true)
         }
     }
 
@@ -791,10 +873,9 @@ enum IOSPauseCoordinator {
             return ledger.lease!
         }
         AppGroup.defaults.set(true, forKey: "pause.hasStarted")
-        let name = DeviceActivityName(activityPrefix + id)
         var mayHaveGranted = false
         do {
-            try BlockingPauseMonitor.start(name, lease: lease)
+            try BlockingPauseMonitor.start(lease)
             try db.transaction { ledger in
                 guard let current = ledger.lease, current.id == id, valid(current, state: SharedStore.snapshot()) else { throw IOSPauseError.stale }
                 try ledger.activate(id, now: clock(), strict: strictModeBlocksPauses(SharedStore.snapshot()))
@@ -803,14 +884,14 @@ enum IOSPauseCoordinator {
                 guard let current = ledger.lease, current.id == id, current.phase == "active",
                       !current.expired(clock()), valid(current, state: SharedStore.snapshot()) else { throw IOSPauseError.stale }
                 mayHaveGranted = true
-                write(target, selection: nil)
+                write(target, selection: nil, openedByPause: true)
             }
             Insights.record(InsightsMetric.pause)
         } catch {
             let original = error
             // If compensation fails, retain the monitor and durable lease for retry.
             if (try? finish(id: id, refundKnownNonGrant: !mayHaveGranted)) != nil {
-                BlockingPauseMonitor.stop([name])
+                BlockingPauseMonitor.stopPause(id)
             }
             throw original
         }
@@ -831,9 +912,12 @@ enum IOSPauseCoordinator {
                 inferenceFailed: ledger.inferenceFailed(lease.target, selection: selection(lease.target, state: state)))
             ledger.finish(now: clock(), refundKnownNonGrant: refundKnownNonGrant)
         }
-        BlockingPauseMonitor.stop([DeviceActivityName(activityPrefix + id)])
+        BlockingPauseMonitor.stopPause(id)
         refreshLiveActivity()
     }
+
+    /// What the end of a pause's interval did; logged by the monitor extension.
+    enum IntervalEnd: String { case restored, alreadyEnded, tooEarly, storageFailed, failedClosed }
 
     static func callback(_ activity: DeviceActivityName) {
         #if DEBUG
@@ -844,6 +928,54 @@ enum IOSPauseCoordinator {
         #endif
         guard activity.rawValue.hasPrefix(activityPrefix) else { return }
         _ = try? snapshot()
+    }
+
+    /// With recording off, the end of the interval is the only thing that wakes
+    /// Slowth to restore protection, and each end is delivered once. Requiring the
+    /// exact deadline left apps open when it came a moment early or the wall clock
+    /// had been corrected by a second or two. Only the named pause is finished.
+    @discardableResult
+    static func intervalEnded(_ activity: DeviceActivityName) -> IntervalEnd? {
+        guard let id = BlockingPauseMonitor.pauseID(activity) else { callback(activity); return nil }
+        do {
+            let result = try database().transaction { ledger -> IntervalEnd in
+                let now = clock()
+                guard let lease = ledger.lease, lease.id == id else {
+                    reconcile(&ledger, now: now, enforceApplications: true)
+                    return .alreadyEnded
+                }
+                // With no later end to come, an early one must do: the phone's date moved.
+                guard lease.endsWithInterval(now) || BlockingPauseMonitor.isLastEnd(activity) else {
+                    // It may have been revoked or left half-finished before its deadline.
+                    reconcile(&ledger, now: now, enforceApplications: true)
+                    return ledger.lease == nil ? .restored : .tooEarly
+                }
+                let state = SharedStore.snapshot()
+                restore(lease, state: state, rest: ledger.detectionRests?[lease.target],
+                    inferenceFailed: ledger.inferenceFailed(lease.target, selection: selection(lease.target, state: state)))
+                ledger.finish(now: now)
+                return .restored
+            }
+            // Too early keeps the later end registered.
+            if result == .restored { BlockingPauseMonitor.stopPause(id) }
+            refreshLiveActivity()
+            return result
+        } catch {
+            // The later end tries again. After it nothing else would, so protect
+            // without the ledger; the unread lease is reconciled on the next access.
+            // A leftover end of a finished or earlier pause must change nothing.
+            guard BlockingPauseMonitor.isLastEnd(activity) else { return .storageFailed }
+            let state = SharedStore.snapshot()
+            guard protectionAuthorized(state) else { return .storageFailed }
+            var protected = false
+            for target in apps where PauseOnlyApps.contains(target) || !state.broadcastActive || !recorderIsFresh(target) {
+                if enabled(target, state: state), let selected = decoded(selection(target, state: state)) {
+                    write(target, selection: selected, allowSoftDeferral: false)
+                    protected = true
+                }
+            }
+            return protected ? .failedClosed : .storageFailed
+        }
     }
 
     static func prepareSafari(target: String, id: String) throws {

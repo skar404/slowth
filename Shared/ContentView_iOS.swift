@@ -89,7 +89,7 @@ struct ContentView: View {
     @State private var screenshotApps = [
         AppBlockingSettings(token: "Instagram"),
         AppBlockingSettings(token: "YouTube", stories: false, soft: true),
-        AppBlockingSettings(token: "TikTok")
+        AppBlockingSettings(token: "TikTok", whole: true)
     ]
     @State private var screenshotExpandedApp: String?
     #endif
@@ -1096,7 +1096,7 @@ struct ContentView: View {
     /// or access without a single app (and no recording to stop).
     private var needsAppSetup: Bool {
         guard FamilyControlsAuth.isAuthorized(familyControlsAuthorization.authorizationStatus) else { return true }
-        return !(GroupedApps.isEnabled && GroupedApps.selection != nil) && !state.snapshot.broadcastActive
+        return !GroupedApps.isConfigured && !state.snapshot.broadcastActive
     }
 
     private var screenTimeAccessSection: some View {
@@ -1879,6 +1879,8 @@ private struct AppBlockingDisclosure<Token: Hashable & Codable, RowLabel: View>:
     let restSeconds: Int
     /// Soft blocking needs one app's usage events; categories can't have it.
     var allowsSoft = true
+    /// Only single apps can stay closed as a whole during recording.
+    var allowsWhole = true
     var onRemove: (() -> Void)? = nil
     @ViewBuilder let label: (AppBlockingRuleSummary) -> RowLabel
 
@@ -1895,25 +1897,30 @@ private struct AppBlockingDisclosure<Token: Hashable & Codable, RowLabel: View>:
                         .monospacedDigit()
                 }
             }
-            Toggle(String(localized: "Short videos (Shorts / Reels)", table: "Interface"), isOn: $settings.shortVideos)
-                .disabled(strict && settings.shortVideos)
-                .accessibilityIdentifier("apps.rule.short-videos")
-            Toggle(String(localized: "Stories", table: "Interface"), isOn: $settings.stories)
-                .disabled(strict && settings.stories)
-                .accessibilityIdentifier("apps.rule.stories")
-            if allowsSoft {
-            Toggle(isOn: $settings.soft) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(String(localized: "Soft blocking", table: "Interface"))
-                    Text(String(localized: "Without recording, briefly allow this app after leaving Slowth, then block it again when used.", table: "Interface"))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+            if allowsWhole {
+                Toggle(isOn: Binding(get: { settings.isWhole }, set: { settings.whole = $0 ? true : nil })) {
+                    explained(String(localized: "Block the whole app", table: "Interface"),
+                              String(localized: "Keep this app closed during recording too. Only a pause opens it.", table: "Interface"))
                 }
-                .padding(.vertical, 4)
+                .disabled(strict && settings.isWhole)
+                .accessibilityIdentifier("apps.rule.whole")
             }
-            .disabled(strict && !settings.soft)
-            .accessibilityIdentifier("apps.rule.soft")
+            // The rest only matters while the app can open; saved choices come back with it.
+            if !(allowsWhole && settings.isWhole) {
+                Toggle(String(localized: "Short videos (Shorts / Reels)", table: "Interface"), isOn: $settings.shortVideos)
+                    .disabled(strict && settings.shortVideos)
+                    .accessibilityIdentifier("apps.rule.short-videos")
+                Toggle(String(localized: "Stories", table: "Interface"), isOn: $settings.stories)
+                    .disabled(strict && settings.stories)
+                    .accessibilityIdentifier("apps.rule.stories")
+                if allowsSoft {
+                    Toggle(isOn: $settings.soft) {
+                        explained(String(localized: "Soft blocking", table: "Interface"),
+                                  String(localized: "Without recording, briefly allow this app after leaving Slowth, then block it again when used.", table: "Interface"))
+                    }
+                    .disabled(strict && !settings.soft)
+                    .accessibilityIdentifier("apps.rule.soft")
+                }
             }
             if let onRemove {
                 VStack(alignment: .leading, spacing: 4) {
@@ -1935,6 +1942,17 @@ private struct AppBlockingDisclosure<Token: Hashable & Codable, RowLabel: View>:
             label(AppBlockingRuleSummary(settings: settings))
         }
         .disabled(restSeconds > 0)
+    }
+
+    private func explained(_ title: String, _ detail: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+            Text(detail)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, 4)
     }
 }
 
@@ -1962,17 +1980,23 @@ private struct AppBlockingRuleSummary: View {
     let shortVideos: Bool
     let stories: Bool
     let soft: Bool
+    let whole: Bool
     init<Token>(settings: AppBlockingSettings<Token>) {
         shortVideos = settings.shortVideos; stories = settings.stories; soft = settings.soft
+        whole = settings.isWhole
     }
     var body: some View {
         HStack(spacing: 6) {
-            // A brand-like word everyone recognises; deliberately not translated.
-            if shortVideos { RuleTag("Reels", color: SlowthAppearance.sage) }
-            if stories { RuleTag(String(localized: "Stories", table: "Interface"), color: SlowthAppearance.sage) }
-            if !shortVideos && !stories { RuleTag(String(localized: "Off"), color: .secondary) }
-            // Soft lets the app open briefly, so it reads as a mode, not as something blocked.
-            if soft { RuleTag(String(localized: "Soft", table: "Interface"), color: SlowthAppearance.pause) }
+            if whole {
+                RuleTag(String(localized: "Whole app", table: "Interface"), color: SlowthAppearance.blocked)
+            } else {
+                // A brand-like word everyone recognises; deliberately not translated.
+                if shortVideos { RuleTag("Reels", color: SlowthAppearance.sage) }
+                if stories { RuleTag(String(localized: "Stories", table: "Interface"), color: SlowthAppearance.sage) }
+                if !shortVideos && !stories { RuleTag(String(localized: "Off"), color: .secondary) }
+                // Soft lets the app open briefly, so it reads as a mode, not as something blocked.
+                if soft { RuleTag(String(localized: "Soft", table: "Interface"), color: SlowthAppearance.pause) }
+            }
         }
         .fixedSize()
         .accessibilityElement(children: .combine)
@@ -2089,7 +2113,7 @@ struct GroupedAppSelectionSection: View {
                             get: { GroupedApps.categorySettings(for: token) },
                             set: { state.setCategoryBlockingSettings($0) }
                         ), expandedToken: $expandedCategory, strict: state.snapshot.isStrictModeActive,
-                           restSeconds: state.groupSelectionRestSeconds, allowsSoft: false,
+                           restSeconds: state.groupSelectionRestSeconds, allowsSoft: false, allowsWhole: false,
                            onRemove: { requestCategoryRemoval(token) }) { rules in
                             HStack(spacing: 12) {
                                 Label(token).labelStyle(.iconOnly)

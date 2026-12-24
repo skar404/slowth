@@ -339,6 +339,8 @@ final class AppState: ObservableObject {
 
     private func commitGroupedTokens(_ tokens: Set<ApplicationToken>, categories: Set<ActivityCategoryToken>,
                                      afterSave: () throws -> Void) {
+        let legacy = IOSPauseCoordinator.legacyApplications(SharedStore.snapshot())
+        let tokens = tokens.union(legacy.map(\.token))
         guard BlockingRules.supportsApplicationCount(tokens.count),
               BlockingRules.supportsCategoryCount(categories.count) else {
             lastError = String(format: String(localized: "%1$d single apps. iOS blocks up to %2$d.", table: "Interface"),
@@ -359,9 +361,12 @@ final class AppState: ObservableObject {
                 try IOSPauseCoordinator.selectionDidChange(target: "apps", previousSelection: previous) {
                     try GroupedApps.migrateSettings()
                     AppGroup.defaults.set(try JSONEncoder().encode(appsOnly), forKey: GroupedApps.key)
+                    try GroupedApps.adoptLegacy(legacy)
+                    try GroupedApps.stampAdded(tokens, at: Date())
+                    try afterSave()
+                    // Last: interrupted before this, the older settings still apply in full.
                     AppGroup.defaults.set(true, forKey: "groupedApps.enabled.v1")
                     AppGroup.defaults.synchronize()
-                    try afterSave()
                 }
             }
             committed = true

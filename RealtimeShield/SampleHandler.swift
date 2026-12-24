@@ -48,6 +48,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
     private var lastHandledInstagramUnlockAt: String?
     private var lastHandledFacebookUnlockAt: String?
     private var lastHandledXUnlockAt: String?
+    private var lastWatchAttempt: TimeInterval = 0
     private var observations = SurfaceObservationState()
     private var recordingBackend: ModelBackend = ModelSettings.defaultBackend
 
@@ -71,14 +72,16 @@ final class SampleHandler: RPBroadcastSampleHandler {
         defer { processingLock.unlock() }
         guard admitRecording() else { return }
         RTLog.sampleHandler.notice("broadcastStarted — loading selected surface classifier")
-        SoftYouTubeActivityMonitoring.stop()
-        GroupedSoftActivityMonitoring.stop()
         do { recordingHealthSession = try RecordingHealthStore.shared().start() }
         catch {
             finishBroadcastWithError(NSError(domain: "Slowth.RecordingHealth", code: 1,
                 userInfo: [NSLocalizedDescriptionKey: String(localized: "Could not start recording. Please try again.", table: "ApplicationNavigation", bundle: ShieldLocalization.bundle(in: .main))]))
             return
         }
+        // Only now: a recording that failed to start must leave soft blocking armed.
+        SoftYouTubeActivityMonitoring.stop()
+        GroupedSoftActivityMonitoring.stop()
+        RecordingWatchMonitoring.start()
         WidgetCenter.shared.reloadTimelines(ofKind: BroadcastShortcut.widgetKind)
         resetSessionState()
         recordingGroupRules = GroupedApps.contentRules
@@ -114,13 +117,15 @@ final class SampleHandler: RPBroadcastSampleHandler {
         RTLog.sampleHandler.notice("broadcastPaused — applying at-rest shield policy")
         stopRestWatchdog()
         guard let session = recordingHealthSession,
-              (try? RecordingHealthStore.shared().stop(session: session)) == true else { return }
+              (try? RecordingHealthStore.shared().stopForGood(session: session)) == true else { return }
         WidgetCenter.shared.reloadTimelines(ofKind: BroadcastShortcut.widgetKind)
         resetStreaks()
         prepareEnabledSurfacesAfterBroadcastStops()
         _ = try? IOSPauseCoordinator.snapshot()
         publishDiagnostics(force: true)
         reshieldEnabledSurfaces()
+        // Last: until shields are back, the watch is what would notice a crash.
+        RecordingWatchMonitoring.stop()
     }
 
     override func broadcastResumed() {
@@ -128,14 +133,16 @@ final class SampleHandler: RPBroadcastSampleHandler {
         defer { processingLock.unlock() }
         guard admitRecording() else { return }
         RTLog.sampleHandler.notice("broadcastResumed — restoring surface classifier state")
-        SoftYouTubeActivityMonitoring.stop()
-        GroupedSoftActivityMonitoring.stop()
         do { recordingHealthSession = try RecordingHealthStore.shared().start() }
         catch {
             finishBroadcastWithError(NSError(domain: "Slowth.RecordingHealth", code: 1,
                 userInfo: [NSLocalizedDescriptionKey: String(localized: "Could not start recording. Please try again.", table: "ApplicationNavigation", bundle: ShieldLocalization.bundle(in: .main))]))
             return
         }
+        // Only now: a recording that failed to start must leave soft blocking armed.
+        SoftYouTubeActivityMonitoring.stop()
+        GroupedSoftActivityMonitoring.stop()
+        RecordingWatchMonitoring.start()
         WidgetCenter.shared.reloadTimelines(ofKind: BroadcastShortcut.widgetKind)
         recordingGroupRules = GroupedApps.contentRules
         resetStreaks()
@@ -163,7 +170,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
         RTLog.sampleHandler.notice("broadcastFinished — applying at-rest shield policy")
         stopRestWatchdog()
         guard let session = recordingHealthSession,
-              (try? RecordingHealthStore.shared().stop(session: session)) == true else { return }
+              (try? RecordingHealthStore.shared().stopForGood(session: session)) == true else { return }
         WidgetCenter.shared.reloadTimelines(ofKind: BroadcastShortcut.widgetKind)
         recordingHealthSession = nil
         resetStreaks()
@@ -171,6 +178,8 @@ final class SampleHandler: RPBroadcastSampleHandler {
         _ = try? IOSPauseCoordinator.snapshot()
         publishDiagnostics(force: true)
         reshieldEnabledSurfaces()
+        // Last: until shields are back, the watch is what would notice a crash.
+        RecordingWatchMonitoring.stop()
     }
 
     override func processSampleBuffer(
@@ -741,8 +750,13 @@ final class SampleHandler: RPBroadcastSampleHandler {
                     userInfo: [NSLocalizedDescriptionKey: String(localized: "Recording was interrupted. Stop the old recording if it is still shown by iOS, then start recording again.", table: "ApplicationNavigation", bundle: ShieldLocalization.bundle(in: .main))]))
                 return
             }
+            if RecordingWatchMonitoring.isMissing {
+                let now = RecordingLiveness.uptime()
+                if now - self.lastWatchAttempt >= 60 { self.lastWatchAttempt = now; RecordingWatchMonitoring.start() }
+            }
             self.consumeUnlockRequests(at: Date())
         }
+        lastWatchAttempt = RecordingLiveness.uptime()
         restWatchdog = timer
         timer.resume()
     }

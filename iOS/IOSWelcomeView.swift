@@ -22,7 +22,7 @@ struct IOSWelcomeView: View {
     @State private var authorizationGranted = false
     @State private var requesting = false
     @State private var denied = false
-    @State private var hasApps = SharedStore.hasRecordingSelection()
+    @State private var hasApps = GroupedApps.isConfigured
     @State private var recording = SharedStore.snapshot().broadcastActive
     @State private var showPicker = false
     @State private var appsError: String?
@@ -143,7 +143,7 @@ struct IOSWelcomeView: View {
             // Apps and recording change outside this view: the picker saves
             // through AppState, and ReplayKit starts in the broadcast extension.
             while !Task.isCancelled {
-                hasApps = SharedStore.hasRecordingSelection()
+                hasApps = GroupedApps.isConfigured
                 recording = SharedStore.snapshot().broadcastActive
                 try? await Task.sleep(nanoseconds: 500_000_000)
             }
@@ -153,16 +153,25 @@ struct IOSWelcomeView: View {
         }
         #if canImport(FamilyControls)
         .sheet(isPresented: $showPicker) {
-            FamilyActivityPickerWrapper(selection: GroupedApps.pickerSelection, allowsMultiple: true,
+            FamilyActivityPickerWrapper(selection: Self.initialSelection, allowsMultiple: true,
                 onDone: { selection in
                     appsError = addApps(selection)
-                    hasApps = SharedStore.hasRecordingSelection()
+                    hasApps = GroupedApps.isConfigured
                     showPicker = false
                 },
                 onCancel: { showPicker = false })
         }
         #endif
     }
+
+    #if canImport(FamilyControls)
+    /// Apps from the older settings are kept anyway; show them as already chosen.
+    private static var initialSelection: FamilyActivitySelection {
+        var value = GroupedApps.pickerSelection
+        value.applicationTokens.formUnion(IOSPauseCoordinator.legacyApplications(SharedStore.snapshot()).map(\.token))
+        return value
+    }
+    #endif
 
     private func finish() {
         guard !finished else { return }

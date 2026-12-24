@@ -1,5 +1,6 @@
 // Compiles the production coordinator on macOS with only OS boundaries replaced.
 import Foundation
+import os
 
 enum CoordinatorTestEnvironment {
     static var now = IOSPauseClock(wall: 1_792_000_000, continuous: 1000, boot: "test")
@@ -30,7 +31,8 @@ enum IOSProtectionAuthorization {
     }
 }
 final class ManagedSettingsStore {
-    struct Name: Hashable { let rawValue: String; init(_ value: String) { rawValue = value } }
+    struct Name: Hashable { let rawValue: String; init(_ value: String) { rawValue = value }
+}
     enum Categories { case specific(Set<String>) }
     final class Shield {
         var applications: Set<String>? {
@@ -57,7 +59,11 @@ struct DeviceActivityCenter {
         guard Self.schedules[name.rawValue] != nil || Self.schedules.count < 20 else { throw IOSPauseError.unavailable }
         Self.schedules[name.rawValue] = during
     }
-    func stopMonitoring(_ names: [DeviceActivityName]) { for name in names { Self.schedules.removeValue(forKey: name.rawValue) } }
+    func stopMonitoring(_ names: [DeviceActivityName]) {
+        // Like iOS: an empty list stops every activity.
+        if names.isEmpty { Self.schedules.removeAll() }
+        for name in names { Self.schedules.removeValue(forKey: name.rawValue) }
+    }
 }
 struct SiteFlags { var dictionary = ["shorts": true] }
 struct SharedState {
@@ -67,7 +73,11 @@ struct SharedState {
     var realtimeShieldEnabled = true
     var realtimeYouTubeBlockingEnabled = true
     var realtimeInstagramBlockingEnabled = true
+    var realtimeInstagramReelsBlockingEnabled = true
+    var realtimeInstagramStoriesBlockingEnabled = true
     var realtimeFacebookBlockingEnabled = false
+    var realtimeFacebookReelsBlockingEnabled = true
+    var realtimeFacebookStoriesBlockingEnabled = false
     var realtimeXBlockingEnabled = false
     var softYouTubeBlockingEnabled = false
     var youtubeShieldRestoreDeferred = false
@@ -105,6 +115,7 @@ enum PauseOnlyApps {
 enum GroupedApps {
     static var usesAppSettings = false
     static var softTokens = Set<String>()
+    static var wholeTokens = Set<String>()
     static var softSession: GroupedSoftSession<String>?
     static func migrateSettings() throws {}
 
@@ -127,10 +138,41 @@ enum GroupedApps {
     }
 }
 enum DeviceActivityEvent { struct Name { let rawValue: String; init(_ value: String) { rawValue = value } } }
+enum RTLog { static let activityMonitor = Logger(subsystem: "slowth.tests", category: "monitor") }
+enum RecordingWatchMonitoring {
+    static var armed = false
+    static func owns(_ activity: DeviceActivityName) -> Bool { activity.rawValue.hasPrefix("recordingWatch.") }
+    static func start(replacing fired: DeviceActivityName? = nil) { armed = true }
+    static func stop() { armed = false }
+    static func stop(_ activity: DeviceActivityName) { armed = false }
+}
+struct RecordingHealthStore {
+    enum Liveness { case alive, stopped, dead }
+    static var liveness: Liveness? = .alive
+    static func shared() throws -> Self { .init() }
+    func declareDeadIfSilent() throws -> Liveness {
+        guard let value = Self.liveness else { throw IOSPauseError.storage }
+        if value == .dead { SharedStore.state.broadcastActive = false }
+        return value
+    }
+}
 enum GroupedSoftActivityMonitoring {
     static var fails = false
-    static func start(_ session: GroupedSoftSession<String>) -> Bool { !fails }
-    static func stop(generation: String? = nil) {}
+    static var armed: String?
+    static func start(_ session: GroupedSoftSession<String>) -> Bool {
+        armed = fails ? nil : session.generation
+        shieldAtStart = ManagedSettingsStore(named: .init("RealtimeShield.group")).shield.applications
+        return !fails
+    }
+    static var shieldAtStart: Set<String>?
+    static func isArmed(_ generation: String) -> Bool { armed == generation }
+    static func stop(except current: () -> Set<String>) { if let armed, !current().contains(armed) { stop() } }
+    // Same as production, which this macOS build can't compile.
+    static func stop(generation: String? = nil) {
+        armed = nil
+        let center = DeviceActivityCenter()
+        center.stopOnly(center.activities.filter { $0.rawValue.hasPrefix("groupedSoft.v2.") })
+    }
     static func generation(_ activity: DeviceActivityName) -> String? {
         activity.rawValue.hasPrefix("groupedSoft.v2.") ? String(activity.rawValue.dropFirst("groupedSoft.v2.".count)) : nil
     }
@@ -173,6 +215,7 @@ enum DebugMode { static var isEnabled = true }
         func reset() {
             GroupedApps.usesAppSettings = false
             GroupedApps.softTokens = []
+            GroupedApps.wholeTokens = []
             GroupedApps.softSession = nil
             GroupedSoftActivityMonitoring.fails = false
             GroupedApps.rules = GroupedContentRules()
@@ -431,8 +474,8 @@ enum DebugMode { static var isEnabled = true }
         try IOSPauseCoordinator.startApplication(target: "youtube", id: "expires")
         advance(3600)
         _ = try IOSPauseCoordinator.snapshot()
-        assert(DeviceActivityCenter.monitored == ["slowth.pause.expires"], "Reconciliation leaves the ended registration")
-        for index in 0..<19 {
+        assert(DeviceActivityCenter.monitored == ["slowth.pause.expires", "slowth.pause.expires.backup"], "Reconciliation leaves the ended registration")
+        for index in 0..<18 {
             let end = DateComponents(calendar: Calendar(identifier: .gregorian), timeZone: TimeZone(secondsFromGMT: 0),
                                      year: 2026, month: 10, day: 1, hour: 0, minute: 0, second: index)
             try DeviceActivityCenter().startMonitoring(.init("slowth.pause.leaked-\(index)"),
@@ -441,9 +484,9 @@ enum DebugMode { static var isEnabled = true }
         let soft = DeviceActivitySchedule(intervalStart: DateComponents(hour: 0), intervalEnd: DateComponents(hour: 23), repeats: true)
         expectFailure { try DeviceActivityCenter().startMonitoring(.init("groupedSoft.v2.full"), during: soft) }
         try IOSPauseCoordinator.startApplication(target: "youtube", id: "after-leak")
-        assert(DeviceActivityCenter.monitored == ["slowth.pause.after-leak"], "Only ended pause registrations are released")
+        assert(DeviceActivityCenter.monitored == ["slowth.pause.after-leak", "slowth.pause.after-leak.backup"], "Only ended pause registrations are released")
         BlockingPauseMonitor.stopEnded(now: Date(timeIntervalSince1970: CoordinatorTestEnvironment.now.wall))
-        assert(DeviceActivityCenter.monitored == ["slowth.pause.after-leak"], "A running pause keeps its monitor")
+        assert(DeviceActivityCenter.monitored == ["slowth.pause.after-leak", "slowth.pause.after-leak.backup"], "A running pause keeps its monitor")
         try DeviceActivityCenter().startMonitoring(.init("groupedSoft.v2.free"), during: soft)
         try IOSPauseCoordinator.finish(id: "after-leak")
         DeviceActivityCenter.schedules = [:]
@@ -1004,6 +1047,7 @@ enum DebugMode { static var isEnabled = true }
         assert(shield("group") == ["instagram-original"])
         try check(!IOSPauseCoordinator.groupedSoftThreshold(generation: session.generation, event: secondEvent))
         GroupedSoftActivityMonitoring.fails = true
+        GroupedSoftActivityMonitoring.armed = nil
         BlockingCoordinator.hostClosed(facebookSupported: true, xSupported: true)
         assert(shield("group") == group.applicationTokens && GroupedApps.softSession == nil)
         GroupedSoftActivityMonitoring.fails = false
@@ -1021,6 +1065,341 @@ enum DebugMode { static var isEnabled = true }
         _ = try IOSPauseCoordinator.groupedSoftThreshold(generation: pausedSession.generation, event: event)
         assert(shield("group") == nil, "A usage event cannot end the user's pause")
         print("PASS: independent soft apps, stale events, registration failure, rest priority and active user pause")
+
+        // Slowth closed, recording off: only the system's end callback runs, once.
+        for seconds in IOSPauseLedger.pauseSecondOptions {
+            func pausedGroup() throws -> DeviceActivityName {
+                reset()
+                DeviceActivityCenter.schedules = [:]
+                GroupedApps.isEnabled = true
+                GroupedApps.usesAppSettings = true
+                GroupedApps.data = try JSONEncoder().encode(group)
+                SharedStore.state.broadcastActive = false
+                BlockingCoordinator.hostOpened(facebookSupported: true, xSupported: true)
+                try IOSPauseCoordinator.setPauseSeconds(seconds)
+                try IOSPauseCoordinator.startApplication(target: "apps", id: "closed-\(seconds)")
+                CoordinatorTestEnvironment.inExtension = true
+                assert(shield("group") == nil)
+                return DeviceActivityName(IOSPauseCoordinator.activityPrefix + "closed-\(seconds)")
+            }
+            let length = Double(seconds)
+            var activity = try pausedGroup()
+            IOSPauseCoordinator.callback(activity)
+            IOSPauseCoordinator.intervalEnded(activity)
+            assert(shield("group") == nil, "A callback at the start is not the end")
+            advance(length - 1)
+            IOSPauseCoordinator.intervalEnded(.init("slowth.pause.other"))
+            assert(shield("group") == nil, "Another pause's end changes nothing")
+            IOSPauseCoordinator.intervalEnded(activity)
+            assert(shield("group") == group.applicationTokens, "An early end callback must restore protection")
+            assert(DeviceActivityCenter.monitored.isEmpty)
+            try check(IOSPauseCoordinator.presentationSnapshot().spent.values.reduce(0, +) == 1)
+
+            // The wall clock was corrected forward: the callback is on time by the
+            // wall, but two seconds of the pause remain on the continuous clock.
+            activity = try pausedGroup()
+            CoordinatorTestEnvironment.now.wall += length
+            CoordinatorTestEnvironment.now.continuous += length - 2
+            IOSPauseCoordinator.intervalEnded(activity)
+            assert(shield("group") == group.applicationTokens)
+
+            // The first callback is lost or can't open storage: the backup restores.
+            activity = try pausedGroup()
+            let backup = DeviceActivityName(activity.rawValue + ".backup")
+            assert(DeviceActivityCenter.monitored == [activity.rawValue, backup.rawValue])
+            for (name, delay) in [(activity, 0), (backup, BlockingPauseMonitor.backupDelay)] {
+                // Right whether or not iOS honours the components' own time zone.
+                var end = DeviceActivityCenter.schedules[name.rawValue]!.intervalEnd
+                let expected = Date(timeIntervalSince1970: ceil(CoordinatorTestEnvironment.now.wall + length + delay))
+                assert(end.date == expected)
+                end.timeZone = nil; end.calendar = nil
+                var device = Calendar(identifier: .gregorian); device.timeZone = .current
+                assert(device.date(from: end) == expected, "The end is named in the device's time zone")
+            }
+            IOSPauseCoordinator.callback(backup)
+            assert(shield("group") == nil)
+            advance(length)
+            let storage = CoordinatorTestEnvironment.databaseURL
+            CoordinatorTestEnvironment.databaseURL = root.appendingPathComponent("missing/state.sqlite")
+            IOSPauseCoordinator.intervalEnded(activity)
+            assert(shield("group") == nil)
+            CoordinatorTestEnvironment.databaseURL = storage
+            advance(BlockingPauseMonitor.backupDelay)
+            IOSPauseCoordinator.intervalEnded(backup)
+            assert(shield("group") == group.applicationTokens)
+
+            // Far too early: the pause goes on and the later end still restores.
+            activity = try pausedGroup()
+            advance(length - 10)
+            assert(IOSPauseCoordinator.intervalEnded(activity) == .tooEarly && shield("group") == nil)
+            advance(10 + BlockingPauseMonitor.backupDelay)
+            assert(IOSPauseCoordinator.intervalEnded(backup) == .restored)
+            assert(shield("group") == group.applicationTokens)
+
+            // The phone's date moved forward: both ends come early, and no other will.
+            activity = try pausedGroup()
+            assert(IOSPauseCoordinator.intervalEnded(activity) == .tooEarly)
+            assert(IOSPauseCoordinator.intervalEnded(backup) == .restored && shield("group") == group.applicationTokens)
+
+            // Leaving Slowth with no soft app must not cancel the running pause's end.
+            activity = try pausedGroup()
+            CoordinatorTestEnvironment.inExtension = false
+            BlockingCoordinator.hostClosed(facebookSupported: true, xSupported: true)
+            assert(DeviceActivityCenter.monitored == [activity.rawValue, backup.rawValue],
+                   "Slowth in the background keeps the end of the pause registered")
+            advance(length)
+            assert(IOSPauseCoordinator.intervalEnded(activity) == .restored)
+            assert(shield("group") == group.applicationTokens, "The pause ends with Slowth never reopened")
+
+            // Storage stays unreadable: the last end protects without it.
+            activity = try pausedGroup()
+            advance(length + BlockingPauseMonitor.backupDelay)
+            CoordinatorTestEnvironment.databaseURL = root.appendingPathComponent("missing/state.sqlite")
+            assert(IOSPauseCoordinator.intervalEnded(activity) == .storageFailed && shield("group") == nil)
+            assert(IOSPauseCoordinator.intervalEnded(backup) == .failedClosed)
+            assert(shield("group") == group.applicationTokens)
+
+            // The recorder was killed: its stale flag must not leave the group open.
+            activity = try pausedGroup()
+            SharedStore.state.broadcastActive = true
+            AppGroup.defaults.set(Date().timeIntervalSince1970 - 10, forKey: "pause.runtime.apps.at")
+            CoordinatorTestEnvironment.databaseURL = root.appendingPathComponent("missing/state.sqlite")
+            assert(IOSPauseCoordinator.intervalEnded(backup) == .failedClosed)
+            assert(shield("group") == group.applicationTokens)
+            // A live recorder owns protection.
+            activity = try pausedGroup()
+            SharedStore.state.broadcastActive = true
+            AppGroup.defaults.set(Date().timeIntervalSince1970, forKey: "pause.runtime.apps.at")
+            CoordinatorTestEnvironment.databaseURL = root.appendingPathComponent("missing/state.sqlite")
+            assert(IOSPauseCoordinator.intervalEnded(backup) == .storageFailed && shield("group") == nil)
+
+            // Revoked before its deadline (Strict mode from Safari): any callback ends it.
+            activity = try pausedGroup()
+            SharedStore.state.isStrictModeActive = true
+            SharedStore.pausesAllowedInStrictMode = false
+            assert(IOSPauseCoordinator.intervalEnded(activity) == .restored)
+            assert(shield("group") == group.applicationTokens)
+            SharedStore.state.isStrictModeActive = false
+            SharedStore.pausesAllowedInStrictMode = true
+
+            // A finished pause: its leftover backup never blocks without the ledger.
+            activity = try pausedGroup()
+            advance(length)
+            assert(IOSPauseCoordinator.intervalEnded(activity) == .restored)
+            ManagedSettingsStore(named: .init("RealtimeShield.group")).shield.applications = nil // e.g. a soft session
+            CoordinatorTestEnvironment.databaseURL = root.appendingPathComponent("missing/state.sqlite")
+            assert(IOSPauseCoordinator.intervalEnded(backup) == .storageFailed && shield("group") == nil)
+
+            // Back to back: late ends of the first pause never touch the second.
+            activity = try pausedGroup()
+            advance(length)
+            CoordinatorTestEnvironment.inExtension = false
+            try IOSPauseCoordinator.startApplication(target: "apps", id: "next-\(seconds)")
+            CoordinatorTestEnvironment.inExtension = true
+            assert(IOSPauseCoordinator.intervalEnded(activity) == .alreadyEnded)
+            assert(IOSPauseCoordinator.intervalEnded(backup) == .alreadyEnded && shield("group") == nil)
+            let current = CoordinatorTestEnvironment.databaseURL
+            CoordinatorTestEnvironment.databaseURL = root.appendingPathComponent("missing/state.sqlite")
+            assert(IOSPauseCoordinator.intervalEnded(backup) == .storageFailed && shield("group") == nil)
+            CoordinatorTestEnvironment.databaseURL = current
+            advance(length)
+            assert(IOSPauseCoordinator.intervalEnded(.init("slowth.pause.next-\(seconds)")) == .restored)
+            assert(shield("group") == group.applicationTokens)
+        }
+        // Slowth killed on screen: no hostClosed, and the foreground flag stays on.
+        reset()
+        GroupedApps.isEnabled = true
+        GroupedApps.usesAppSettings = true
+        GroupedApps.data = try JSONEncoder().encode(group)
+        GroupedApps.softTokens = [group.applicationTokens.first!]
+        SharedStore.state.broadcastActive = false
+        BlockingCoordinator.hostOpened(facebookSupported: true, xSupported: true)
+        assert(shield("group") == group.applicationTokens.subtracting(GroupedApps.softTokens))
+        let onScreen = GroupedApps.softSession!
+        assert(GroupedSoftActivityMonitoring.armed == onScreen.generation, "Open soft apps always have a monitor")
+        assert(GroupedSoftActivityMonitoring.shieldAtStart == group.applicationTokens, "Shielded until the monitor is armed")
+        BlockingCoordinator.hostClosed(facebookSupported: true, xSupported: true)
+        assert(GroupedApps.softSession!.generation == onScreen.generation, "An unused session isn't closed and reopened")
+        BlockingCoordinator.usageThreshold(.init(onScreen.events.first!.key), activity: .init("groupedSoft.v2." + onScreen.generation))
+        assert(shield("group") == group.applicationTokens)
+        // Used one of two soft apps: the other, maybe playing, is never closed meanwhile.
+        GroupedApps.softTokens = ["youtube-original", "arbitrary-app"]
+        BlockingCoordinator.hostOpened(facebookSupported: true, xSupported: true)
+        let both = GroupedApps.softSession!
+        let used = both.events.first { $0.value == "youtube-original" }!.key
+        BlockingCoordinator.usageThreshold(.init(used), activity: .init("groupedSoft.v2." + both.generation))
+        assert(shield("group") == ["instagram-original", "youtube-original"])
+        BlockingCoordinator.hostOpened(facebookSupported: true, xSupported: true)
+        assert(GroupedSoftActivityMonitoring.shieldAtStart == ["instagram-original", "youtube-original"])
+        assert(shield("group") == ["instagram-original"] && GroupedApps.softSession!.generation != both.generation)
+        assert(GroupedSoftActivityMonitoring.armed == GroupedApps.softSession!.generation)
+        // Killed before the new monitor was armed: the old one still closes everything.
+        var interrupted = GroupedApps.softSession!
+        interrupted.pending = true; interrupted.kept = ["arbitrary-app"]; interrupted.keptBy = both.generation
+        assert(interrupted.watchedGenerations == [interrupted.generation, both.generation])
+        GroupedApps.softSession = interrupted
+        BlockingCoordinator.usageThreshold(.init("old"), activity: .init("groupedSoft.v2." + both.generation))
+        assert(shield("group") == group.applicationTokens && GroupedApps.softSession == nil)
+        // Storage is busy when the only event comes: closed, and armed anew next time.
+        BlockingCoordinator.hostOpened(facebookSupported: true, xSupported: true)
+        let busy = GroupedApps.softSession!, softStorage = CoordinatorTestEnvironment.databaseURL
+        CoordinatorTestEnvironment.databaseURL = root.appendingPathComponent("missing/state.sqlite")
+        BlockingCoordinator.usageThreshold(.init(busy.events.keys.first!), activity: .init("groupedSoft.v2." + busy.generation))
+        CoordinatorTestEnvironment.databaseURL = softStorage
+        assert(shield("group") == group.applicationTokens && GroupedApps.softSession == nil)
+        BlockingCoordinator.hostOpened(facebookSupported: true, xSupported: true)
+        assert(shield("group") == ["instagram-original"])
+        // Killed after dropping the session: a leftover event still closes the apps.
+        let leftover = GroupedApps.softSession!
+        GroupedApps.softSession = nil
+        BlockingCoordinator.usageThreshold(.init("any"), activity: .init("groupedSoft.v2." + leftover.generation))
+        assert(shield("group") == group.applicationTokens)
+        // Storage busy during a pause: the pause stays, its end closes the soft apps too.
+        BlockingCoordinator.hostOpened(facebookSupported: true, xSupported: true)
+        try IOSPauseCoordinator.startApplication(target: "apps", id: "busy-pause")
+        let inPause = GroupedApps.softSession!
+        CoordinatorTestEnvironment.databaseURL = root.appendingPathComponent("missing/state.sqlite")
+        BlockingCoordinator.usageThreshold(.init(inPause.events.keys.first!), activity: .init("groupedSoft.v2." + inPause.generation))
+        CoordinatorTestEnvironment.databaseURL = softStorage
+        assert(shield("group") == nil, "A paid pause is never cut short by busy storage")
+        try IOSPauseCoordinator.finish(id: "busy-pause")
+        assert(shield("group") == group.applicationTokens && !BlockingPauseMonitor.hasRunningPause)
+        GroupedSoftActivityMonitoring.armed = nil
+        // No room for the monitor: soft apps stay blocked instead of open unwatched.
+        GroupedSoftActivityMonitoring.fails = true
+        BlockingCoordinator.hostOpened(facebookSupported: true, xSupported: true)
+        assert(shield("group") == group.applicationTokens && GroupedApps.softSession == nil)
+
+        // A category added during a pause ends it, like an added app.
+        reset()
+        GroupedApps.isEnabled = true
+        GroupedApps.usesAppSettings = true
+        GroupedApps.data = try JSONEncoder().encode(group)
+        SharedStore.state.broadcastActive = false
+        try IOSPauseCoordinator.startApplication(target: "apps", id: "category")
+        assert(shield("group") == nil)
+        var withCategory = group
+        withCategory.categoryTokens = ["social"]
+        let beforeCategory = GroupedApps.data
+        try IOSPauseCoordinator.selectionDidChange(target: "apps", previousSelection: beforeCategory) {
+            GroupedApps.data = try JSONEncoder().encode(withCategory)
+        }
+        let afterCategory = try IOSPauseCoordinator.presentationSnapshot()
+        assert(afterCategory.lease == nil)
+        assert(shield("group") == group.applicationTokens, "A new category isn't open for the rest of a pause")
+
+        // The first shared list takes over apps from the older settings, rules included.
+        reset()
+        SharedStore.state.realtimeInstagramReelsBlockingEnabled = false
+        SharedStore.state.softYouTubeBlockingEnabled = true
+        SharedStore.state.facebookSelectionData = try selected("facebook-off")
+        SharedStore.state.realtimeShieldEnabled = false
+        PauseOnlyApps.selections = ["tiktok": try selected("tiktok"), "snapchat": try selected("youtube-original")]
+        let legacy = Dictionary(uniqueKeysWithValues: IOSPauseCoordinator.legacyApplications(SharedStore.state).map { ($0.token, $0) })
+        assert(Set(legacy.keys) == ["youtube-original", "instagram-original", "tiktok"], "Switched-off services aren't added")
+        assert(legacy["instagram-original"] == .init(token: "instagram-original", shortVideos: false))
+        assert(legacy["tiktok"] == .init(token: "tiktok", whole: true))
+        assert(legacy["youtube-original"] == .init(token: "youtube-original", whole: true), "The stricter rule wins")
+        SharedStore.state.realtimeFacebookBlockingEnabled = true
+        assert(IOSPauseCoordinator.legacyApplications(SharedStore.state).contains(.init(token: "facebook-off", stories: false)))
+        GroupedApps.isEnabled = true
+        assert(IOSPauseCoordinator.legacyApplications(SharedStore.state).isEmpty, "Only once")
+
+        // Closed during recording too: only a pause opens it.
+        reset()
+        GroupedApps.isEnabled = true
+        GroupedApps.usesAppSettings = true
+        GroupedApps.data = try JSONEncoder().encode(group)
+        let whole: Set<String> = [group.applicationTokens.sorted()[0]]
+        GroupedApps.wholeTokens = whole
+        SharedStore.state.broadcastActive = true
+        BlockingCoordinator.hostOpened(facebookSupported: true, xSupported: true)
+        assert(shield("group") == whole, "Recording opens only the other apps")
+        Bundle.main.bundleIdentifier = "test.Slowth.Broadcast"
+        try IOSPauseCoordinator.beginRecordingGrace()
+        ManagedSettingsApplier.clear(surface: .apps)
+        assert(shield("group") == whole, "The recorder's clears and grace leave it shielded")
+        advance(10)
+        try IOSPauseCoordinator.requestRest(target: "apps")
+        ManagedSettingsApplier.apply(surface: .apps, selection: group)
+        assert(shield("group") == group.applicationTokens)
+        advance(10)
+        try IOSPauseCoordinator.advanceRests()
+        assert(shield("group") == whole, "A finished rest opens only the other apps")
+        advance(10)
+        try IOSPauseCoordinator.startApplication(target: "apps", id: "whole")
+        assert(shield("group") == nil, "A pause opens the whole list")
+        ManagedSettingsApplier.clear(surface: .apps)
+        try IOSPauseCoordinator.refreshGroupedContentSettings()
+        assert(shield("group") == nil)
+        try IOSPauseCoordinator.finish(id: "whole")
+        assert(shield("group")?.isSuperset(of: whole) == true, "The end of the pause closes it again")
+        ManagedSettingsApplier.clear(surface: .apps)
+        assert(shield("group") == whole)
+        SharedStore.state.realtimeShieldEnabled = false
+        ManagedSettingsApplier.clear(surface: .apps)
+        assert(shield("group") == nil, "Turned-off protection blocks nothing")
+        SharedStore.state.realtimeShieldEnabled = true
+        SharedStore.state.broadcastActive = false
+        ManagedSettingsApplier.apply(surface: .apps, selection: group)
+        assert(shield("group") == group.applicationTokens)
+
+        // The recorder died without a callback while selected apps were open.
+        for usesSettings in [true, false] {
+            reset()
+            GroupedApps.isEnabled = true
+            GroupedApps.usesAppSettings = usesSettings
+            GroupedApps.data = try JSONEncoder().encode(group)
+            BlockingCoordinator.hostOpened(facebookSupported: true, xSupported: true)
+            BlockingCoordinator.hostClosed(facebookSupported: true, xSupported: true)
+            ManagedSettingsApplier.clear(surface: .apps)
+            assert(shield("group") == nil)
+            func minuteOfUse() { BlockingCoordinator.usageThreshold(.init("any"), activity: .init("recordingWatch.v1.any")) }
+            RecordingWatchMonitoring.armed = false
+            RecordingHealthStore.liveness = .alive
+            minuteOfUse()
+            assert(RecordingWatchMonitoring.armed && shield("group") == nil, "A live recording keeps being watched")
+            RecordingWatchMonitoring.armed = false
+            RecordingHealthStore.liveness = nil
+            minuteOfUse()
+            assert(RecordingWatchMonitoring.armed && shield("group") == nil, "Unreadable storage proves nothing")
+            // Stopped, but killed before it restored the shields.
+            SharedStore.state.broadcastActive = false
+            RecordingHealthStore.liveness = .stopped
+            minuteOfUse()
+            assert(shield("group") == group.applicationTokens)
+            SharedStore.state.broadcastActive = true
+            ManagedSettingsApplier.clear(surface: .apps)
+            RecordingWatchMonitoring.armed = false
+            BlockingCoordinator.hostOpened(facebookSupported: true, xSupported: true)
+            assert(RecordingWatchMonitoring.armed && shield("group") == nil, "An edited list is watched too")
+            CoordinatorTestEnvironment.foreground = true
+            RecordingHealthStore.liveness = .dead
+            minuteOfUse()
+            assert(!CoordinatorTestEnvironment.foreground)
+            assert(!RecordingWatchMonitoring.armed)
+            assert(shield("group") == group.applicationTokens, "A dead recording must not leave apps open")
+            RecordingHealthStore.liveness = .alive
+        }
+        // No room for the backup: the pause still starts and ends.
+        reset()
+        SharedStore.state.broadcastActive = false
+        DeviceActivityCenter.schedules = [:]
+        for index in 0..<19 { DeviceActivityCenter.schedules["other-\(index)"] =
+            DeviceActivitySchedule(intervalStart: .init(), intervalEnd: .init(), repeats: true) }
+        try IOSPauseCoordinator.startApplication(target: "youtube", id: "no-backup")
+        assert(shield("youtube") == nil && DeviceActivityCenter.monitored.count == 20)
+        advance(180)
+        // The only end there will be: protect even if storage can't be read.
+        let readable = CoordinatorTestEnvironment.databaseURL
+        CoordinatorTestEnvironment.databaseURL = root.appendingPathComponent("missing/state.sqlite")
+        assert(IOSPauseCoordinator.intervalEnded(.init("slowth.pause.no-backup")) == .failedClosed)
+        assert(shield("youtube") == ["youtube-original"])
+        CoordinatorTestEnvironment.databaseURL = readable
+        IOSPauseCoordinator.intervalEnded(.init("slowth.pause.no-backup"))
+        assert(shield("youtube") == ["youtube-original"] && DeviceActivityCenter.monitored.count == 19)
+        DeviceActivityCenter.schedules = [:]
+        print("PASS: an early, shifted or lost end callback restores protection with Slowth closed")
 
         #if DEBUG
         // Debug blocking override: one clock for the window and the pause ledger.

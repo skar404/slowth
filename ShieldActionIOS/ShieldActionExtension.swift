@@ -8,24 +8,32 @@ import FamilyControls
 // Application buttons only navigate or close; the host owns rest/pause controls.
 final class ShieldActionExtension: ShieldActionDelegate {
     override func handle(action: ShieldAction, for application: ApplicationToken, completionHandler: @escaping (ShieldActionResponse) -> Void) {
+        if action == .primaryButtonPressed, GroupedApps.isEnabled { GroupedApps.prepareReturn(token: application) }
+        openSlowth(action, target: surface(containing: application)?.rawValue,
+                   navigationToken: try? JSONEncoder().encode(application),
+                   whole: GroupedApps.isEnabled && GroupedApps.wholeTokens.contains(application),
+                   completionHandler: completionHandler)
+    }
+
+    /// The same two buttons for an app shielded by itself or through its category.
+    private func openSlowth(_ action: ShieldAction, target: String?, navigationToken: Data?, whole: Bool,
+                            completionHandler: @escaping (ShieldActionResponse) -> Void) {
         let now = Date()
         SharedStore.setLastShieldActionInvokedAt(now)
         guard action == .primaryButtonPressed else {
             completionHandler(.close)
             return
         }
-        if GroupedApps.isEnabled { GroupedApps.prepareReturn(token: application) }
         if #available(iOS 26.5, *) {
-            SharedStore.requestRealtimeRecordingPrompt(at: now, target: surface(containing: application)?.rawValue, navigationToken: try? JSONEncoder().encode(application))
+            SharedStore.requestRealtimeRecordingPrompt(at: now, target: target, navigationToken: navigationToken)
             completionHandler(.openParentalControlsApp)
         } else {
-            let target = surface(containing: application)?.rawValue
-            let pauseOnly = target.map { PauseOnlyApps.contains($0) } ?? false
-            let unavailable = target.map { IOSPauseCoordinator.inferenceUnavailable($0) } ?? false
-            let hasRest = target.map { (try? IOSPauseCoordinator.hasRestForNotification(target: $0)) ?? false } ?? false
+            let pauseOnly = whole || (target.map { PauseOnlyApps.contains($0) } ?? false)
+            let unavailable = !whole && (target.map { IOSPauseCoordinator.inferenceUnavailable($0) } ?? false)
+            let hasRest = !whole && target.map { (try? IOSPauseCoordinator.hasRestForNotification(target: $0)) ?? false } == true
             let message = ShieldNotification.message(known: target != nil, unavailable: unavailable,
                 pauseOnly: pauseOnly, recording: SharedStore.snapshot().broadcastActive, hasRest: hasRest)
-            ShieldNotification.send(target: target, message: message, navigationToken: try? JSONEncoder().encode(application)) { error in
+            ShieldNotification.send(target: target, message: message, navigationToken: navigationToken) { error in
                 if let error { RTLog.shieldAction.error("Notification failed: \(error.localizedDescription, privacy: .public)") }
                 completionHandler(.defer)
             }
@@ -47,7 +55,10 @@ final class ShieldActionExtension: ShieldActionDelegate {
     }
 
     override func handle(action: ShieldAction, for category: ActivityCategoryToken, completionHandler: @escaping (ShieldActionResponse) -> Void) {
-        respond(to: action, surface: surface(containing: category), completionHandler: completionHandler)
+        // iOS doesn't say which app it was. Forget the last one, so Slowth never returns to it.
+        if action == .primaryButtonPressed, GroupedApps.isEnabled { GroupedApps.clearReturn() }
+        openSlowth(action, target: surface(containing: category)?.rawValue, navigationToken: nil, whole: false,
+                   completionHandler: completionHandler)
     }
 
     private func respond(

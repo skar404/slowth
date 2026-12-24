@@ -105,8 +105,12 @@ Safari retains its existing quota/prepare/acknowledge interface.
 | Completed rest with healthy active recording | Commit release, then clear with fixed three-second grace |
 | Recording startup/resume | Commit fresh grace; faults still block |
 | Expired pause, stale recorder intent | Restore protection |
-| TikTok or Snapchat | Protect independently of recording; a valid pause can open |
+| Pause ends with Slowth closed, recording off | The end callback restores protection, or a backup end 30 s later |
+| Recorder killed or phone restarted, no callback | Its heartbeat goes stale after 15 s and it no longer counts as recording; a minute of use of selected apps wakes the monitor extension, which restores protection |
+| TikTok or Snapchat, legacy separate slot | Protect independently of recording; a valid pause can open |
+| App in the shared list, recording | Open until its content is detected; with "Block the whole app" it stays shielded and only a pause opens it |
 | Soft YouTube, Slowth foreground | Open, cancel previous monitor |
+| Soft apps, Slowth foreground | Open, each with an armed one-second usage monitor, so killing Slowth on screen leaves none unwatched |
 | Soft YouTube, leaving Slowth | Arm a fresh one-second usage monitor |
 | Monitor cannot start | Clear deferred permission and restore protection immediately |
 | Old usage callback | Stop only its generation; do not change current protection |
@@ -123,6 +127,18 @@ The historical store names `RealtimeShield.<target>`, SQLite location and
 single-row encoding, settings keys, generations and revision binding are unchanged.
 Persist a grant before clearing Shield; then recheck it in a separate transaction.
 Soft callbacks also retain the foreground/generation check after writing Shield.
+
+## Did iOS end the pause?
+
+Stop monitors only with `DeviceActivityCenter.stopOnly`: Apple's `stopMonitoring([])`
+stops every activity of the app, running pauses included.
+
+`DeviceActivityMonitorExtension` logs every start and end it gets (subsystem
+`com.slowth.realtimeshield`, category `DeviceActivity`, Release included): a random
+pause ID, which monitor (`.backup` or the main one) and the outcome
+`restored`, `alreadyEnded`, `tooEarly`, `storageFailed` or `failedClosed`.
+No line after the start means iOS delivered nothing. With the iPhone connected:
+`scripts/collect_realtime_shield_logs.sh 30m` (asks for the Mac password).
 
 ## Changing a rule
 

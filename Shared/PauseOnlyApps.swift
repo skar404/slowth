@@ -148,7 +148,7 @@ enum GroupedApps {
               value.version == 2 else { return nil }
         return value
     }
-    static var usesAppSettings: Bool { configuration != nil }
+    static var usesAppSettings: Bool { isEnabled && configuration != nil }
     static func settings(for token: ApplicationToken) -> AppBlockingSettings<ApplicationToken> {
         configuration?.settings(for: token) ?? .init(token: token,
             shortVideos: legacyContentRules.shortVideos && !exception(for: token).allowShortVideos,
@@ -178,6 +178,15 @@ enum GroupedApps {
             throw SharedStoreError.strictModeActive
         }
         value.set(settings)
+        try saveConfiguration(value)
+    }
+    /// Rules of apps taken over from the older settings. They already applied, so
+    /// Strict mode has nothing to refuse. Called only under the coordinator lock.
+    static func adoptLegacy(_ settings: [AppBlockingSettings<ApplicationToken>]) throws {
+        guard !settings.isEmpty else { return }
+        try migrateSettings()
+        guard var value = configuration else { throw SharedStoreError.invalidValue }
+        for settings in settings { value.set(settings) }
         try saveConfiguration(value)
     }
     static func addedDate(for token: ApplicationToken) -> Date? { configuration?.settings(for: token).added }
@@ -254,8 +263,13 @@ enum GroupedApps {
     static var softTokens: Set<ApplicationToken> {
         let tokens = selection?.applicationTokens ?? []
         guard let value = configuration else { return tokens.intersection(softSelection?.applicationTokens ?? []) }
-        let soft = Set(value.apps.lazy.filter(\.soft).map(\.token))
+        let soft = Set(value.apps.lazy.filter { $0.soft && !$0.isWhole }.map(\.token))
         return tokens.intersection(soft)
+    }
+    /// Apps that stay closed during recording too.
+    static var wholeTokens: Set<ApplicationToken> {
+        guard let value = configuration else { return [] }
+        return (selection?.applicationTokens ?? []).intersection(value.apps.lazy.filter(\.isWhole).map(\.token))
     }
     static var softSession: GroupedSoftSession<ApplicationToken>? {
         get {
@@ -276,7 +290,8 @@ enum GroupedApps {
             return .init(shortVideos: legacy.shortVideos || categoryRules.contains { $0.shortVideos },
                          stories: legacy.stories || categoryRules.contains { $0.stories })
         }
-        let settings = (selection?.applicationTokens ?? []).map { value.settings(for: $0) }
+        // A whole app has nothing to recognize: it isn't open during recording.
+        let settings = (selection?.applicationTokens ?? []).map { value.settings(for: $0) }.filter { !$0.isWhole }
         return .init(shortVideos: settings.contains { $0.shortVideos } || categoryRules.contains { $0.shortVideos },
                      stories: settings.contains { $0.stories } || categoryRules.contains { $0.stories })
     }
@@ -323,7 +338,8 @@ enum GroupedApps {
         if let value = configuration {
             selected.applicationTokens = selected.applicationTokens.filter {
                 let rule = value.settings(for: $0)
-                return (rule.shortVideos && kinds.contains(.shortVideos)) || (rule.stories && kinds.contains(.stories))
+                return !rule.isWhole &&
+                    ((rule.shortVideos && kinds.contains(.shortVideos)) || (rule.stories && kinds.contains(.stories)))
             }
         } else {
             selected.applicationTokens = legacyContentRules.blockedTokens(from: selected.applicationTokens, kinds: kinds, exceptions: exceptions)
@@ -336,6 +352,9 @@ enum GroupedApps {
         return selected.applicationTokens.isEmpty && selected.categoryTokens.isEmpty ? nil : selected
     }
     static let key = "groupedApps.selection.v1"
+    /// The shared list is what the Apps tab shows and protects; apps left in the
+    /// older settings alone don't complete setup.
+    static var isConfigured: Bool { isEnabled && selection != nil }
     static var isEnabled: Bool { AppGroup.defaults.bool(forKey: "groupedApps.enabled.v1") }
     static var data: Data? { AppGroup.defaults.data(forKey: key) }
     /// Single apps and whole categories. Categories are shielded as categories,
@@ -397,6 +416,7 @@ enum GroupedApps {
         var value = categoryConfiguration
         var settings = settings
         settings.soft = false
+        settings.whole = nil
         if SharedStore.snapshot().isStrictModeActive && settings.weakens(value.settings(for: settings.token)) {
             throw SharedStoreError.strictModeActive
         }
@@ -463,6 +483,10 @@ enum GroupedApps {
         let links = AppGroup.defaults.dictionary(forKey: "groupedApps.returnLinks") as? [String: String] ?? [:]
         let target = data.flatMap { links[$0.base64EncodedString()] }
         AppGroup.defaults.set(target, forKey: "groupedApps.returnTarget")
+        AppGroup.defaults.synchronize()
+    }
+    static func clearReturn() {
+        AppGroup.defaults.removeObject(forKey: "groupedApps.returnTarget")
         AppGroup.defaults.synchronize()
     }
     static var returnTarget: String? { AppGroup.defaults.string(forKey: "groupedApps.returnTarget") }

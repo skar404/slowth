@@ -87,7 +87,7 @@ enum SoftYouTubeActivityMonitoring {
                 || activity.rawValue == retiredInstagramActivityName
         }
         if !activities.isEmpty {
-            center.stopMonitoring(activities)
+            center.stopOnly(activities)
             RTLog.activityMonitor.notice(
                 "Stopped \(activities.count, privacy: .public) soft/retired monitor(s)"
             )
@@ -113,10 +113,81 @@ enum SoftYouTubeActivityMonitoring {
     }
 
     static func stop(activity: DeviceActivityName, generation: String) {
-        DeviceActivityCenter().stopMonitoring([activity])
+        DeviceActivityCenter().stopOnly([activity])
         _ = SharedStore.clearSoftYouTubeMonitorGeneration(ifMatching: generation)
     }
 }
+/// While a recording runs, selected apps are open and only the recorder closes them.
+/// If iOS kills it, or the phone restarts, nothing else wakes Slowth. So one minute
+/// of use of those apps wakes the monitor extension, which checks the recorder.
+enum RecordingWatchMonitoring {
+    static let prefix = "recordingWatch.v1."
+    static func owns(_ activity: DeviceActivityName) -> Bool { activity.rawValue.hasPrefix(prefix) }
+
+    /// Set when iOS refused the watch; the recorder asks again while it runs.
+    private static let missingKey = "recordingWatch.missing"
+    static var isMissing: Bool { AppGroup.defaults.bool(forKey: missingKey) }
+
+    /// The previous watch goes only after the new one is registered, and only the ones
+    /// seen before it: two processes doing this at once must not stop each other's.
+    /// One that already fired waits for tomorrow; it gives up its slot only if there is
+    /// no other.
+    static func start(replacing fired: DeviceActivityName? = nil) {
+        let state = SharedStore.snapshot()
+        var applications = Set<ApplicationToken>()
+        var categories = Set<ActivityCategoryToken>()
+        for target in IOSPauseCoordinator.apps {
+            guard let data = IOSPauseCoordinator.selection(target, state: state),
+                  let selection = try? JSONDecoder().decode(FamilyActivitySelection.self, from: data) else { continue }
+            applications.formUnion(selection.applicationTokens)
+            categories.formUnion(selection.categoryTokens)
+        }
+        guard !applications.isEmpty || !categories.isEmpty else { stop(); return }
+        let threshold = DateComponents(minute: 1)
+        let event: DeviceActivityEvent
+        var start = DateComponents(hour: 0, minute: 0, second: 0)
+        var end = DateComponents(hour: 23, minute: 59, second: 59)
+        if #available(iOS 17.4, *) {
+            event = DeviceActivityEvent(applications: applications, categories: categories,
+                                        threshold: threshold, includesPastActivity: false)
+        } else {
+            event = DeviceActivityEvent(applications: applications, categories: categories, threshold: threshold)
+            // Older iOS counts all use since the interval began. From midnight, a minute
+            // used earlier today would fire at once, and every new check after it.
+            let calendar = Calendar.current, now = Date()
+            start = calendar.dateComponents([.hour, .minute], from: now)
+            end = calendar.dateComponents([.hour, .minute], from: now.addingTimeInterval(-60))
+        }
+        let schedule = DeviceActivitySchedule(intervalStart: start, intervalEnd: end, repeats: true)
+        BlockingPauseMonitor.stopEnded()
+        do {
+            // Fresh names give every check its own counter.
+            let id = UUID().uuidString
+            let center = DeviceActivityCenter(), name = DeviceActivityName(prefix + id)
+            let previous = center.activities.filter(owns)
+            let events = [DeviceActivityEvent.Name(id): event]
+            do { try center.startMonitoring(name, during: schedule, events: events) }
+            catch {
+                guard let fired else { throw error }
+                stop(fired)
+                try center.startMonitoring(name, during: schedule, events: events)
+            }
+            AppGroup.defaults.removeObject(forKey: missingKey)
+            center.stopOnly(previous)
+        } catch {
+            AppGroup.defaults.set(true, forKey: missingKey)
+            RTLog.activityMonitor.error("Could not arm the recording watch: \(String(describing: error), privacy: .public)")
+        }
+    }
+    static func stop() {
+        AppGroup.defaults.removeObject(forKey: missingKey)
+        let center = DeviceActivityCenter()
+        center.stopOnly(center.activities.filter(owns))
+    }
+    /// Only the watch that fired: a newer recording may have its own by now.
+    static func stop(_ activity: DeviceActivityName) { DeviceActivityCenter().stopOnly([activity]) }
+}
+
 /// A single activity owns one independently consumed event per soft app.
 enum GroupedSoftActivityMonitoring {
     static let prefix = "groupedSoft.v2."
@@ -144,9 +215,18 @@ enum GroupedSoftActivityMonitoring {
             return false
         }
     }
+    static func isArmed(_ generation: String) -> Bool {
+        DeviceActivityCenter().activities.contains { $0.rawValue == prefix + generation }
+    }
+    static func stop(except current: () -> Set<String>) {
+        let center = DeviceActivityCenter()
+        center.stopOnly(center.activities.filter { 
+            self.generation($0).map { !current().contains($0) } == true
+        })
+    }
     static func stop(generation: String? = nil) {
         let center = DeviceActivityCenter()
-        center.stopMonitoring(center.activities.filter {
+        center.stopOnly(center.activities.filter {
             generation == nil
                 ? $0.rawValue.hasPrefix(prefix) : $0.rawValue == prefix + generation!
         })

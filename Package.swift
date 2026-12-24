@@ -5,7 +5,9 @@ import PackageDescription
 // Compile the actual app files; no copied sources or links to another checkout.
 let runtimeSources: [String] = [
     "Shared/AppGroup.swift",
+    "Shared/AppLocalization.swift",
     "Shared/AppReviewCoordinator.swift",
+    "Shared/TipStore.swift",
     "RealtimeShield/CascadeClassifier.swift",
     "RealtimeShield/CascadePolicy.swift",
     "Debug/Shared/DebugModelSettings.swift",

@@ -79,8 +79,10 @@ enum BlockingCoordinator {
         _ = try? IOSPauseCoordinator.snapshot()
         SharedStore.setSlowthAppForeground(true)
         SoftYouTubeActivityMonitoring.stop()
+        // The list may have changed since the recording started.
+        if SharedStore.snapshot().broadcastActive { RecordingWatchMonitoring.start() }
         if GroupedApps.isEnabled {
-            configureGroupedSoft(arm: false)
+            configureGroupedSoft()
             if GroupedApps.usesAppSettings { return }
         }
         let decision = BlockingRules.decide(softContext(SharedStore.snapshot()), .hostOpened)
@@ -91,7 +93,7 @@ enum BlockingCoordinator {
 
     static func hostClosed(facebookSupported: Bool, xSupported: Bool) {
         SharedStore.setSlowthAppForeground(false)
-        if GroupedApps.usesAppSettings { configureGroupedSoft(arm: true); return }
+        if GroupedApps.usesAppSettings { configureGroupedSoft(); return }
         let decision = BlockingRules.decide(softContext(SharedStore.snapshot()), .hostClosed)
         if let deferred = decision.deferred { SharedStore.setYouTubeShieldRestoreDeferred(deferred) }
         guard decision.monitor == .start else { SoftYouTubeActivityMonitoring.stop(); return }
@@ -107,7 +109,7 @@ enum BlockingCoordinator {
     /// remain frame-processing state in SampleHandler.
     static func recordingStopped(_ state: SharedState) -> Bool {
         if GroupedApps.usesAppSettings {
-            configureGroupedSoft(arm: !SharedStore.isSlowthAppForeground())
+            configureGroupedSoft()
             return false
         }
         let decision = BlockingRules.decide(softContext(state), .recordingStopped)
@@ -123,12 +125,21 @@ enum BlockingCoordinator {
         return state.realtimeYouTubeBlockingEnabled && decision.deferred != true
     }
 
-    private static func configureGroupedSoft(arm: Bool) {
+    /// A session leaves soft apps open, so it is never saved without a monitor, not
+    /// even while Slowth is on screen: killed there, it gets no hostClosed.
+    private static func configureGroupedSoft() {
         SoftYouTubeActivityMonitoring.stop()
-        GroupedSoftActivityMonitoring.stop()
         do {
-            if let session = try IOSPauseCoordinator.prepareGroupedSoftSession(), arm,
-               !GroupedSoftActivityMonitoring.start(session) {
+            // Shielded first, opened only once watched: being killed at any point is safe.
+            let session = try IOSPauseCoordinator.prepareGroupedSoftSession(isArmed: GroupedSoftActivityMonitoring.isArmed)
+            // Apps kept open meanwhile need the old monitor until the new one is armed.
+            func stopPrevious() { GroupedSoftActivityMonitoring.stop(except: { GroupedApps.softSession?.watchedGenerations ?? [] }) }
+            defer { stopPrevious() }
+            guard let session, session.pending == true else { return }
+            if session.openTokens.isEmpty { stopPrevious() }
+            if GroupedSoftActivityMonitoring.start(session) {
+                try IOSPauseCoordinator.groupedSoftArmed(generation: session.generation)
+            } else {
                 try IOSPauseCoordinator.groupedSoftRegistrationFailed(generation: session.generation)
             }
         } catch {
@@ -137,9 +148,45 @@ enum BlockingCoordinator {
         }
     }
 
+    /// One minute of selected apps passed since the last check of the recorder.
+    static func checkRecording(_ activity: DeviceActivityName) {
+        let liveness: RecordingHealthStore.Liveness
+        // Unreadable storage proves nothing: look again after another minute.
+        do { liveness = try RecordingHealthStore.shared().declareDeadIfSilent() } catch { liveness = .alive }
+        switch liveness {
+        case .alive: RecordingWatchMonitoring.start(replacing: activity)
+        case .stopped:
+            // Killed after turning the flag off, the recorder may not have restored shields.
+            enforceAtRest(SharedStore.snapshot(), facebookSupported: true, xSupported: true)
+            RecordingWatchMonitoring.stop(activity)
+        case .dead:
+            // Selected apps were in use, so a saved "Slowth on screen" is a leftover.
+            SharedStore.setSlowthAppForeground(false)
+            _ = recordingStopped(SharedStore.snapshot())
+            enforceAtRest(SharedStore.snapshot(), facebookSupported: true, xSupported: true)
+            RecordingWatchMonitoring.stop(activity)
+            RTLog.activityMonitor.notice("Recording died without a callback — protection restored")
+        }
+    }
+
     static func usageThreshold(_ event: DeviceActivityEvent.Name, activity: DeviceActivityName) {
+        if RecordingWatchMonitoring.owns(activity) { checkRecording(activity); return }
         if let generation = GroupedSoftActivityMonitoring.generation(activity) {
-            if (try? IOSPauseCoordinator.groupedSoftThreshold(generation: generation, event: event.rawValue)) == true {
+            do {
+                if try IOSPauseCoordinator.groupedSoftThreshold(generation: generation, event: event.rawValue) {
+                    GroupedSoftActivityMonitoring.stop(generation: generation)
+                }
+            } catch {
+                // This event won't come again. Close every soft app; the next time Slowth
+                // opens, it arms a new session. The monitor goes last: killed before that,
+                // the other apps' events still close them.
+                if let session = GroupedApps.softSession,
+                   session.generation == generation || session.pending == true { GroupedApps.softSession = nil }
+                // A running pause keeps its apps open; its end then closes all of them.
+                if GroupedApps.softSession == nil, !BlockingPauseMonitor.hasRunningPause,
+                   !SharedStore.snapshot().broadcastActive {
+                    ManagedSettingsApplier.apply(surface: .apps, selection: GroupedApps.selection)
+                }
                 GroupedSoftActivityMonitoring.stop(generation: generation)
             }
             return
