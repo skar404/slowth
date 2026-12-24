@@ -96,3 +96,26 @@ struct SurfacePrediction {
         jointProbabilities[surface] ?? 0
     }
 }
+
+/// When to load the model again after it failed in the middle of a recording. Selected apps stay
+/// shielded until a prediction succeeds; only then does the count start over.
+struct ClassifierRetry {
+    static let delays: [TimeInterval] = [1, 5, 15, 60, 300]
+    private(set) var attempts = 0
+    private var failedAt: TimeInterval?
+
+    mutating func failed(at uptime: TimeInterval) {
+        if failedAt == nil { failedAt = uptime }
+    }
+
+    /// True once per delay; afterwards the next, longer delay starts. After the last one the model
+    /// waits for the recording to resume or start again.
+    mutating func shouldLoad(at uptime: TimeInterval) -> Bool {
+        guard let failedAt, attempts < Self.delays.count, uptime - failedAt >= Self.delays[attempts] else { return false }
+        attempts += 1
+        self.failedAt = uptime
+        return true
+    }
+
+    mutating func succeeded() { self = ClassifierRetry() }
+}

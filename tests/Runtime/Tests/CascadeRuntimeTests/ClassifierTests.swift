@@ -64,4 +64,25 @@ final class ClassifierTests: XCTestCase {
         XCTAssertThrowsError(try erased.predict(pixelBuffer: source, enabledApps: [.youtube]))
         XCTAssertEqual(loads, ["router", "youtube"])
     }
+
+    func testFailedModelIsLoadedAgainWithGrowingDelaysAndALimit() {
+        var retry = ClassifierRetry()
+        XCTAssertFalse(retry.shouldLoad(at: 100), "nothing failed")
+        retry.failed(at: 100)
+        XCTAssertFalse(retry.shouldLoad(at: 100.5))
+        retry.failed(at: 100.9)
+        XCTAssertTrue(retry.shouldLoad(at: 101), "a repeated failure must not push the retry away")
+        XCTAssertFalse(retry.shouldLoad(at: 105.9))
+        var now = 101.0
+        for delay in ClassifierRetry.delays.dropFirst() {
+            retry.failed(at: now + 0.1)
+            now += delay
+            XCTAssertTrue(retry.shouldLoad(at: now))
+        }
+        XCTAssertFalse(retry.shouldLoad(at: now + 100_000), "a permanent failure stops loading the model")
+        retry.succeeded()
+        XCTAssertFalse(retry.shouldLoad(at: now + 100_000))
+        retry.failed(at: now + 100_000)
+        XCTAssertTrue(retry.shouldLoad(at: now + 100_001))
+    }
 }

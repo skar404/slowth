@@ -76,3 +76,27 @@ def test_new_recording_releases_previous_classifier_even_when_disabled():
     reset = handler.split('private func resetSessionState()', 1)[1].split('private func resetStreaks', 1)[0]
     assert 'classifier = nil' in reset
     assert 'metadata = nil' in reset
+
+
+def test_failed_classifier_is_reloaded_but_stays_failed_until_a_prediction():
+    handler = (ROOT / 'RealtimeShield/SampleHandler.swift').read_text()
+    process = handler.split('override func processSampleBuffer', 1)[1].split('private func resetSessionState', 1)[0]
+    retry = process.split('classifierRetry.shouldLoad', 1)[1].split('receivedVideoFrames += 1', 1)[0]
+    assert retry.index('loadClassifier()') < retry.index('classifierStatus = "failed"')
+    assert 'publishClassifierAvailability' not in retry
+    predicted = process.split('classifier.predict(', 1)[1]
+    # The model has proved itself; failing to save the shared state must neither drop it nor lift shields.
+    assert predicted.index('classifierRetry.succeeded()') < predicted.index('if awaitingPrediction')
+    publish = predicted.split('do { try publishClassifierAvailability(sharedState) } catch {', 1)[1].split('return', 1)[0]
+    assert 'awaitingPrediction = true' in publish and 'failCloseEnabledSurfaces(sharedState)' in publish
+    assert 'classifier = nil' not in publish
+    resumed = handler.split('override func broadcastResumed', 1)[1].split('override func broadcastFinished', 1)[0]
+    assert 'classifierStatus = "disabled"' in resumed.split('if classifier == nil {', 1)[1].split('publishDiagnostics', 1)[0]
+    # Every place that lifts shields because a model exists must also wait for its prediction.
+    assert 'private var classifierUsable: Bool { classifier != nil && !awaitingPrediction }' in handler
+    for name in ('publishClassifierAvailability', 'prepareEnabledSurfacesForActiveBroadcast'):
+        body = handler.split(f'private func {name}', 1)[1].split('\n    }\n', 1)[0]
+        assert 'classifierUsable' in body
+        assert 'classifier == nil' not in body
+    for name in ('failInference', 'loadClassifier'):
+        assert 'awaitingPrediction = true' in handler.split(f'private func {name}', 1)[1].split('\n    }\n', 1)[0]

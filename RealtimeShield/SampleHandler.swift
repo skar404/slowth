@@ -26,6 +26,11 @@ final class SampleHandler: RPBroadcastSampleHandler {
     private var peakFootprintMB: Double = 0
     private var classifierStatus = "not started"
     private var classifierError: String?
+    private var classifierRetry = ClassifierRetry()
+    /// After a failure a loaded model proves nothing: shields stay until it predicts. A status string
+    /// cannot carry this, it also becomes "disabled" when the content rules change.
+    private var awaitingPrediction = false
+    private var classifierUsable: Bool { classifier != nil && !awaitingPrediction }
     private var lastDiagnosticsWrite = Date.distantPast
     private var lastTelemetryLog = Date.distantPast
     private var recordingGroupRules = GroupedContentRules()
@@ -149,9 +154,14 @@ final class SampleHandler: RPBroadcastSampleHandler {
         resetLatchesForActiveBroadcast()
         lastInferenceTimestamp = nil
         timestampClock = CascadeTimestampClock()
+        classifierRetry = ClassifierRetry()
         let sharedState = SharedStore.snapshot()
-        if sharedState.realtimeShieldEnabled && classifier == nil && (!GroupedApps.isEnabled || recordingGroupRules.hasEnabledContent) {
-            loadClassifier()
+        if classifier == nil {
+            if sharedState.realtimeShieldEnabled && (!GroupedApps.isEnabled || recordingGroupRules.hasEnabledContent) {
+                loadClassifier()
+            } else {
+                classifierStatus = "disabled" // An earlier failure must not keep the model from loading later.
+            }
         }
         publishDiagnostics(force: true)
         do {
@@ -204,6 +214,12 @@ final class SampleHandler: RPBroadcastSampleHandler {
         if classifier == nil && classifierStatus == "disabled" && (!GroupedApps.isEnabled || recordingGroupRules.hasEnabledContent) {
             loadClassifier()
             try? publishClassifierAvailability(sharedState)
+        }
+        if classifierStatus == "failed", classifier == nil, !GroupedApps.isEnabled || recordingGroupRules.hasEnabledContent,
+           classifierRetry.shouldLoad(at: ProcessInfo.processInfo.systemUptime) {
+            loadClassifier()
+            // A loaded model may fail again: shields and the shown failure stay until its first prediction.
+            classifierStatus = "failed"
         }
         receivedVideoFrames += 1
 
@@ -266,8 +282,18 @@ final class SampleHandler: RPBroadcastSampleHandler {
                   ) else {
                 throw SurfaceClassifierError.invalidMetadata
             }
-            if classifierStatus == "failed" {
-                try publishClassifierAvailability(sharedState)
+            classifierRetry.succeeded()
+            if awaitingPrediction {
+                awaitingPrediction = false
+                do { try publishClassifierAvailability(sharedState) } catch {
+                    // The model works, only the shared state was not saved. Keep the model and the shields:
+                    // the next frame publishes again.
+                    awaitingPrediction = true
+                    failCloseEnabledSurfaces(sharedState)
+                    publishDiagnostics(force: false)
+                    RTLog.sampleHandler.error("Could not publish the recovered model: \(String(describing: error), privacy: .public)")
+                    return
+                }
                 resetLatchesForActiveBroadcast()
                 resetStreaks()
             }
@@ -342,6 +368,8 @@ final class SampleHandler: RPBroadcastSampleHandler {
     private func resetSessionState() {
         classifier = nil
         metadata = nil
+        classifierRetry = ClassifierRetry()
+        awaitingPrediction = false
         resetStreaks()
         resetLatchesForActiveBroadcast()
         receivedVideoFrames = 0
@@ -386,7 +414,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
             try IOSPauseCoordinator.setInferenceFailure(false, state: state)
             return
         }
-        try IOSPauseCoordinator.setInferenceFailure(classifier == nil, state: state)
+        try IOSPauseCoordinator.setInferenceFailure(!classifierUsable, state: state)
         if metadata?.threshold(for: .youtubeShorts) == nil {
             try IOSPauseCoordinator.setInferenceFailure(true, state: state, target: "youtube")
         }
@@ -403,7 +431,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
 
     private func prepareEnabledSurfacesForActiveBroadcast(_ sharedState: SharedState) {
         if GroupedApps.isEnabled {
-            ManagedSettingsApplier.apply(surface: .apps, selection: recordingGroupRules.hasEnabledContent && classifier == nil ? GroupedApps.selection : nil)
+            ManagedSettingsApplier.apply(surface: .apps, selection: recordingGroupRules.hasEnabledContent && !classifierUsable ? GroupedApps.selection : nil)
             return
         }
         for surface in [ManagedSettingsApplier.Surface.youtube, .instagram, .facebook, .x] {
@@ -413,7 +441,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
                 enabled: surface == .youtube ? sharedState.realtimeYouTubeBlockingEnabled :
                     surface == .instagram ? sharedState.realtimeInstagramBlockingEnabled :
                     surface == .facebook ? sharedState.realtimeFacebookBlockingEnabled : sharedState.realtimeXBlockingEnabled,
-                recording: true, inferenceFailed: classifier == nil || !supported)
+                recording: true, inferenceFailed: !classifierUsable || !supported)
             let decision = BlockingRules.decide(context, .recordingStarted)
             if decision.shield == .block { applyShield(surface: surface) }
             else { ManagedSettingsApplier.clear(surface: surface) }
@@ -683,6 +711,8 @@ final class SampleHandler: RPBroadcastSampleHandler {
             metadata = nil
             classifierStatus = "failed"
             classifierError = error.localizedDescription
+            classifierRetry.failed(at: ProcessInfo.processInfo.systemUptime)
+            awaitingPrediction = true
             RTLog.sampleHandler.error(
                 "SurfaceDetector load failed — fail-closing enabled surfaces: \(error.localizedDescription, privacy: .public)"
             )
@@ -692,6 +722,8 @@ final class SampleHandler: RPBroadcastSampleHandler {
     private func failInference(_ message: String, sharedState: SharedState) {
         classifierStatus = "failed"
         classifierError = message
+        classifierRetry.failed(at: ProcessInfo.processInfo.systemUptime)
+        awaitingPrediction = true
         resetStreaks()
         publishDiagnostics(force: true)
         failCloseEnabledSurfaces(sharedState)
