@@ -489,7 +489,7 @@ enum IOSPauseCoordinator {
             }
             let session = tokens.isEmpty ? nil : GroupedSoftSession(generation: UUID().uuidString,
                 events: Dictionary(uniqueKeysWithValues: tokens.map { (UUID().uuidString, $0) }), pending: true,
-                kept: current.map { Array(tokens.intersection($0.events.values)) })
+                kept: current.map { Array(tokens.intersection($0.events.values)) }, keptBy: current?.generation)
             GroupedApps.softSession = session
             applyGroupedSettings(ledger, state: state)
             return session
@@ -502,6 +502,7 @@ enum IOSPauseCoordinator {
             guard var session = GroupedApps.softSession, session.generation == generation else { return }
             session.pending = nil
             session.kept = nil
+            session.keptBy = nil
             GroupedApps.softSession = session
             applyGroupedSettings(ledger, state: SharedStore.snapshot())
         }
@@ -520,8 +521,10 @@ enum IOSPauseCoordinator {
             let state = SharedStore.snapshot()
             // No foreground check: using the app means Slowth isn't on screen, and
             // the saved flag stays on if Slowth was killed there.
-            // Interrupted while replacing a session: the old monitor closes what it kept open.
-            if GroupedApps.softSession?.pending == true, GroupedApps.softSession?.generation != generation {
+            // Interrupted while replacing or closing a session: its monitor closes what
+            // was left open. Without a session no soft app may be open at all.
+            let current = GroupedApps.softSession
+            if current == nil || (current?.pending == true && current?.generation != generation) {
                 GroupedApps.softSession = nil
                 reconcile(&ledger, now: clock(), enforceApplications: true)
                 applyGroupedSettings(ledger, state: state)

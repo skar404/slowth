@@ -130,9 +130,9 @@ enum RecordingWatchMonitoring {
 
     /// The previous watch goes only after the new one is registered, and only the ones
     /// seen before it: two processes doing this at once must not stop each other's.
-    /// One that already fired protects nothing, so it first frees its slot.
+    /// One that already fired waits for tomorrow; it gives up its slot only if there is
+    /// no other.
     static func start(replacing fired: DeviceActivityName? = nil) {
-        if let fired { stop(fired) }
         let state = SharedStore.snapshot()
         var applications = Set<ApplicationToken>()
         var categories = Set<ActivityCategoryToken>()
@@ -165,7 +165,13 @@ enum RecordingWatchMonitoring {
             let id = UUID().uuidString
             let center = DeviceActivityCenter(), name = DeviceActivityName(prefix + id)
             let previous = center.activities.filter(owns)
-            try center.startMonitoring(name, during: schedule, events: [.init(id): event])
+            let events = [DeviceActivityEvent.Name(id): event]
+            do { try center.startMonitoring(name, during: schedule, events: events) }
+            catch {
+                guard let fired else { throw error }
+                stop(fired)
+                try center.startMonitoring(name, during: schedule, events: events)
+            }
             AppGroup.defaults.removeObject(forKey: missingKey)
             center.stopOnly(previous)
         } catch {
@@ -212,9 +218,11 @@ enum GroupedSoftActivityMonitoring {
     static func isArmed(_ generation: String) -> Bool {
         DeviceActivityCenter().activities.contains { $0.rawValue == prefix + generation }
     }
-    static func stop(except current: () -> String?) {
+    static func stop(except current: () -> Set<String>) {
         let center = DeviceActivityCenter()
-        center.stopOnly(center.activities.filter { $0.rawValue.hasPrefix(prefix) && self.generation($0) != current() })
+        center.stopOnly(center.activities.filter { 
+            self.generation($0).map { !current().contains($0) } == true
+        })
     }
     static func stop(generation: String? = nil) {
         let center = DeviceActivityCenter()

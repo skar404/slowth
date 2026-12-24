@@ -243,6 +243,9 @@ struct GroupedSoftSession<Token: Hashable & Codable>: Codable {
     var pending: Bool? = nil
     /// Apps the previous session still held open; they stay open while this one is armed.
     var kept: [Token]? = nil
+    /// The previous session's generation: its monitor watches `kept` until then.
+    var keptBy: String? = nil
+    var watchedGenerations: Set<String> { Set([generation, keptBy].compactMap { $0 }) }
     var openTokens: [Token] { pending == true ? kept ?? [] : Array(events.values) }
     mutating func consume(_ event: String, generation: String) -> Token? {
         guard self.generation == generation else { return nil }

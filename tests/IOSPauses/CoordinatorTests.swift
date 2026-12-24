@@ -166,7 +166,7 @@ enum GroupedSoftActivityMonitoring {
     }
     static var shieldAtStart: Set<String>?
     static func isArmed(_ generation: String) -> Bool { armed == generation }
-    static func stop(except current: () -> String?) { if armed != current() { stop() } }
+    static func stop(except current: () -> Set<String>) { if let armed, !current().contains(armed) { stop() } }
     // Same as production, which this macOS build can't compile.
     static func stop(generation: String? = nil) {
         armed = nil
@@ -1235,7 +1235,8 @@ enum DebugMode { static var isEnabled = true }
         assert(GroupedSoftActivityMonitoring.armed == GroupedApps.softSession!.generation)
         // Killed before the new monitor was armed: the old one still closes everything.
         var interrupted = GroupedApps.softSession!
-        interrupted.pending = true; interrupted.kept = ["arbitrary-app"]
+        interrupted.pending = true; interrupted.kept = ["arbitrary-app"]; interrupted.keptBy = both.generation
+        assert(interrupted.watchedGenerations == [interrupted.generation, both.generation])
         GroupedApps.softSession = interrupted
         BlockingCoordinator.usageThreshold(.init("old"), activity: .init("groupedSoft.v2." + both.generation))
         assert(shield("group") == group.applicationTokens && GroupedApps.softSession == nil)
@@ -1248,6 +1249,21 @@ enum DebugMode { static var isEnabled = true }
         assert(shield("group") == group.applicationTokens && GroupedApps.softSession == nil)
         BlockingCoordinator.hostOpened(facebookSupported: true, xSupported: true)
         assert(shield("group") == ["instagram-original"])
+        // Killed after dropping the session: a leftover event still closes the apps.
+        let leftover = GroupedApps.softSession!
+        GroupedApps.softSession = nil
+        BlockingCoordinator.usageThreshold(.init("any"), activity: .init("groupedSoft.v2." + leftover.generation))
+        assert(shield("group") == group.applicationTokens)
+        // Storage busy during a pause: the pause stays, its end closes the soft apps too.
+        BlockingCoordinator.hostOpened(facebookSupported: true, xSupported: true)
+        try IOSPauseCoordinator.startApplication(target: "apps", id: "busy-pause")
+        let inPause = GroupedApps.softSession!
+        CoordinatorTestEnvironment.databaseURL = root.appendingPathComponent("missing/state.sqlite")
+        BlockingCoordinator.usageThreshold(.init(inPause.events.keys.first!), activity: .init("groupedSoft.v2." + inPause.generation))
+        CoordinatorTestEnvironment.databaseURL = softStorage
+        assert(shield("group") == nil, "A paid pause is never cut short by busy storage")
+        try IOSPauseCoordinator.finish(id: "busy-pause")
+        assert(shield("group") == group.applicationTokens && !BlockingPauseMonitor.hasRunningPause)
         GroupedSoftActivityMonitoring.armed = nil
         // No room for the monitor: soft apps stay blocked instead of open unwatched.
         GroupedSoftActivityMonitoring.fails = true

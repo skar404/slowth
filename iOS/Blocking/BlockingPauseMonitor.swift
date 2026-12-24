@@ -34,6 +34,10 @@ enum BlockingPauseMonitor {
     static func isLastEnd(_ activity: DeviceActivityName) -> Bool {
         pauseID(activity).flatMap { AppGroup.defaults.string(forKey: lastEndKey($0)) } == activity.rawValue
     }
+    /// Known without the ledger, for when it can't be read.
+    static var hasRunningPause: Bool {
+        AppGroup.defaults.dictionaryRepresentation().keys.contains { $0.hasPrefix("pause.lastEnd.") }
+    }
     static func finished(_ id: String) { AppGroup.defaults.removeObject(forKey: lastEndKey(id)) }
     static func start(_ lease: IOSPauseLease) throws {
         stopEnded(now: Date(timeIntervalSince1970: lease.started.wall))

@@ -133,7 +133,7 @@ enum BlockingCoordinator {
             // Shielded first, opened only once watched: being killed at any point is safe.
             let session = try IOSPauseCoordinator.prepareGroupedSoftSession(isArmed: GroupedSoftActivityMonitoring.isArmed)
             // Apps kept open meanwhile need the old monitor until the new one is armed.
-            func stopPrevious() { GroupedSoftActivityMonitoring.stop(except: { GroupedApps.softSession?.generation }) }
+            func stopPrevious() { GroupedSoftActivityMonitoring.stop(except: { GroupedApps.softSession?.watchedGenerations ?? [] }) }
             defer { stopPrevious() }
             guard let session, session.pending == true else { return }
             if session.openTokens.isEmpty { stopPrevious() }
@@ -178,12 +178,16 @@ enum BlockingCoordinator {
                 }
             } catch {
                 // This event won't come again. Close every soft app; the next time Slowth
-                // opens, it arms a new session.
-                GroupedSoftActivityMonitoring.stop(generation: generation)
-                if GroupedApps.softSession?.generation == generation { GroupedApps.softSession = nil }
-                if !SharedStore.snapshot().broadcastActive {
+                // opens, it arms a new session. The monitor goes last: killed before that,
+                // the other apps' events still close them.
+                if let session = GroupedApps.softSession,
+                   session.generation == generation || session.pending == true { GroupedApps.softSession = nil }
+                // A running pause keeps its apps open; its end then closes all of them.
+                if GroupedApps.softSession == nil, !BlockingPauseMonitor.hasRunningPause,
+                   !SharedStore.snapshot().broadcastActive {
                     ManagedSettingsApplier.apply(surface: .apps, selection: GroupedApps.selection)
                 }
+                GroupedSoftActivityMonitoring.stop(generation: generation)
             }
             return
         }
