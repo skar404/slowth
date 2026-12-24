@@ -74,7 +74,7 @@ jobs:
       id-token: write
       attestations: write
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.0.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
       BUILD_PLATFORM: ${{ inputs.platform || 'both' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -114,6 +114,8 @@ jobs:
           core.require(core.sha(Path(os.environ['RUNNER_TEMP']) / 'Slowth-models.tar.gz') == automatic.MODEL_SHA256,
                        'Tag-release model archive differs from its pinned checksum')
           PY
+      - name: Install the iOS platform of the pinned Xcode if the image lacks it
+        run: bash scripts/release_tools/install_ios_platform.sh
       - name: Validate unsigned iOS and macOS archives
         if: ${{ !inputs.testflight }}
         run: >-

@@ -2,10 +2,7 @@
 set -euo pipefail
 
 # GitHub runner images move; fail rather than silently selecting another Xcode.
-expected_xcode=$'Xcode 27.0\nBuild version 27A266a'
-if [[ "${1:-}" == "--webkit" ]]; then
-  expected_xcode=$'Xcode 27.1\nBuild version 27A9275'
-fi
+expected_xcode=$'Xcode 27.3\nBuild version 27C47'
 actual_xcode=$(xcodebuild -version)
 if [[ "$actual_xcode" != "$expected_xcode" ]]; then
   printf 'Expected %s, found %s\n' "$expected_xcode" "$actual_xcode" >&2
