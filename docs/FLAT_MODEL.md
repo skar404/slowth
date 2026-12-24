@@ -50,6 +50,32 @@ Local model asset `models-flat-18-seed7-20261219`, `Slowth-models.tar.gz` SHA-25
 but not published; publish it before the next app release. Version and build are
 unchanged.
 
+### Flat 18 thresholds (2026-12-24, app 2026.12.4)
+
+The exported `youtube_shorts` threshold of 1.0 came from a single validation frame of an ordinary YouTube
+screen, and `facebook_reels` sat at 0.5 because ties went to the lowest value. The app now uses 0.999978
+and 0.996848. `FlatClassifier.Candidate.recalibratedThresholds` applies them after the identity checks:
+the weights, the exported metadata, its hash and the published model asset are unchanged. The other
+thresholds are the exported ones.
+
+The rule was written down before the calculation: replay validation recordings with their capture times and
+the 3-of-5 policy, take the fewest falsely blocked recordings, then the most detected ones, and use the
+middle of the widest such range in logit scale, within 0.5 to 0.99999.
+
+| Threshold | Shorts sessions, validation | Shorts sessions, test | False blocks, validation / test |
+|---|---:|---:|---:|
+| `youtube_shorts` 1.0 (before) | 12 of 22 | 10 of 13 | 0 / 0 |
+| `youtube_shorts` 0.999978 | 16 of 22 | 10 of 13 | 0 / 0 |
+
+On test the gain is speed, not count: one recording triggers after 15 s instead of 170 s and two others 2-3 s
+earlier. The four sessions gained on validation have only 3-4 frames each, which is weak evidence. A recording
+that storage cut into 11-frame chunks counts once here; the Flat 18 session recall above counted every chunk.
+
+Facebook Reels detections stay the same (10 of 11 and 10 of 10), with 0 and 1 false blocks before and after;
+its slowest test session takes 5 s instead of 2 s. Core ML on CPU gives the same counts as PyTorch. The test
+split had already been seen while the problem was being investigated, so it is a comparison, not independent
+evidence. Not checked on an iPhone.
+
 ## Flat 16 (2026-12-18)
 
 Flat 16 (`flat-16-seed7-20261218`) was prepared as the shared default; Flat 18

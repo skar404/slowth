@@ -48,6 +48,15 @@ final class FlatClassifier: SurfaceClassifying {
             #endif
             }
         }
+
+        /// Thresholds chosen again on validation after the model was frozen. The exported metadata and
+        /// its hash stay as they are; see docs/FLAT_MODEL.md, "Flat 18 thresholds".
+        var recalibratedThresholds: [SurfaceClass: Double] {
+            switch self {
+            case .flat18: return [.youtubeShorts: 0.999978, .facebookReels: 0.996848]
+            default: return [:]
+            }
+        }
     }
 
     /// Flat 16+ (contract v9) appends these short-video classes after the eleven v8 classes.
@@ -71,6 +80,7 @@ final class FlatClassifier: SurfaceClassifying {
             throw SurfaceClassifierError.invalidMetadata
         }
         metadata = try JSONDecoder().decode(SurfaceModelMetadata.self, from: data)
+            .replacingThresholds(candidate.recalibratedThresholds)
         guard let modelURL = bundle.url(forResource: identity.resource, withExtension: "mlmodelc") else {
             throw SurfaceClassifierError.modelMissing
         }

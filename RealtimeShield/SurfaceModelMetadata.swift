@@ -54,7 +54,7 @@ struct SurfaceModelMetadata: Decodable {
     let instagramContentLabels: [String]
     let inputWidth: Int
     let inputHeight: Int
-    let confidenceThresholds: [String: Double]
+    var confidenceThresholds: [String: Double]
     let inferenceIntervalSeconds: Double
     let requiredConsecutiveHits: Int
     let observationWindowFrames: Int?
@@ -131,6 +131,15 @@ struct SurfaceModelMetadata: Decodable {
             throw SurfaceClassifierError.invalidMetadata
         }
         return metadata
+    }
+
+    /// The same model with app-side thresholds; a surface the model does not know is never added.
+    func replacingThresholds(_ thresholds: [SurfaceClass: Double]) -> SurfaceModelMetadata {
+        var result = self
+        for (surface, value) in thresholds where confidenceThresholds[surface.rawValue] != nil {
+            result.confidenceThresholds[surface.rawValue] = value
+        }
+        return result
     }
 
     func threshold(for surface: SurfaceClass) -> Double? {

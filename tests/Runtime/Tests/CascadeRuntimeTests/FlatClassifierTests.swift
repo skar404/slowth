@@ -11,12 +11,29 @@ final class FlatClassifierTests: XCTestCase {
         XCTAssertEqual(model.metadata.modelVersion, "flat-18-seed7-20261219")
         XCTAssertEqual(model.metadata.requiredConsecutiveHits, 3)
         XCTAssertEqual(model.metadata.effectiveObservationWindowFrames, 5)
-        XCTAssertEqual(model.metadata.threshold(for: .youtubeShorts), 1.0)
+        XCTAssertEqual(model.metadata.threshold(for: .youtubeShorts), 0.999978)
         let result = try model.predict(pixelBuffer: ClassifierTests().buffer(), enabledApps: Set(SurfaceApp.allCases))
         XCTAssertEqual(result.jointProbabilities.count, 11)
         XCTAssertEqual(result.jointProbabilities.values.reduce(0, +), 1, accuracy: 0.00001)
         XCTAssertThrowsError(try FlatClassifier(bundle: bundle, candidate: .flat16, computeUnits: .cpuOnly))
         XCTAssertThrowsError(try FlatClassifier(bundle: Bundle.main, candidate: .flat18, computeUnits: .cpuOnly))
+    }
+
+    /// Only Shorts and Facebook Reels were chosen again; every other threshold is the exported one.
+    func testFlat18RecalibratedThresholds() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let data = try Data(contentsOf: root.appendingPathComponent("RealtimeShield/FlatDetector18Metadata.json"))
+        let exported = try JSONDecoder().decode(SurfaceModelMetadata.self, from: data)
+        let used = exported.replacingThresholds(FlatClassifier.Candidate.flat18.recalibratedThresholds)
+        XCTAssertEqual(exported.threshold(for: .youtubeShorts), 1)
+        XCTAssertEqual(used.threshold(for: .youtubeShorts), 0.999978)
+        XCTAssertEqual(used.threshold(for: .facebookReels), 0.996848)
+        let changed = exported.confidenceThresholds.filter { used.confidenceThresholds[$0.key] != $0.value }
+        XCTAssertEqual(Set(changed.keys), ["youtube_shorts", "facebook_reels"])
+        XCTAssertEqual(used.confidenceThresholds.count, exported.confidenceThresholds.count)
+        XCTAssertEqual(FlatClassifier.Candidate.flat16.recalibratedThresholds, [:])
+        XCTAssertNil(used.replacingThresholds([.xNormal: 0.5]).threshold(for: .xNormal))
     }
 
     func testFlat16CompiledBundle() throws {
