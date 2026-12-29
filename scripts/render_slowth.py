@@ -12,6 +12,7 @@ HREFLANG_LOCALES={code:info for code,info in LOCALES.items() if code not in {'fi
 LEGACY={'en':'privacy.html','ar':'privacy-ar-SA.html','de':'privacy-de-DE.html','es-MX':'privacy-es-MX.html','fr':'privacy-fr-FR.html','hi':'privacy-hi.html','ja':'privacy-ja.html'}
 POLICY_KEYS={'en':'en','ar':'ar-SA','de':'de-DE','es-MX':'es-MX','fr':'fr-FR','hi':'hi','ja':'ja'}
 BASE='https://slowth.app/'
+AUTHOR='https://malina.page/'  # in the same languages; links lead to the page in the reader's language, the schema to the main address
 STYLE_REVISIONS = {
  name: hashlib.sha256((SITE/name).read_bytes()).hexdigest()[:12]
  for name in ('studio.css', 'style.css', 'privacy.css')
@@ -130,6 +131,7 @@ def render(locale,page,messages):
    value=rel(current,base)+(sep+anchor if sep else '')
   elif base in STYLE_REVISIONS:value=prefix+base+'?v='+STYLE_REVISIONS[base]
   elif base=='sitemap.xml' or base.startswith('img/'):value=prefix+value
+  elif value==AUTHOR:value=AUTHOR+('' if locale=='en' else locale+'/')
   return 'href="'+html.escape(value,quote=True)+'"'
  result=re.sub(r'href="([^"]*)"',href,result)
  result=re.sub(r'src="(img/[^"]+)"',lambda m:'src="'+prefix+m[1]+'"',result)
