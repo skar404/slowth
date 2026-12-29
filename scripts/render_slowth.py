@@ -55,10 +55,20 @@ def url(locale,page):
 def rel(current,target):return posixpath.relpath(target,posixpath.dirname(current) or '.')
 def key(s,kind='text'):return 's'+hashlib.sha256((kind+':'+s).encode()).hexdigest()[:12]
 def text(messages,s):return html.unescape(messages[key(s)])
+# The menu is the same on every site of malina.page: these languages, then a line, then the others by name.
+# A regional variant stands next to its language.
+FIRST=['en','be','uk','es','de','fr','pt-BR','ja','zh-Hans','ru']
+REGIONAL={'ar-EG':'ar','en-AU':'en','en-CA':'en','en-GB':'en','es-MX':'es','fr-CA':'fr'}
+def by_name(codes):return sorted(codes,key=lambda code:LOCALES[code]['name'])
+def with_regions(codes):return [c for code in codes for c in [code]+by_name(r for r,base in REGIONAL.items() if base==code)]
+MENU=[with_regions(FIRST),with_regions(by_name(set(LOCALES)-set(FIRST)-set(REGIONAL)))]
+assert sorted(sum(MENU,[]))==sorted(LOCALES),'a language is missing from the menu'
 def chooser(locale,page,messages):
- current=path(locale,page)
- links='\n'.join('<a href="'+rel(current,path(code,page))+'" lang="'+code+'" hreflang="'+code+'"'+(' aria-current="page"' if code==locale else '')+'><bdi>'+html.escape(info['name'])+'</bdi></a>' for code,info in LOCALES.items())
- return '<details class="language-switcher"><summary aria-label="'+html.escape(text(messages,'Choose a language'),quote=True)+'"><span aria-hidden="true">◎</span> <bdi>'+html.escape(LOCALES[locale]['name'])+'</bdi></summary><nav class="language-menu" aria-label="'+html.escape(text(messages,'Language'),quote=True)+'">'+links+'</nav></details>'
+ current=path(locale,page);name=html.escape(LOCALES[locale]['name'])
+ def item(code):return '<a href="'+rel(current,path(code,page))+'" lang="'+code+'" hreflang="'+code+'"'+(' aria-current="page"' if code==locale else '')+'><bdi>'+html.escape(LOCALES[code]['name'])+'</bdi></a>'
+ links='\n<hr>\n'.join('\n'.join(map(item,group)) for group in MENU)
+ language=html.escape(text(messages,'Language'),quote=True)
+ return '<details class="language-switcher"><summary aria-label="'+language+': '+name+'"><bdi>'+name+'</bdi></summary><nav class="language-menu" aria-label="'+language+'">'+links+'</nav></details>'
 
 def legacy_messages(locale,messages):
  """Keep the seven existing policy translations verbatim while updating navigation."""
