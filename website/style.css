@@ -89,66 +89,70 @@ li::marker { color: var(--studio-ink); }
   color: var(--studio-accent);
   text-decoration: underline;
 }
-.language-switcher { justify-self: end; min-inline-size: 0; max-inline-size: 100%; }
 summary { cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
+/* The language menu looks the same on every site of malina.page. */
+.language-switcher { position: relative; justify-self: end; min-inline-size: 0; max-inline-size: 100%; font-size: 14px; }
 .language-switcher summary {
   display: flex;
   align-items: center;
-  gap: .5rem;
-  min-block-size: 40px;
-  padding-inline: .875rem;
-  border: 1px solid var(--studio-rule);
-  border-radius: 2rem;
-  font-size: .85rem;
+  gap: 7px;
+  min-block-size: 44px;
+  color: var(--studio-muted);
 }
 .language-switcher summary bdi { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .language-switcher summary::after {
   content: "";
-  inline-size: .38rem;
-  block-size: .38rem;
+  inline-size: 6px;
+  block-size: 6px;
+  margin-block-start: -4px;
   border: solid currentColor;
-  border-width: 0 1px 1px 0;
-  transform: translateY(-.1rem) rotate(45deg);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
   flex: none;
 }
-.language-switcher[open] summary::after { transform: translateY(.12rem) rotate(225deg); }
+.language-switcher[open] summary::after { margin-block-start: 3px; transform: rotate(225deg); }
+.language-switcher summary:hover, .language-switcher[open] summary { color: var(--studio-ink); }
+/* Part of the open button lies over the whole page, so a click outside closes the menu without a script. */
+.language-switcher[open] summary::before { content: ""; position: fixed; inset: 0; z-index: 1; cursor: default; }
 .language-menu {
   display: grid;
   position: absolute;
-  inset-block-start: calc(100% + .5rem);
-  inset-inline-end: 0;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  inline-size: min(42rem, 100%);
-  max-block-size: 60vh;
-  overflow: auto;
+  z-index: 2;
+  inset-block-start: 100%;
+  inset-inline-end: -12px;
+  grid-template-columns: repeat(4, 1fr);
+  inline-size: min(720px, 100vw - 16px);
+  max-block-size: min(78vh, 640px);
+  overflow-y: auto;
   overscroll-behavior: contain;
-  padding: .75rem;
-  gap: .25rem;
+  padding-block: 6px;
   border: 1px solid var(--studio-rule);
-  border-radius: 1rem;
+  border-radius: 8px;
   background: var(--studio-paper);
-  box-shadow: 0 12px 32px #101b1326;
+  box-shadow: 0 10px 30px rgb(32 40 32 / .14);
 }
 .language-menu a {
   display: flex;
   align-items: center;
   min-block-size: 44px;
-  padding: .4rem .65rem;
-  border-radius: .5rem;
+  padding-inline: 16px 8px;
   color: var(--studio-ink);
-  font-size: .9rem;
+  line-height: 1.25;
   text-decoration: none;
 }
-.language-menu [aria-current] { text-decoration: underline; text-underline-offset: .22em; }
-.language-menu a:hover, .language-menu [aria-current],
-.language-switcher summary:hover, .language-switcher[open] summary { background: var(--studio-slowth); }
+.language-menu a:hover { color: var(--studio-accent); }
+.language-menu [aria-current] { font-weight: 700; }
+.language-menu hr { grid-column: 1 / -1; inline-size: 100%; block-size: 1px; margin-block: 6px; border: 0; background: var(--studio-rule); }
 
 @media (max-width: 62rem) {
   :root { --clearance: 8rem; }
   .site-header { grid-template-columns: auto minmax(0, 1fr); padding-block: .65rem .35rem; }
   .site-header > nav { grid-column: 1 / -1; grid-row: 2; }
   .language-switcher { grid-column: 2; grid-row: 1; }
+}
+@media (max-width: 700px) {
+  .language-menu { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 36rem) {
   :root { --clearance: 9.5rem; }
@@ -157,8 +161,6 @@ summary::-webkit-details-marker { display: none; }
   .site-header > nav { column-gap: clamp(.6rem, 4vw, 1.6rem); }
   .site-header > nav a { font-size: .82rem; }
   .site-header > nav .nav-source { display: none; }
-  .language-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .language-switcher summary { padding-inline: .65rem; }
 }
 @media (max-width: 27rem) {
   .site-header > nav { justify-content: space-between; column-gap: .6rem; }

@@ -12,6 +12,7 @@ HREFLANG_LOCALES={code:info for code,info in LOCALES.items() if code not in {'fi
 LEGACY={'en':'privacy.html','ar':'privacy-ar-SA.html','de':'privacy-de-DE.html','es-MX':'privacy-es-MX.html','fr':'privacy-fr-FR.html','hi':'privacy-hi.html','ja':'privacy-ja.html'}
 POLICY_KEYS={'en':'en','ar':'ar-SA','de':'de-DE','es-MX':'es-MX','fr':'fr-FR','hi':'hi','ja':'ja'}
 BASE='https://slowth.app/'
+AUTHOR='https://malina.page/'  # in the same languages; links lead to the page in the reader's language, the schema to the main address
 STYLE_REVISIONS = {
  name: hashlib.sha256((SITE/name).read_bytes()).hexdigest()[:12]
  for name in ('studio.css', 'style.css', 'privacy.css')
@@ -55,10 +56,20 @@ def url(locale,page):
 def rel(current,target):return posixpath.relpath(target,posixpath.dirname(current) or '.')
 def key(s,kind='text'):return 's'+hashlib.sha256((kind+':'+s).encode()).hexdigest()[:12]
 def text(messages,s):return html.unescape(messages[key(s)])
+# The menu is the same on every site of malina.page: these languages, then a line, then the others by name.
+# A regional variant stands next to its language.
+FIRST=['en','be','uk','es','de','fr','pt-BR','ja','zh-Hans','ru']
+REGIONAL={'ar-EG':'ar','en-AU':'en','en-CA':'en','en-GB':'en','es-MX':'es','fr-CA':'fr'}
+def by_name(codes):return sorted(codes,key=lambda code:LOCALES[code]['name'])
+def with_regions(codes):return [c for code in codes for c in [code]+by_name(r for r,base in REGIONAL.items() if base==code)]
+MENU=[with_regions(FIRST),with_regions(by_name(set(LOCALES)-set(FIRST)-set(REGIONAL)))]
+assert sorted(sum(MENU,[]))==sorted(LOCALES),'a language is missing from the menu'
 def chooser(locale,page,messages):
- current=path(locale,page)
- links='\n'.join('<a href="'+rel(current,path(code,page))+'" lang="'+code+'" hreflang="'+code+'"'+(' aria-current="page"' if code==locale else '')+'><bdi>'+html.escape(info['name'])+'</bdi></a>' for code,info in LOCALES.items())
- return '<details class="language-switcher"><summary aria-label="'+html.escape(text(messages,'Choose a language'),quote=True)+'"><span aria-hidden="true">◎</span> <bdi>'+html.escape(LOCALES[locale]['name'])+'</bdi></summary><nav class="language-menu" aria-label="'+html.escape(text(messages,'Language'),quote=True)+'">'+links+'</nav></details>'
+ current=path(locale,page);name=html.escape(LOCALES[locale]['name'])
+ def item(code):return '<a href="'+rel(current,path(code,page))+'" lang="'+code+'" hreflang="'+code+'"'+(' aria-current="page"' if code==locale else '')+'><bdi>'+html.escape(LOCALES[code]['name'])+'</bdi></a>'
+ links='\n<hr>\n'.join('\n'.join(map(item,group)) for group in MENU)
+ language=html.escape(text(messages,'Language'),quote=True)
+ return '<details class="language-switcher"><summary aria-label="'+language+': '+name+'"><bdi>'+name+'</bdi></summary><nav class="language-menu" aria-label="'+language+'">'+links+'</nav></details>'
 
 def legacy_messages(locale,messages):
  """Keep the seven existing policy translations verbatim while updating navigation."""
@@ -120,6 +131,7 @@ def render(locale,page,messages):
    value=rel(current,base)+(sep+anchor if sep else '')
   elif base in STYLE_REVISIONS:value=prefix+base+'?v='+STYLE_REVISIONS[base]
   elif base=='sitemap.xml' or base.startswith('img/'):value=prefix+value
+  elif value==AUTHOR:value=AUTHOR+('' if locale=='en' else locale+'/')
   return 'href="'+html.escape(value,quote=True)+'"'
  result=re.sub(r'href="([^"]*)"',href,result)
  result=re.sub(r'src="(img/[^"]+)"',lambda m:'src="'+prefix+m[1]+'"',result)
