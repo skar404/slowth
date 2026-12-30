@@ -7,7 +7,7 @@ Static HTML/CSS in `website/` in the `skar404/slowth` repository. Production: ht
 | `index.html`, `{locale}/index.html` | Product landing page and partner information in 64 app locales |
 | `support.html`, `{locale}/support.html` | Localized setup, permissions, pauses, Strict Mode and troubleshooting |
 | `privacy.html`, `privacy-*.html`, `{locale}/privacy.html` | Localized policies; all seven historical policy URLs and their text are preserved |
-| `sitemap.xml` | Canonical landing, support and privacy URLs for search crawlers |
+| `sitemap.xml`, `sitemap-<code>.xml` | The index and one sitemap for each language of `INDEXED_LOCALES`: landing, support and guides |
 | `SEARCH.md` | Search metadata, crawler observations and post-publication indexing steps |
 | `test-cases/` | Redirect to the contribution form on malina.page, preserving query and fragment |
 
@@ -73,7 +73,7 @@ See `REVIEW.md` for the current review result and remaining browser checks.
 
 ## Localization
 
-The locale registry matches all **64 `appLanguages` entries** in the app’s `Localization/locales.json`, including regional variants. Each has a landing page, Support, Privacy and two how-to guides: **320 canonical pages**. The contribution form in `test-cases/` is a separate tool and is unchanged.
+The locale registry matches all **64 `appLanguages` entries** in the app’s `Localization/locales.json`, including regional variants. Each has a landing page, Support, Privacy and two how-to guides: **320 pages**. Search engines get the ten languages of `INDEXED_LOCALES` in `scripts/render_slowth.py`; the others stay on the site and in the menu, but are `noindex` and out of the sitemaps and hreflang. To bring one back, add its code and render. The contribution form in `test-cases/` is a separate tool and is unchanged.
 
 English retains `/`, `/support.html` and `/privacy.html`. Other landing pages use `/{locale}/`. Existing Arabic, German, Mexican Spanish, French, Hindi and Japanese privacy URLs remain stable; the switcher and hreflang point to those original paths.
 
