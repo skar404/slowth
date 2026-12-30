@@ -118,6 +118,7 @@ def run():
             for target in targets:
                 u=urlsplit(target)
                 if u.scheme or u.netloc:continue
+                assert not u.path.endswith('index.html'),(p,target,'link to the file of a home page instead of its address')
                 dest=(SITE/u.path.lstrip('/') if u.path.startswith('/') else p.parent/unquote(u.path)).resolve() if u.path else p
                 if dest.is_dir():dest=dest/'index.html'
                 assert dest.is_file(),(p,target,'missing file')

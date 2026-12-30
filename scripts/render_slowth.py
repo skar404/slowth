@@ -72,6 +72,8 @@ def sitemaps():
   out[f'sitemap-{l}.xml']=head+'<urlset'+ns+''.join(f'  <url><loc>{url(l,p)}</loc></url>\n' for p in PAGES if clustered(l,p))+'</urlset>\n'
  return out
 def rel(current,target):return posixpath.relpath(target,posixpath.dirname(current) or '.')
+# A home page is linked by its canonical address, / or /ru/, not by the name of its file.
+def link(current,locale,page):return url(locale,page)[len(BASE)-1:] if page=='index' else rel(current,path(locale,page))
 def key(s,kind='text'):return 's'+hashlib.sha256((kind+':'+s).encode()).hexdigest()[:12]
 def text(messages,s):return html.unescape(messages[key(s)])
 # The menu is the same on every site of malina.page: these languages, then a line, then the others by name.
@@ -84,7 +86,7 @@ MENU=[with_regions(FIRST),with_regions(by_name(set(LOCALES)-set(FIRST)-set(REGIO
 assert sorted(sum(MENU,[]))==sorted(LOCALES),'a language is missing from the menu'
 def chooser(locale,page,messages):
  current=path(locale,page);name=html.escape(LOCALES[locale]['name'])
- def item(code):return '<a href="'+rel(current,path(code,page))+'" lang="'+code+'" hreflang="'+code+'"'+(' aria-current="page"' if code==locale else '')+'><bdi>'+html.escape(LOCALES[code]['name'])+'</bdi></a>'
+ def item(code):return '<a href="'+link(current,code,page)+'" lang="'+code+'" hreflang="'+code+'"'+(' aria-current="page"' if code==locale else '')+'><bdi>'+html.escape(LOCALES[code]['name'])+'</bdi></a>'
  links='\n<hr>\n'.join('\n'.join(map(item,group)) for group in MENU)
  language=html.escape(text(messages,'Language'),quote=True)
  return '<details class="language-switcher"><summary aria-label="'+language+': '+name+'"><bdi>'+name+'</bdi></summary><nav class="language-menu" aria-label="'+language+'">'+links+'</nav></details>'
@@ -142,7 +144,7 @@ def render(locale,page,messages):
   value=html.unescape(m[1]);base,sep,anchor=value.partition('#')
   if base in ['index.html','support.html','privacy.html']:
    target={'index.html':'index','support.html':'support','privacy.html':'privacy'}[base]
-   value=rel(current,path(locale,target))+(sep+anchor if sep else '')
+   value=link(current,locale,target)+(sep+anchor if sep else '')
   elif base[:-5] in GUIDES and base.endswith('.html'):
    value=rel(current,path(locale,base[:-5]))+(sep+anchor if sep else '')
   elif base.startswith('privacy-') and base.endswith('.html'):

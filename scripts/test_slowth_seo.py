@@ -64,6 +64,17 @@ class SEOTests(unittest.TestCase):
             self.assertEqual(doc.select('link',rel='canonical')[0]['href'],url('en',page))
             self.assertEqual(doc.select('meta',name='robots'),[])
 
+    def test_home_pages_are_linked_by_their_address(self):
+        for name in ['index.html','support.html','ru/index.html','ru/privacy.html','ru/block-youtube-shorts.html','pcm/index.html']:
+            links=[a['href'] for a in Document((SITE/name).read_text()).select('a') if 'href' in a]
+            self.assertEqual([l for l in links if 'index.html' in l],[],name)
+            self.assertIn('/#apps' if '/' not in name else f'/{name.split("/")[0]}/#apps',links,name) if 'privacy' not in name else self.assertIn('/ru/',links)
+
+    def test_schema_has_the_picture_of_the_link_preview(self):
+        for locale in ['en','ru']:
+            doc=Document((SITE/path(locale,'index')).read_text())
+            self.assertEqual(json.loads(doc.scripts[0][1])['image'],doc.select('meta',property='og:image')[0]['content'])
+
     def test_only_the_english_policy_is_indexed(self):
         self.assertEqual([l for l in LOCALES if not noindex(l,'privacy')],[l for l in LOCALES if l.split('-')[0]=='en'])
 
