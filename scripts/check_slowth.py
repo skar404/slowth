@@ -4,7 +4,7 @@ from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
 import argparse, collections, html, json, re, sys, xml.etree.ElementTree as ET
-from render_slowth import SITE, LOCALES, HREFLANG_LOCALES, SOURCE, LEGACY, POLICY, POLICY_KEYS, PAGES, path, url, faq_pairs
+from render_slowth import SITE, LOCALES, INDEXED_LOCALES, SOURCE, LEGACY, POLICY, POLICY_KEYS, PAGES, path, url, canonical, noindex, clustered, alternates, faq_pairs
 
 # ISO 639-1 codes used by this site, independently checked against the locale registry.
 SEARCH_LANGUAGES=set('ar be bn ca cs da de el en es fi fr gu ha he hi hr hu hy id it ja ka kk kn ko ky lt ml mr ms nb ne nl or pa pl pt ro ru sk sl sv sw ta te th tr uk ur vi zh'.split())
@@ -12,20 +12,19 @@ SEARCH_REGIONS={'EG','AU','CA','GB','MX','BR','PT'}
 SEARCH_SCRIPTS={'Arab','Hans','Hant'}
 
 def check_seo(d,locale,page,label):
-    assert d.select('link',rel='canonical')==[{'rel':'canonical','href':url(locale,page)}],(label,'canonical')
+    assert d.select('link',rel='canonical')==[{'rel':'canonical','href':canonical(locale,page)}],(label,'canonical')
     tags=d.select('link',rel='alternate')
     alternatives={a['hreflang']:a['href'] for a in tags}
     assert len(tags)==len(alternatives),(label,'duplicate hreflang')
-    expected={l:url(l,page) for l in HREFLANG_LOCALES};expected['x-default']=url('en',page)
-    assert alternatives==expected,(label,'hreflang cluster')
+    assert alternatives==alternates(locale,page),(label,'hreflang cluster')
     for code in alternatives.keys()-{'x-default'}:
         parts=code.split('-')
         assert parts[0] in SEARCH_LANGUAGES and len(parts)<=2,(label,'unsupported language',code)
         assert len(parts)==1 or parts[1] in SEARCH_REGIONS|SEARCH_SCRIPTS,(label,'unsupported region/script',code)
-    for meta in d.select('meta'):
-        if meta.get('name','').lower() in {'robots','googlebot','bingbot'}:
-            tokens=set(re.split(r'[\s,]+',meta.get('content','').lower()))
-            assert not tokens & {'noindex','none'},(label,'indexing blocked',meta)
+    blocked=[meta for meta in d.select('meta') if meta.get('name','').lower() in {'robots','googlebot','bingbot'}
+             and set(re.split(r'[\s,]+',meta.get('content','').lower())) & {'noindex','none'}]
+    if noindex(locale,page):assert blocked==[{'name':'robots','content':'noindex'}],(label,'must be noindex',blocked)
+    else:assert not blocked,(label,'indexing blocked',blocked)
     if page=='index':
         schemas=[(attrs,body) for attrs,body in d.scripts if attrs.get('type')=='application/ld+json']
         parsed=[json.loads(body) for attrs,body in schemas]
@@ -125,10 +124,10 @@ def run():
                 if u.fragment and dest.suffix=='.html':
                     other=docs.get(dest) or Document(dest.read_text())
                     assert unquote(u.fragment) in other.ids,(p,target,'missing anchor')
-    locations=[n.text for n in ET.parse(SITE/'sitemap.xml').iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
-    expected={url(l,p) for l in LOCALES for p in PAGES}
-    assert len(locations)==len(expected)==len(LOCALES)*len(PAGES) and len(set(locations))==len(locations),'Sitemap duplicates/missing pages'
-    assert set(locations)==expected,'Sitemap mismatch'
+    def locations(name):return [n.text for n in ET.parse(SITE/name).iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
+    assert locations('sitemap.xml')==[f'https://slowth.app/sitemap-{l}.xml' for l in INDEXED_LOCALES],'Sitemap index mismatch'
+    for l in INDEXED_LOCALES:
+        assert locations(f'sitemap-{l}.xml')==[url(l,p) for p in PAGES if clustered(l,p)],(l,'Sitemap mismatch')
     assert not warnings,warnings
     print(f'Passed: {len(LOCALES)} locales, {len(docs)} pages, {len(SOURCE)} messages per locale; links, assets, schema, hreflang, original policies and sitemap.')
 if __name__=='__main__':run()

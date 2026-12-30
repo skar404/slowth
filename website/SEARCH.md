@@ -1,5 +1,7 @@
 # Search visibility — audit 26 November 2026
 
+**Since 30 December 2026** only ten languages are for search engines: `INDEXED_LOCALES` in `scripts/render_slowth.py`. The other languages and every policy but the English one are `noindex`, and out of the sitemaps and hreflang. `en-GB`, `en-AU` and `en-CA` have the main English page as their canonical. `sitemap.xml` is an index of `sitemap-<code>.xml`, 40 addresses in all. Where the notes below say otherwise, they describe the site before that day.
+
 The redesigned English site was published on 17 November 2026. This update adds static translations for all 64 app locale variants. Search Console/Bing submission and indexing remain unverified.
 
 ## What changed

@@ -5,10 +5,10 @@ from html.parser import HTMLParser
 import argparse,html,json,posixpath,re,hashlib
 ROOT=Path(__file__).resolve().parents[1];SITE=ROOT/'website';L10N=SITE/'localization'
 LOCALES=json.loads((L10N/'locales.json').read_text());SOURCE=json.loads((L10N/'source.json').read_text())
-# Google supports ISO 639-1 language codes, not these ISO 639-3 codes.
-# Keep their pages, native language labels and sitemap entries intact.
+# Languages for search engines: only these are in the sitemaps and hreflang, the others are noindex.
+# To bring a language back, add it here and render again. Google takes no hreflang for fil, pcm and yue.
 # https://developers.google.com/search/docs/specialty/international/localized-versions
-HREFLANG_LOCALES={code:info for code,info in LOCALES.items() if code not in {'fil','pcm','yue'}}
+INDEXED_LOCALES=['en','es','pt-BR','de','fr','it','ja','ko','zh-Hant','ru']
 LEGACY={'en':'privacy.html','ar':'privacy-ar-SA.html','de':'privacy-de-DE.html','es-MX':'privacy-es-MX.html','fr':'privacy-fr-FR.html','hi':'privacy-hi.html','ja':'privacy-ja.html'}
 POLICY_KEYS={'en':'en','ar':'ar-SA','de':'de-DE','es-MX':'es-MX','fr':'fr-FR','hi':'hi','ja':'ja'}
 BASE='https://slowth.app/'
@@ -53,6 +53,24 @@ def path(locale,page):
  return locale+'/'+('index.html' if page=='index' else page+'.html')
 def url(locale,page):
  name=path(locale,page);return BASE+(name[:-10] if name.endswith('index.html') else name)
+def is_english(locale):return locale=='en' or REGIONAL.get(locale)=='en'
+def canonical(locale,page):
+ """British, Australian and Canadian English repeat the main English page."""
+ return url('en' if is_english(locale) else locale,page)
+def noindex(locale,page):return not is_english(locale) and (page=='privacy' or locale not in INDEXED_LOCALES)
+def clustered(locale,page):
+ """In the sitemap of its language and in hreflang. The policy is in neither."""
+ return page!='privacy' and locale in INDEXED_LOCALES
+def alternates(locale,page):
+ if not clustered(locale,page) or len(INDEXED_LOCALES)==1:return {}
+ return {**{code:url(code,page) for code in INDEXED_LOCALES},'x-default':url('en',page)}
+def sitemaps():
+ """sitemap.xml lists the sitemaps of the languages; hreflang is in HTML only."""
+ head='<?xml version="1.0" encoding="UTF-8"?>\n';ns=' xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+ out={'sitemap.xml':head+'<sitemapindex'+ns+''.join(f'  <sitemap><loc>{BASE}sitemap-{l}.xml</loc></sitemap>\n' for l in INDEXED_LOCALES)+'</sitemapindex>\n'}
+ for l in INDEXED_LOCALES:
+  out[f'sitemap-{l}.xml']=head+'<urlset'+ns+''.join(f'  <url><loc>{url(l,p)}</loc></url>\n' for p in PAGES if clustered(l,p))+'</urlset>\n'
+ return out
 def rel(current,target):return posixpath.relpath(target,posixpath.dirname(current) or '.')
 def key(s,kind='text'):return 's'+hashlib.sha256((kind+':'+s).encode()).hexdigest()[:12]
 def text(messages,s):return html.unescape(messages[key(s)])
@@ -136,12 +154,11 @@ def render(locale,page,messages):
  result=re.sub(r'href="([^"]*)"',href,result)
  result=re.sub(r'src="(img/[^"]+)"',lambda m:'src="'+prefix+m[1]+'"',result)
  result=re.sub(r'srcset="([^"]+)"',lambda m:'srcset="'+', '.join(prefix+x.strip() if x.strip().startswith('img/') else x.strip() for x in m[1].split(','))+'"',result)
- result=re.sub(r'<link rel="canonical"[^>]*>',f'<link rel="canonical" href="{url(locale,page)}">',result)
+ robots='<meta name="robots" content="noindex">' if noindex(locale,page) else ''
+ result=re.sub(r'<link rel="canonical"[^>]*>',robots+f'<link rel="canonical" href="{canonical(locale,page)}">',result)
  result=re.sub(r'<meta property="og:url"[^>]*>',f'<meta property="og:url" content="{url(locale,page)}">',result)
  result=re.sub(r'<link rel="alternate"[^>]*>\s*','',result)
- alternates='\n'.join(f'<link rel="alternate" hreflang="{code}" href="{url(code,page)}">' for code in HREFLANG_LOCALES)
- alternates+='\n'+f'<link rel="alternate" hreflang="x-default" href="{url("en",page)}">'
- result=result.replace('</head>',alternates+'\n</head>')
+ result=result.replace('</head>',''.join(f'<link rel="alternate" hreflang="{code}" href="{to}">\n' for code,to in alternates(locale,page).items())+'</head>')
  language=chooser(locale,page,messages)
  result=result.replace('</nav></header>','</nav>'+language+'</header>',1)
  if locale!='en':
@@ -183,10 +200,12 @@ def main():
   target=SITE/'shortcuts/translations.js'
   if args.check:assert target.read_text()==content,'Regenerate shortcut translations'
   else:target.write_text(content)
-  # hreflang clusters are in HTML; sitemap lists canonical URLs without duplicating clusters.
-  sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('  <url><loc>'+url(l,p)+'</loc></url>\n' for l in LOCALES for p in PAGES)+'</urlset>\n'
-  target=SITE/'sitemap.xml'
-  if args.check:assert target.read_text()==sitemap,'Regenerate sitemap'
-  else:target.write_text(sitemap)
+  maps=sitemaps();old={p.name for p in SITE.glob('sitemap-*.xml')}-set(maps)
+  if args.check:
+   assert not old,('Sitemaps of languages that are not in INDEXED_LOCALES',old)
+   for name,content in maps.items():assert (SITE/name).read_text()==content,'Regenerate '+name
+  else:
+   for name in old:(SITE/name).unlink()
+   for name,content in maps.items():(SITE/name).write_text(content)
  print(('Checked' if args.check else 'Rendered'),count,'pages')
 if __name__=='__main__':main()

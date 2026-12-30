@@ -10,7 +10,7 @@ import subprocess
 import xml.etree.ElementTree as ET
 
 from check_slowth import Document, check_seo
-from render_slowth import BASE, LOCALES, PAGES, url
+from render_slowth import BASE, INDEXED_LOCALES, LOCALES, PAGES, clustered, url
 
 
 def fetch(target):
@@ -32,9 +32,11 @@ def fetch(target):
 
 def main():
     expected={url(locale,page) for locale in LOCALES for page in PAGES}
-    sitemap=ET.fromstring(fetch(BASE+'sitemap.xml'))
-    locations=[node.text for node in sitemap.iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
-    assert len(locations)==len(expected) and set(locations)==expected,'Live sitemap mismatch'
+    def locations(name):
+        return [node.text for node in ET.fromstring(fetch(BASE+name)).iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
+    assert locations('sitemap.xml')==[f'{BASE}sitemap-{l}.xml' for l in INDEXED_LOCALES],'Live sitemap index mismatch'
+    for l in INDEXED_LOCALES:
+        assert locations(f'sitemap-{l}.xml')==[url(l,p) for p in PAGES if clustered(l,p)],(l,'Live sitemap mismatch')
     robots=RobotFileParser()
     robots.parse(fetch(BASE+'robots.txt').splitlines())
     assert BASE+'sitemap.xml' in (robots.site_maps() or []),'Missing Sitemap directive'

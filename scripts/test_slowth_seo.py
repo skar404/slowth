@@ -2,7 +2,7 @@
 import unittest
 import json
 from check_slowth import Document, check_seo
-from render_slowth import SITE, faq_pairs
+from render_slowth import SITE, LOCALES, faq_pairs, noindex, path, url
 
 
 class SEOTests(unittest.TestCase):
@@ -49,12 +49,23 @@ class SEOTests(unittest.TestCase):
         document='<section id="faq"><details><summary>Can I block <b>Reels</b>?</summary><p>Yes &amp; no.</p><p>Read <a href="support.html">support</a>.</p></details></section><details><summary>Language chooser</summary></details>'
         self.assertEqual(faq_pairs(document),[{'question':'Can I block Reels?','answer':'Yes & no. Read support.'}])
 
-    def test_excluded_languages_remain_crawlable(self):
-        for locale in ['fil','pcm','yue']:
-            doc=Document((SITE/locale/'index.html').read_text())
+    def test_other_languages_are_noindex_and_stay_in_the_menu(self):
+        for locale in ['uk','pcm','es-MX']:
+            html=(SITE/locale/'index.html').read_text();doc=Document(html)
             check_seo(doc,locale,'index',locale)
             self.assertEqual(doc.select('html')[0]['lang'],locale)
             self.assertTrue(any(a.get('lang')==locale for a in doc.select('a')))
+            with self.assertRaisesRegex(AssertionError,'must be noindex'):
+                check_seo(Document(html.replace('<meta name="robots" content="noindex">','')),locale,'index',locale)
+
+    def test_regional_english_leads_to_the_main_page(self):
+        for page in ['index','privacy']:
+            doc=Document((SITE/path('en-GB',page)).read_text());check_seo(doc,'en-GB',page,page)
+            self.assertEqual(doc.select('link',rel='canonical')[0]['href'],url('en',page))
+            self.assertEqual(doc.select('meta',name='robots'),[])
+
+    def test_only_the_english_policy_is_indexed(self):
+        self.assertEqual([l for l in LOCALES if not noindex(l,'privacy')],[l for l in LOCALES if l.split('-')[0]=='en'])
 
 
 if __name__=='__main__':
