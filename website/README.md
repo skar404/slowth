@@ -14,10 +14,10 @@ Static HTML/CSS in `website/` in the `skar404/slowth` repository. Production: ht
 Run an HTTP preview from the repository root:
 
 ```sh
-python3 -m http.server 8794 --bind 127.0.0.1
+python3 -m http.server 8794 --bind 127.0.0.1 --directory website
 ```
 
-Open http://127.0.0.1:8794/website/. No build step, executable frontend JavaScript, external fonts or analytics are required for the local site. The landing includes descriptive SoftwareApplication and FAQPage JSON-LD. The FAQ schema is generated from its nine visible localized questions and answers, without a separate translation catalog. The redesign was published on 17 November 2026. The production domain uses Cloudflare proxying in front of GitHub Pages, with Full (strict) TLS and Cloudflare HTTP traffic analytics. Cloudflare may inject edge features such as email-address decoding into production responses.
+Open http://127.0.0.1:8794/. Home pages are linked as `/` and `/ru/`, so the preview has to start from `website/`. No build step, executable frontend JavaScript, external fonts or analytics are required for the local site. The landing includes descriptive SoftwareApplication and FAQPage JSON-LD. The FAQ schema is generated from its nine visible localized questions and answers, without a separate translation catalog. The redesign was published on 17 November 2026. The production domain uses Cloudflare proxying in front of GitHub Pages, with Full (strict) TLS and Cloudflare HTTP traffic analytics. Cloudflare may inject edge features such as email-address decoding into production responses.
 
 ## How-to guides
 
@@ -58,7 +58,7 @@ The Mac section is text-only at the user's request. It explains Safari support w
 
 Historical image URLs remain intact, but the page no longer loads the old iPhone gallery or Mac posters.
 
-`img/social-preview.jpg` is a 1200 × 630 link preview built from the home hero (December 2026). Open Graph metadata uses the identical `img/social-preview-140975f2c153.jpg` copy; the earlier `social-preview-3ba1ba653cd8.jpg` stays for links already shared so link-preview services fetch the updated artwork under a new URL. When replacing the artwork, update this fingerprinted copy and both landing/support templates, then regenerate the localized pages. Canonical/Open Graph URLs use the production domain; the published assets use these URLs.
+`img/social-preview.jpg` is a 1200 × 630 link preview built from the home hero (December 2026). Open Graph metadata uses the identical `img/social-preview-140975f2c153.jpg` copy; the earlier `social-preview-3ba1ba653cd8.jpg` stays for links already shared so link-preview services fetch the updated artwork under a new URL. When replacing the artwork, update this fingerprinted copy, both landing/support templates and `image` in `localization/schema.json`, then regenerate the localized pages. Canonical/Open Graph URLs use the production domain; the published assets use these URLs.
 
 ## Checks
 
